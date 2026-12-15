@@ -350,53 +350,7 @@ public class AECSCraftRecipeProvider extends AECSRecipeProvider {
                 .unlockedBy(getHasName(AECSItems.RESONATING_PROCESSOR), has(AECSItems.RESONATING_PROCESSOR))
                 .save(recipeOutput, getCrafterPath(AECSBlocks.RESONATING_PULVERIZER_FACTORY_BLOCK, true));
 
-<<<<<<< Updated upstream
-        // 谐振电路刻蚀工厂（沿用谐振粉碎工厂配方结构）
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, AECSBlocks.RESONATING_CIRCUIT_ETCHER_FACTORY_BLOCK)
-                .pattern("aba")
-                .pattern("cdc")
-                .pattern("efe")
-                .define('a', AECSTags.Items.GEM_RESONATING)
-                .define('b', AEBlocks.INSCRIBER)
-                .define('c', Tags.Items.INGOTS_IRON)
-                .define('d', AECSBlocks.CIRCUIT_ETCHER_BLOCK)
-                .define('e', AEItems.LOGIC_PROCESSOR)
-                .define('f', AECSItems.RESONATING_PROCESSOR)
-                .unlockedBy(getHasName(AECSItems.RESONATING_PROCESSOR), has(AECSItems.RESONATING_PROCESSOR))
-                .save(recipeOutput, getCrafterPath(AECSBlocks.RESONATING_CIRCUIT_ETCHER_FACTORY_BLOCK, true));
-
-        // 谐振晶能聚合工厂（沿用谐振粉碎工厂配方结构）
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, AECSBlocks.RESONATING_AGGREGATOR_FACTORY_BLOCK)
-                .pattern("aba")
-                .pattern("cdc")
-                .pattern("efe")
-                .define('a', AECSTags.Items.GEM_RESONATING)
-                .define('b', AEBlocks.CONDENSER)
-                .define('c', Tags.Items.INGOTS_IRON)
-                .define('d', AECSBlocks.CRYSTAL_AGGREGATOR_BLOCK)
-                .define('e', AEItems.LOGIC_PROCESSOR)
-                .define('f', AECSItems.RESONATING_PROCESSOR)
-                .unlockedBy(getHasName(AECSItems.RESONATING_PROCESSOR), has(AECSItems.RESONATING_PROCESSOR))
-                .save(recipeOutput, getCrafterPath(AECSBlocks.RESONATING_AGGREGATOR_FACTORY_BLOCK, true));
-
-        // 谐振晶体催生工厂（沿用谐振粉碎工厂配方结构）
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, AECSBlocks.RESONATING_GROWTH_FACTORY_BLOCK)
-                .pattern("aba")
-                .pattern("cdc")
-                .pattern("efe")
-                .define('a', AECSTags.Items.GEM_RESONATING)
-                .define('b', AECSItems.CRYSTAL_GROWTH_CORE)
-                .define('c', Tags.Items.INGOTS_IRON)
-                .define('d', AECSBlocks.CRYSTAL_GROWTH_ACCELERATOR_BLOCK)
-                .define('e', AEItems.LOGIC_PROCESSOR)
-                .define('f', AECSItems.RESONATING_PROCESSOR)
-                .unlockedBy(getHasName(AECSItems.RESONATING_PROCESSOR), has(AECSItems.RESONATING_PROCESSOR))
-                .save(recipeOutput, getCrafterPath(AECSBlocks.RESONATING_GROWTH_FACTORY_BLOCK, true));
-
-        // 脉冲离心机（暂沿用粉碎机合成成本）
-=======
         // 脉冲离心机
->>>>>>> Stashed changes
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, AECSBlocks.PULSE_CENTRIFUGE_BLOCK)
                 .pattern("aba")
                 .pattern("cdc")
@@ -498,31 +452,6 @@ public class AECSCraftRecipeProvider extends AECSRecipeProvider {
                 .define('e', Tags.Items.INGOTS_IRON)
                 .unlockedBy(getHasName(AECSItems.RESONATING_PROCESSOR), has(AECSItems.RESONATING_PROCESSOR))
                 .save(recipeOutput, getCrafterPath(AECSBlocks.CHARGED_RESONATING_GENERATOR_BLOCK, true));
-
-        // 谐振纠缠核心
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, AECSItems.RESONATING_ENTANGLEMENT_CORE)
-                .pattern("aba")
-                .pattern("cdc")
-                .pattern("aba")
-                .define('a', AECSItems.RESONATING_PROCESSOR)
-                .define('b', AECSItems.METEOR_CRYSTAL)
-                .define('c', AEItems.QUANTUM_ENTANGLED_SINGULARITY)
-                .define('d', AECSTags.Items.STORAGE_BLOCK_PURE_CRYSTAL_RESONATING_CRYSTAL)
-                .unlockedBy(getHasName(AECSItems.RESONATING_PROCESSOR), has(AECSItems.RESONATING_PROCESSOR))
-                .save(recipeOutput, getCrafterPath(AECSItems.RESONATING_ENTANGLEMENT_CORE, true));
-
-        // 晶体催生核心
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, AECSItems.CRYSTAL_GROWTH_CORE)
-                .pattern("abc")
-                .pattern("ded")
-                .pattern("cba")
-                .define('a', AECSItems.RESONATING_CRYSTAL)
-                .define('b', AECSBlocks.CRYSTAL_GROWTH_ACCELERATOR_BLOCK)
-                .define('c', AECSItems.METEOR_CRYSTAL)
-                .define('d', AECSItems.RESONATING_PROCESSOR)
-                .define('e', AECSItems.RESONATING_ENTANGLEMENT_CORE)
-                .unlockedBy(getHasName(AECSItems.RESONATING_PROCESSOR), has(AECSItems.RESONATING_PROCESSOR))
-                .save(recipeOutput, getCrafterPath(AECSItems.CRYSTAL_GROWTH_CORE, true));
 
         // 石英振荡器
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, AECSBlocks.QUARTZ_OSCILLATOR_CLOCK_BLOCK)

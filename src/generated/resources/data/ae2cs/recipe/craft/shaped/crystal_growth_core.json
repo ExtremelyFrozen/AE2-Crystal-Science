@@ -3,27 +3,6 @@
   "category": "misc",
   "key": {
     "a": {
-<<<<<<< Updated upstream
-      "item": "ae2cs:resonating_crystal"
-    },
-    "b": {
-      "item": "ae2cs:crystal_growth_accelerator"
-    },
-    "c": {
-      "item": "ae2cs:meteor_crystal"
-    },
-    "d": {
-      "item": "ae2cs:resonating_processor"
-    },
-    "e": {
-      "item": "ae2cs:resonating_entanglement_core"
-    }
-  },
-  "pattern": [
-    "abc",
-    "ded",
-    "cba"
-=======
       "item": "ae2:quartz_vibrant_glass"
     },
     "b": {
@@ -40,7 +19,6 @@
     "aba",
     "aca",
     "ada"
->>>>>>> Stashed changes
   ],
   "result": {
     "count": 1,

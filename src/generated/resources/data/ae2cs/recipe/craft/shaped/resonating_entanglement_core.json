@@ -3,18 +3,6 @@
   "category": "misc",
   "key": {
     "a": {
-<<<<<<< Updated upstream
-      "item": "ae2cs:resonating_processor"
-    },
-    "b": {
-      "item": "ae2cs:meteor_crystal"
-    },
-    "c": {
-      "item": "ae2:quantum_entangled_singularity"
-    },
-    "d": {
-      "tag": "c:storage_blocks/pure_crystal/resonating_crystal_block"
-=======
       "item": "ae2:quantum_ring"
     },
     "b": {
@@ -22,16 +10,11 @@
     },
     "c": {
       "item": "ae2:quantum_entangled_singularity"
->>>>>>> Stashed changes
     }
   },
   "pattern": [
     "aba",
-<<<<<<< Updated upstream
-    "cdc",
-=======
     "bcb",
->>>>>>> Stashed changes
     "aba"
   ],
   "result": {
