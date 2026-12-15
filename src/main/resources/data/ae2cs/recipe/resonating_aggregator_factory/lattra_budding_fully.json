@@ -1,0 +1,22 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "extendedae_plus"
+    }
+  ],
+  "type": "ae2cs:resonating_aggregator_factory_recipe_serializer",
+  "energy_cost": 16000,
+  "inputs": [
+    { "item": "ae2cs:resonating_entanglement_core", "count": 64 },
+    { "item": "ae2cs:crystal_growth_core", "count": 64 },
+    { "item": "ae2cs:purified_lattra_crystal", "count": 128 },
+    { "item": "ae2cs:lattra_crystal_seed", "count": 128 },
+    { "item": "extendedae_plus:lattra_crystal_block", "count": 128 },
+    { "item": "ae2cs:deepslate_charged_certus_quartz_ore", "count": 1 }
+  ],
+  "result": {
+    "id": "extendedae_plus:lattra_budding_fully",
+    "count": 1
+  }
+}

@@ -6,6 +6,7 @@ import io.github.lounode.ae2cs.integration.emi.CrystalInfuserRecipeCategory;
 import io.github.lounode.ae2cs.integration.emi.CrystalPulverizerRecipeCategory;
 import io.github.lounode.ae2cs.integration.emi.EntropyVariationReactionChamberRecipeCategory;
 import io.github.lounode.ae2cs.integration.emi.PulseCentrifugeRecipeCategory;
+import io.github.lounode.ae2cs.integration.emi.ResonatingAggregatorFactoryRecipeCategory;
 import io.github.lounode.ae2cs.integration.jei.JeiPlugin;
 
 import net.neoforged.fml.ModList;
@@ -21,6 +22,7 @@ public final class RecipeViewerNavigation {
             switch (category) {
                 case CIRCUIT_ETCHER -> EmiApi.displayRecipeCategory(CircuitEtcherRecipeCategory.RECIPE_TYPE);
                 case CRYSTAL_AGGREGATOR -> EmiApi.displayRecipeCategory(CrystalAggregatorRecipeCategory.RECIPE_TYPE);
+                case RESONATING_AGGREGATOR_FACTORY -> EmiApi.displayRecipeCategory(ResonatingAggregatorFactoryRecipeCategory.RECIPE_TYPE);
                 case CRYSTAL_PULVERIZER -> EmiApi.displayRecipeCategory(CrystalPulverizerRecipeCategory.RECIPE_TYPE);
                 case CRYSTAL_INFUSER -> EmiApi.displayRecipeCategory(CrystalInfuserRecipeCategory.RECIPE_TYPE);
                 case PULSE_CENTRIFUGE -> EmiApi.displayRecipeCategory(PulseCentrifugeRecipeCategory.RECIPE_TYPE);
@@ -37,6 +39,7 @@ public final class RecipeViewerNavigation {
     public enum MachineCategory {
         CIRCUIT_ETCHER,
         CRYSTAL_AGGREGATOR,
+        RESONATING_AGGREGATOR_FACTORY,
         CRYSTAL_PULVERIZER,
         CRYSTAL_INFUSER,
         PULSE_CENTRIFUGE,

@@ -1,0 +1,29 @@
+{
+  "type": "ae2cs:quartz_knife_crafting",
+  "category": "misc",
+  "key": {
+    "a": {
+      "item": "ae2:certus_quartz_cutting_knife"
+    },
+    "b": {
+      "item": "ae2cs:simple_circuit_print"
+    },
+    "c": {
+      "item": "ae2:silicon"
+    },
+    "d": {
+      "item": "minecraft:redstone"
+    },
+    "e": {
+      "item": "ae2cs:flour"
+    }
+  },
+  "pattern": [
+    "abc",
+    "de "
+  ],
+  "result": {
+    "count": 1,
+    "id": "ae2cs:simple_processor"
+  }
+}

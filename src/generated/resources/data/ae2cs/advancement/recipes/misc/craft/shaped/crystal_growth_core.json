@@ -1,11 +1,19 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
+<<<<<<< Updated upstream
     "has_resonating_processor": {
       "conditions": {
         "items": [
           {
             "items": "ae2cs:resonating_processor"
+=======
+    "has_growth_accelerator": {
+      "conditions": {
+        "items": [
+          {
+            "items": "ae2:growth_accelerator"
+>>>>>>> Stashed changes
           }
         ]
       },
@@ -21,7 +29,11 @@
   "requirements": [
     [
       "has_the_recipe",
+<<<<<<< Updated upstream
       "has_resonating_processor"
+=======
+      "has_growth_accelerator"
+>>>>>>> Stashed changes
     ]
   ],
   "rewards": {

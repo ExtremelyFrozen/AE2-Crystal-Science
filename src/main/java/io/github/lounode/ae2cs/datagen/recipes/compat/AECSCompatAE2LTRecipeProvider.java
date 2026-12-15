@@ -23,6 +23,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.Tags;
 
 import org.jetbrains.annotations.NotNull;
@@ -42,11 +43,10 @@ public class AECSCompatAE2LTRecipeProvider extends AECSRecipeProvider {
 
     @Override
     protected void buildRecipes(@NotNull RecipeOutput originalOut, HolderLookup.@NotNull Provider registries) {
+        if (!ModList.get().isLoaded(AECSConstants.AE2LT_ID)) return;
+
         var compatOut = originalOut.withConditions(modLoaded(AECSConstants.AE2LT_ID));
         super.buildRecipes(compatOut, registries);
-
-        pack2x2(compatOut, RecipeCategory.MISC, AECSItems.PURE_OVERLOAD_CRYSTAL,
-                externalItem(AECSConstants.AE2LT_ID, "overload_crystal_block"));
 
         stonecutterResultFromItem(compatOut, RecipeCategory.MISC,
                 externalItem(AECSConstants.AE2LT_ID, "overload_inscriber_press"), AECSItems.BLANK_PRINT_PRESS);

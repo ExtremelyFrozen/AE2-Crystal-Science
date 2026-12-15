@@ -3,6 +3,7 @@ package io.github.lounode.ae2cs.api.linker.broadcast;
 import io.github.lounode.ae2cs.AE2CrystalScience;
 import io.github.lounode.ae2cs.api.CustomChannelProviderHost;
 import io.github.lounode.ae2cs.api.util.AECSGridHelper;
+import io.github.lounode.ae2cs.integration.ftbteams.FTBTeamsCompat;
 
 import appeng.api.networking.GridHelper;
 import appeng.api.networking.IGrid;
@@ -205,6 +206,14 @@ public class BroadcastFrequencyBand implements INBTSerializable<CompoundTag> {
 
     public boolean validWhiteList(UUID uuid) {
         return owner.equals(uuid) || whiteList.contains(uuid);
+    }
+
+    /**
+     * 是否无需密码即可看到并连接此频段：所有者、白名单成员，或与所有者同一 FTB 团队的玩家。
+     * 管理权限（改密码/删除等）仍只属于所有者。
+     */
+    public boolean canAccess(UUID uuid) {
+        return validWhiteList(uuid) || FTBTeamsCompat.arePlayersInSameTeam(owner, uuid);
     }
 
     /**

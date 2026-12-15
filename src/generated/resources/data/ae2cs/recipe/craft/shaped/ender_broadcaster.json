@@ -9,7 +9,7 @@
       "item": "ae2:me_p2p_tunnel"
     },
     "c": {
-      "tag": "c:storage_blocks/pure_crystal/resonating_crystal_block"
+      "item": "ae2cs:resonating_entanglement_core"
     },
     "d": {
       "item": "ae2cs:resonating_processor"

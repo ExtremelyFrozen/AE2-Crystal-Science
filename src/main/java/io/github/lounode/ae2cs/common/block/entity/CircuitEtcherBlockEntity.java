@@ -212,10 +212,7 @@ public class CircuitEtcherBlockEntity extends AENetworkedSelfPoweredBlockEntity 
             result = CrystalScienceProduction.boost(result, upgrades);
         }
         if (result.isEmpty()) return;
-        int batch = getParallelism();
-        for (int i = 0; i < activeMatch.length; i++) {
-            batch = Math.min(batch, getInputInv().getStackInSlot(activeMatch[i]).getCount() / recipe.required().get(i).count());
-        }
+        int batch = getAvailableBatch(recipe, activeMatch, getParallelism());
         ItemStack requested = result.copyWithCount(result.getCount() * batch);
         ItemStack remainder = DataEnergisticsIntegration.LOADED ? CrystalScienceProduction.insert(getOutputInv(), requested, true, upgrades) : getOutputInv().simulateAdd(requested);
         int outputRoom = requested.getCount() - remainder.getCount();
@@ -331,9 +328,20 @@ public class CircuitEtcherBlockEntity extends AENetworkedSelfPoweredBlockEntity 
     }
 
     /**
+     * 计算当前输入最多能执行多少批次（不超过 limit）
+     */
+    protected int getAvailableBatch(CircuitEtcherRecipe recipe, int[] match, int limit) {
+        int batch = limit;
+        for (int i = 0; i < match.length; i++) {
+            batch = Math.min(batch, getInputInv().getStackInSlot(match[i]).getCount() / recipe.required().get(i).count());
+        }
+        return batch;
+    }
+
+    /**
      * 尝试从输入槽中按照match提供的索引表来抽取当前配方所需资源，如果都能成功则返回true
      */
-    private boolean consumeInputs(CircuitEtcherRecipe recipe, int[] match, int batch) {
+    protected boolean consumeInputs(CircuitEtcherRecipe recipe, int[] match, int batch) {
         List<SizedIngredient> required = recipe.required();
         // 先进行模拟抽取
         for (int i = 0; i < required.size(); i++) {

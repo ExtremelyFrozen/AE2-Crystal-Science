@@ -31,6 +31,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.neoforge.NeoForgeTypes;
+import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
@@ -55,6 +56,7 @@ public class JeiPlugin implements IModPlugin {
         IModPlugin.super.registerCategories(registration);
         registration.addRecipeCategories(new CircuitEtcherRecipeCategory(registration.getJeiHelpers()));
         registration.addRecipeCategories(new CrystalAggregatorRecipeCategory(registration.getJeiHelpers()));
+        registration.addRecipeCategories(new ResonatingAggregatorFactoryRecipeCategory(registration.getJeiHelpers()));
         registration.addRecipeCategories(new CrystalPulverizerRecipeCategory(registration.getJeiHelpers()));
         registration.addRecipeCategories(new EntropyVariationReactionChamberRecipeCategory(registration.getJeiHelpers()));
         registration.addRecipeCategories(new CrystalInfuserRecipeCategory(registration.getJeiHelpers()));
@@ -84,6 +86,9 @@ public class JeiPlugin implements IModPlugin {
 
             registration.addRecipes(CrystalAggregatorRecipeCategory.RECIPE_TYPE, recipes);
         }
+
+        registration.addRecipes(ResonatingAggregatorFactoryRecipeCategory.RECIPE_TYPE,
+                level.getRecipeManager().getAllRecipesFor(AECSRecipeTypes.RESONATING_AGGREGATOR_FACTORY.get()).stream().toList());
 
         {
             List<RecipeHolder<CrystalPulverizerRecipe>> recipes = level.getRecipeManager()
@@ -180,17 +185,16 @@ public class JeiPlugin implements IModPlugin {
             return;
         }
 
-        var recipeType = switch (category) {
-            case CIRCUIT_ETCHER -> CircuitEtcherRecipeCategory.RECIPE_TYPE;
-            case CRYSTAL_AGGREGATOR -> CrystalAggregatorRecipeCategory.RECIPE_TYPE;
-            case CRYSTAL_PULVERIZER -> CrystalPulverizerRecipeCategory.RECIPE_TYPE;
-            case CRYSTAL_INFUSER -> CrystalInfuserRecipeCategory.RECIPE_TYPE;
-            case PULSE_CENTRIFUGE -> PulseCentrifugeRecipeCategory.RECIPE_TYPE;
-            case ENTROPY_REACTION -> EntropyVariationReactionChamberRecipeCategory.RECIPE_TYPE;
+        List<RecipeType<?>> recipeTypes = switch (category) {
+            case CIRCUIT_ETCHER -> List.of(CircuitEtcherRecipeCategory.RECIPE_TYPE);
+            case CRYSTAL_AGGREGATOR -> List.of(CrystalAggregatorRecipeCategory.RECIPE_TYPE);
+            case RESONATING_AGGREGATOR_FACTORY -> List.of(ResonatingAggregatorFactoryRecipeCategory.RECIPE_TYPE, CrystalAggregatorRecipeCategory.RECIPE_TYPE);
+            case CRYSTAL_PULVERIZER -> List.of(CrystalPulverizerRecipeCategory.RECIPE_TYPE);
+            case CRYSTAL_INFUSER -> List.of(CrystalInfuserRecipeCategory.RECIPE_TYPE);
+            case PULSE_CENTRIFUGE -> List.of(PulseCentrifugeRecipeCategory.RECIPE_TYPE);
+            case ENTROPY_REACTION -> List.of(EntropyVariationReactionChamberRecipeCategory.RECIPE_TYPE);
         };
-        if (recipeType != null) {
-            runtime.getRecipesGui().showTypes(List.of(recipeType));
-        }
+        runtime.getRecipesGui().showTypes(recipeTypes);
     }
 
     @Override
@@ -205,6 +209,9 @@ public class JeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(
                 AECSBlocks.CRYSTAL_AGGREGATOR_BLOCK,
                 CrystalAggregatorRecipeCategory.RECIPE_TYPE);
+        registration.addRecipeCatalyst(
+                AECSBlocks.RESONATING_AGGREGATOR_FACTORY_BLOCK,
+                ResonatingAggregatorFactoryRecipeCategory.RECIPE_TYPE, CrystalAggregatorRecipeCategory.RECIPE_TYPE);
 
         registration.addRecipeCatalyst(
                 AECSBlocks.CRYSTAL_PULVERIZER_BLOCK,

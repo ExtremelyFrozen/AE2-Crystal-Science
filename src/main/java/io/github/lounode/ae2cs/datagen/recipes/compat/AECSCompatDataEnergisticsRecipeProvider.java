@@ -18,6 +18,7 @@ import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Blocks;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.Tags;
 
 import com.wintercogs.ae2omnicells.common.init.OCBlocks;
@@ -41,6 +42,8 @@ public class AECSCompatDataEnergisticsRecipeProvider extends AECSRecipeProvider 
 
     @Override
     protected void buildRecipes(@NotNull RecipeOutput originalOut, HolderLookup.@NotNull Provider registries) {
+        if (!ModList.get().isLoaded(AECSConstants.DATA_ENERGISTICS_ID)) return;
+
         RecipeOutput compatOut = originalOut.withConditions(modLoaded(AECSConstants.DATA_ENERGISTICS_ID));
         Item dataDust = externalItem("data_dust");
         Item dataCircuitBoard = externalItem("data_circuit_board");

@@ -43,7 +43,7 @@ public class ResonatingAggregatorFactoryGUI extends ResonatingFactoryScreen<Reso
                 return getMenu().recipeNeedTicks;
             }
         }, style.getImage("workingProgressBar"), AdvancedProgressBar.FillMode.LEFT_TO_RIGHT, SimpleComponents.WORKING_PROGRESS_BAR);
-        workingProgressBar.onClick(() -> RecipeViewerNavigation.show(RecipeViewerNavigation.MachineCategory.CRYSTAL_AGGREGATOR));
+        workingProgressBar.onClick(() -> RecipeViewerNavigation.show(RecipeViewerNavigation.MachineCategory.RESONATING_AGGREGATOR_FACTORY));
         widgets.add("workingProgressBar", workingProgressBar);
 
         widgets.add("fluidInput", new FluidTankWidget(8, 20, () -> getMenu().inputFluid,

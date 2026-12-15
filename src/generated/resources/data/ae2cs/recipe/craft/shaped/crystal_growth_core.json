@@ -3,6 +3,7 @@
   "category": "misc",
   "key": {
     "a": {
+<<<<<<< Updated upstream
       "item": "ae2cs:resonating_crystal"
     },
     "b": {
@@ -22,6 +23,24 @@
     "abc",
     "ded",
     "cba"
+=======
+      "item": "ae2:quartz_vibrant_glass"
+    },
+    "b": {
+      "item": "ae2:fluix_pearl"
+    },
+    "c": {
+      "item": "ae2:growth_accelerator"
+    },
+    "d": {
+      "item": "ae2:engineering_processor"
+    }
+  },
+  "pattern": [
+    "aba",
+    "aca",
+    "ada"
+>>>>>>> Stashed changes
   ],
   "result": {
     "count": 1,

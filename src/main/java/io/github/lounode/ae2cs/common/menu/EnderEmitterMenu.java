@@ -164,7 +164,7 @@ public class EnderEmitterMenu extends UpgradeableMenu<EnderEmitterBlockEntity> {
         if (visibleBands == null || visibleBands.bands().stream().noneMatch(entry -> entry.name().equals(name))) return;
         BroadcastFrequencyBand band = FrequencyBandManager.getBand(name);
         if (band == null) return;
-        if (band.validWhiteList(getPlayer().getUUID()) || band.validPassword("")) {
+        if (band.canAccess(getPlayer().getUUID()) || band.validPassword("")) {
             getHost().connectToBand(name);
         } else {
             EnderEmitterFrequencyBandLinkMenu.open((ServerPlayer) getPlayer(), getLocator(), name);

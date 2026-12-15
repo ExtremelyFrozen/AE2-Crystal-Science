@@ -1,0 +1,33 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "data_energistics"
+    }
+  ],
+  "type": "data_energistics:data_reassembler",
+  "inputs": {
+    "items": [
+      { "item": "ae2cs:resonating_entanglement_core", "count": 64 },
+      { "item": "ae2cs:crystal_growth_core", "count": 64 },
+      { "item": "ae2cs:data_crystal_seed", "count": 64 },
+      { "item": "ae2cs:purified_data_crystal", "count": 64 },
+      { "item": "data_energistics:data_crystal_block", "count": 64 },
+      { "item": "data_energistics:data_crystal", "count": 64 },
+      { "item": "data_energistics:residual_data_ore", "count": 1 }
+    ],
+    "fluids": [
+      { "fluid": "data_energistics:data_corrosion_liquid", "amount": 16000 }
+    ],
+    "resource": {
+      "key_type": "data_energistics:digitalization",
+      "resource": "data_energistics:data_flow",
+      "amount": 16000
+    }
+  },
+  "outputs": {
+    "items": [
+      { "id": "data_energistics:budding_data_crystal_4", "count": 1 }
+    ]
+  }
+}
