@@ -1,0 +1,26 @@
+{
+  "type": "ae2cs:resonating_aggregator_factory_recipe_serializer",
+  "energy_cost": 16000,
+  "inputs": [
+    {
+      "count": 2,
+      "item": "ae2cs:resonating_crystal_block"
+    },
+    {
+      "count": 1,
+      "item": "ae2:formation_core"
+    },
+    {
+      "count": 1,
+      "item": "ae2:annihilation_core"
+    },
+    {
+      "count": 1,
+      "item": "ae2:quantum_entangled_singularity"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ae2cs:resonating_entanglement_core"
+  }
+}

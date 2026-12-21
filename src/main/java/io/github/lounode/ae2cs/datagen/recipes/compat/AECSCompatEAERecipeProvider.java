@@ -79,12 +79,6 @@ public class AECSCompatEAERecipeProvider extends AECSRecipeProvider {
                 .require(EAETags.ENTRO_CRYSTAL, 1)
                 .save(compatOut);
 
-        CrystalAggregatorRecipeBuilder.aggregating(EAESingletons.MOSTLY_ENTROIZED_FLUIX_BUDDING, 1, 16000)
-                .require(AECSItems.ENTRO_CRYSTAL_SEED, 1)
-                .require(AECSTags.Items.PURE_RESONATING_CRYSTAL, 1)
-                .require(AEBlocks.FLUIX_BLOCK, 1)
-                .save(compatOut);
-
         CrystalAggregatorRecipeBuilder.aggregating(AECSItems.ENTRO_CRYSTAL_SEED, 32, 51200)
                 .require(EAETags.ENTRO_DUST, 8)
                 .require(AECSTags.Items.DUST_QUARTZ, 24)

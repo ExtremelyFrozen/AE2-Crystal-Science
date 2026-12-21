@@ -3,28 +3,25 @@
   "category": "misc",
   "key": {
     "a": {
-      "item": "ae2:charged_certus_quartz_crystal"
+      "item": "ae2:quartz_vibrant_glass"
     },
     "b": {
-      "item": "ae2:energy_acceptor"
+      "item": "ae2:charger"
     },
     "c": {
-      "tag": "c:ingots/iron"
+      "item": "ae2cs:charged_certus_quartz_block"
     },
     "d": {
-      "item": "ae2cs:resonating_processor"
+      "item": "ae2:engineering_processor"
     },
     "e": {
-      "item": "ae2:quartz_glass"
-    },
-    "f": {
-      "item": "ae2:molecular_assembler"
+      "item": "ae2cs:resonating_processor"
     }
   },
   "pattern": [
     "aba",
-    "cdc",
-    "efe"
+    "bcb",
+    "ded"
   ],
   "result": {
     "count": 1,

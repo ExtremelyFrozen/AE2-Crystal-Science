@@ -1,0 +1,22 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "neoecoae"
+    }
+  ],
+  "type": "ae2cs:resonating_aggregator_factory_recipe_serializer",
+  "energy_cost": 16000,
+  "inputs": [
+    { "item": "ae2cs:resonating_entanglement_core", "count": 64 },
+    { "item": "ae2cs:crystal_growth_core", "count": 64 },
+    { "item": "ae2cs:purified_energized_certus_quartz_crystal", "count": 128 },
+    { "item": "ae2cs:energized_certus_quartz_seed", "count": 128 },
+    { "item": "neoecoae:energized_crystal_block", "count": 128 },
+    { "item": "ae2cs:deepslate_charged_certus_quartz_ore", "count": 1 }
+  ],
+  "result": {
+    "id": "neoecoae:flawless_budding_energized_crystal",
+    "count": 1
+  }
+}

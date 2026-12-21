@@ -22,6 +22,7 @@ import appeng.api.networking.security.IActionSource;
 import appeng.api.stacks.AEFluidKey;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.AEKey;
+import appeng.api.stacks.AEKeyType;
 import appeng.api.stacks.GenericStack;
 import appeng.api.upgrades.IUpgradeInventory;
 import appeng.api.upgrades.IUpgradeableObject;
@@ -139,11 +140,13 @@ public class EntropyVariationReactionChamberBlockEntity extends AENetworkedSelfP
         actionSource = IActionSource.ofMachine(this);
 
         ConfigInventory inputInv = ConfigInventory.storage(1)
+                .supportedType(AEKeyType.items())
                 .changeListener(() -> {
                     needRefreshRecipeState = true;
                     setChanged();
                 }).build();
         ConfigInventory outputInv = ConfigInventory.storage(4)
+                .supportedType(AEKeyType.items())
                 .changeListener(this::setChanged).build();
         inputInv.useRegisteredCapacities();
         outputInv.useRegisteredCapacities();

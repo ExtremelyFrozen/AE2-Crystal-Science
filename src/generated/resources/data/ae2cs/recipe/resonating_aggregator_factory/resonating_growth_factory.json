@@ -1,0 +1,46 @@
+{
+  "type": "ae2cs:resonating_aggregator_factory_recipe_serializer",
+  "energy_cost": 16000,
+  "inputs": [
+    {
+      "count": 128,
+      "item": "ae2:growth_accelerator"
+    },
+    {
+      "count": 24,
+      "item": "ae2cs:crystal_growth_chamber"
+    },
+    {
+      "count": 24,
+      "item": "ae2cs:crystal_growth_accelerator"
+    },
+    {
+      "count": 64,
+      "item": "ae2cs:resonating_entanglement_core"
+    },
+    {
+      "count": 16,
+      "item": "ae2cs:resonating_processor"
+    },
+    {
+      "count": 64,
+      "item": "ae2cs:resonating_budding_rock"
+    },
+    {
+      "count": 64,
+      "item": "ae2:fluix_smart_dense_cable"
+    },
+    {
+      "count": 24,
+      "item": "ae2cs:crystal_growth_core"
+    },
+    {
+      "count": 64,
+      "item": "ae2:quartz_vibrant_glass"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ae2cs:resonating_growth_factory"
+  }
+}

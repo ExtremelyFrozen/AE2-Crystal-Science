@@ -115,7 +115,7 @@ public class FrequencyBandManager extends SavedData {
             String name = band.getName();
 
             boolean isPublic = band.isPublic();
-            if (!isPublic && !band.validWhiteList(playerUUID)) continue;
+            if (!isPublic && !band.canAccess(playerUUID)) continue;
 
             boolean isEncrypted = !band.getPassword().isEmpty();
 

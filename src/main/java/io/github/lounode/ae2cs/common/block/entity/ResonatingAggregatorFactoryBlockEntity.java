@@ -15,7 +15,8 @@ import io.github.lounode.ae2cs.common.machine.ResonatingFactoryParallelism;
 import io.github.lounode.ae2cs.common.machine.component.AppEngInvComponent;
 import io.github.lounode.ae2cs.common.machine.component.InvPort;
 import io.github.lounode.ae2cs.common.machine.component.SideConfigComponent;
-import io.github.lounode.ae2cs.common.recipe.crystal_aggregator.CrystalAggregatorRecipe;
+import io.github.lounode.ae2cs.common.recipe.crystal_aggregator.AggregatorRecipe;
+import io.github.lounode.ae2cs.common.recipe.crystal_aggregator.ResonatingAggregatorFactoryRecipe;
 
 import appeng.api.config.AccessRestriction;
 import appeng.api.config.Actionable;
@@ -53,7 +54,7 @@ public class ResonatingAggregatorFactoryBlockEntity extends AENetworkedSelfPower
             AECSBlocks.RESONATING_AGGREGATOR_FACTORY_BLOCK, this::saveChanges, this::canReduceStacking);
     private final MachineFluidTanks fluidTanks = new MachineFluidTanks(16_000, this::setChanged, this::setChanged);
     @Nullable
-    private RecipeHolder<CrystalAggregatorRecipe> activeRecipe;
+    private ActiveRecipe activeRecipe;
     @Nullable
     private ResourceLocation savedRecipeId;
     private int batchSize;
@@ -63,7 +64,7 @@ public class ResonatingAggregatorFactoryBlockEntity extends AENetworkedSelfPower
         super(AECSBlockEntities.RESONATING_AGGREGATOR_FACTORY_BLOCK_ENTITY.get(), pos, state,
                 80_000.0 * 1024, false, AccessRestriction.WRITE);
         getMainNode().setIdlePowerUsage(0);
-        var input = new ResonatingStackingInventory(9, this::getStackCapacity, this::setChanged);
+        var input = new ResonatingStackingInventory(ResonatingAggregatorFactoryRecipe.MAX_INPUTS, this::getStackCapacity, this::setChanged);
         var output = new ResonatingStackingInventory(3, this::getStackCapacity, this::setChanged);
         getMachineComponents().add(new AppEngInvComponent()
                 .addPort(InvPort.INPUT, input).addPort(InvPort.WORK, input).addPort(InvPort.OUTPUT, output));
@@ -143,18 +144,14 @@ public class ResonatingAggregatorFactoryBlockEntity extends AENetworkedSelfPower
         }
         if (activeRecipe == null || batchSize <= 0) {
             activeRecipe = null;
-            for (var candidate : level.getRecipeManager().byType(AECSRecipeTypes.CRYSTAL_AGGREGATOR.get())) {
-                Batch plan = planBatch(candidate.value(), getParallelism());
-                if (plan.count() == 0) continue;
-                activeRecipe = candidate;
-                batchSize = plan.count();
-                paidEnergy = 0;
-                break;
+            var recipes = level.getRecipeManager();
+            if (!startBatch(recipes.byType(AECSRecipeTypes.RESONATING_AGGREGATOR_FACTORY.get()))) {
+                startBatch(recipes.byType(AECSRecipeTypes.CRYSTAL_AGGREGATOR.get()));
             }
         }
         if (activeRecipe == null) return;
         batchSize = Math.min(batchSize, getParallelism());
-        CrystalAggregatorRecipe recipe = activeRecipe.value();
+        AggregatorRecipe recipe = activeRecipe.value();
         Batch available = planBatch(recipe, batchSize);
         // Blocked inputs or outputs pause work before any more energy is spent.
         if (available.count() == 0) return;
@@ -182,14 +179,29 @@ public class ResonatingAggregatorFactoryBlockEntity extends AENetworkedSelfPower
         setChanged();
     }
 
-    private Batch planBatch(CrystalAggregatorRecipe recipe, int maxCount) {
+    private boolean startBatch(Iterable<? extends RecipeHolder<? extends AggregatorRecipe>> recipes) {
+        int parallelism = getParallelism();
+        for (var candidate : recipes) {
+            Batch plan = planBatch(candidate.value(), parallelism);
+            if (plan.count() == 0) continue;
+
+            activeRecipe = new ActiveRecipe(candidate.id(), candidate.value());
+            batchSize = plan.count();
+            paidEnergy = 0;
+            return true;
+        }
+        return false;
+    }
+
+    private Batch planBatch(AggregatorRecipe recipe, int maxCount) {
         ItemStack[] input = copyInventory(getInputInv());
         ItemStack[] output = copyInventory(getOutputInv());
         FluidStack fluidResult = recipe.fluidOutput();
+        var ingredients = recipe.required();
         int count = 0;
         for (; count < maxCount; count++) {
-            int[] match = new int[recipe.required().size()];
-            if (match.length == 0 || !findMatch(recipe, input, match, 0)) break;
+            int[] match = recipe.findAssignment(input.length, slot -> input[slot]);
+            if (match == null) break;
             if (recipe.fluidInput() != null) {
                 FluidStack fluid = fluidTanks.input().getFluid();
                 long required = (long) recipe.fluidInput().amount() * (count + 1);
@@ -206,22 +218,10 @@ public class ResonatingAggregatorFactoryBlockEntity extends AENetworkedSelfPower
             output = nextOutput;
             for (int ingredient = 0; ingredient < match.length; ingredient++) {
                 int slot = match[ingredient];
-                input[slot] = input[slot].copyWithCount(input[slot].getCount() - recipe.required().get(ingredient).count());
+                input[slot] = input[slot].copyWithCount(input[slot].getCount() - ingredients.get(ingredient).count());
             }
         }
         return new Batch(count, input, output);
-    }
-
-    private boolean findMatch(CrystalAggregatorRecipe recipe, ItemStack[] input, int[] match, int ingredient) {
-        if (ingredient == match.length) return true;
-        for (int slot = 0; slot < input.length; slot++) {
-            boolean used = false;
-            for (int previous = 0; previous < ingredient; previous++) used |= match[previous] == slot;
-            if (used || !recipe.required().get(ingredient).test(input[slot])) continue;
-            match[ingredient] = slot;
-            if (findMatch(recipe, input, match, ingredient + 1)) return true;
-        }
-        return false;
     }
 
     private boolean insertResult(ItemStack[] output, ItemStack result) {
@@ -254,6 +254,8 @@ public class ResonatingAggregatorFactoryBlockEntity extends AENetworkedSelfPower
 
     private record Batch(int count, ItemStack[] input, ItemStack[] output) {}
 
+    private record ActiveRecipe(ResourceLocation id, AggregatorRecipe value) {}
+
     @Override
     public void saveAdditional(CompoundTag data, HolderLookup.Provider registries) {
         super.saveAdditional(data, registries);
@@ -280,9 +282,10 @@ public class ResonatingAggregatorFactoryBlockEntity extends AENetworkedSelfPower
         super.onLoad();
         if (savedRecipeId != null && level != null) {
             var recipe = level.getRecipeManager().byKey(savedRecipeId).orElse(null);
-            if (recipe != null && recipe.value() instanceof CrystalAggregatorRecipe aggregator) {
-                activeRecipe = new RecipeHolder<>(recipe.id(), aggregator);
+            if (recipe != null && recipe.value() instanceof AggregatorRecipe aggregator) {
+                activeRecipe = new ActiveRecipe(recipe.id(), aggregator);
             }
+            savedRecipeId = null;
         }
     }
 

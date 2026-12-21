@@ -1,0 +1,50 @@
+{
+  "type": "ae2cs:resonating_aggregator_factory_recipe_serializer",
+  "energy_cost": 80000,
+  "fluid_input": {
+    "amount": 1000,
+    "fluid": "minecraft:water"
+  },
+  "inputs": [
+    {
+      "count": 64,
+      "item": "minecraft:prismarine_bricks"
+    },
+    {
+      "count": 8,
+      "item": "minecraft:nautilus_shell"
+    },
+    {
+      "count": 64,
+      "item": "minecraft:dark_prismarine"
+    },
+    {
+      "count": 64,
+      "item": "minecraft:prismarine_shard"
+    },
+    {
+      "count": 1,
+      "item": "minecraft:turtle_egg"
+    },
+    {
+      "count": 64,
+      "item": "minecraft:prismarine_crystals"
+    },
+    {
+      "count": 64,
+      "item": "minecraft:prismarine"
+    },
+    {
+      "count": 16,
+      "item": "minecraft:ender_eye"
+    },
+    {
+      "count": 64,
+      "item": "minecraft:sea_lantern"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:heart_of_the_sea"
+  }
+}

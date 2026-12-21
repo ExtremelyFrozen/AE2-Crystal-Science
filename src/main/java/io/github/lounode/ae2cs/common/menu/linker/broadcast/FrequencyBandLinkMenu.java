@@ -56,7 +56,7 @@ public class FrequencyBandLinkMenu extends AEBaseMenu implements CustomReturnabl
         String password = info.password();
         boolean asSender = info.asSender();
 
-        boolean permissionValid = band.validWhiteList(getPlayer().getUUID()) || band.validPassword(password);
+        boolean permissionValid = band.canAccess(getPlayer().getUUID()) || band.validPassword(password);
 
         if (permissionValid) {
             IGrid bandGrid = band.getBindGrid();
