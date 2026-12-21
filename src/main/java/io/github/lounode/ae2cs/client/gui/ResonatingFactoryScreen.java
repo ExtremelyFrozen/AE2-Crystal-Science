@@ -1,5 +1,6 @@
 package io.github.lounode.ae2cs.client.gui;
 
+import io.github.lounode.ae2cs.client.compat.ReliableRecountCompat;
 import io.github.lounode.ae2cs.common.menu.ResonatingFactoryMenu;
 import io.github.lounode.ae2cs.common.menu.slot.ResonatingStackingSlot;
 
@@ -32,14 +33,16 @@ public class ResonatingFactoryScreen<T extends ResonatingFactoryMenu<?>> extends
         }
 
         String label = ReadableNumberConverter.format(stack.getCount(), 3).replace('K', 'k');
+        Component labelText = ReliableRecountCompat.styleAmount(label);
         super.renderSlotContents(graphics, stack, slot, "");
-        int width = font.width(label);
+        int width = font.width(labelText);
+        int lineHeight = ReliableRecountCompat.countLineHeight(font.lineHeight);
         float scale = Math.min(1f, 15f / (width + 1));
         var pose = graphics.pose();
         pose.pushPose();
-        pose.translate(slot.x + 16 - width * scale, slot.y + 16 - font.lineHeight * scale, 200);
+        pose.translate(slot.x + 16 - width * scale, slot.y + 16 - lineHeight * scale, 200);
         pose.scale(scale, scale, 1);
-        graphics.drawString(font, label, 0, 0, 0xFFFFFF, true);
+        graphics.drawString(font, labelText, 0, 0, 0xFFFFFF, true);
         pose.popPose();
     }
 

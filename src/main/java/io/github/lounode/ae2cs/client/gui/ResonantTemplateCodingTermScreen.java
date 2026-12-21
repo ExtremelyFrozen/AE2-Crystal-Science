@@ -1,5 +1,6 @@
 package io.github.lounode.ae2cs.client.gui;
 
+import io.github.lounode.ae2cs.client.compat.ReliableRecountCompat;
 import io.github.lounode.ae2cs.common.init.client.AECSKeyMappings;
 import io.github.lounode.ae2cs.common.menu.ResonantTemplateCodingTermMenu;
 import io.github.lounode.ae2cs.common.menu.ResonantTemplateCodingTermMenu.ProcessingIngredientTransferMode;
@@ -353,6 +354,7 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
 
     private void renderHalfScaleStackCount(GuiGraphics guiGraphics, Slot slot, int count) {
         String text = ReadableNumberConverter.format(count, 4);
+        Component displayText = ReliableRecountCompat.styleAmount(text);
         float scale = 0.5f;
         float right = slot.x + 17.0f;
         float bottom = slot.y + 17.0f;
@@ -361,9 +363,10 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
         poseStack.pushPose();
         poseStack.translate(0.0f, 0.0f, 200.0f);
         poseStack.scale(scale, scale, scale);
-        int textX = Math.round(right / scale - this.font.width(text));
-        int textY = Math.round(bottom / scale - this.font.lineHeight);
-        guiGraphics.drawString(this.font, text, textX, textY, 0xFFFFFF, true);
+        int textX = Math.round(right / scale - this.font.width(displayText));
+        int lineHeight = ReliableRecountCompat.countLineHeight(this.font.lineHeight);
+        int textY = Math.round(bottom / scale - lineHeight);
+        guiGraphics.drawString(this.font, displayText, textX, textY, 0xFFFFFF, true);
         poseStack.popPose();
     }
 
