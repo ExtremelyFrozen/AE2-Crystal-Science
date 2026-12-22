@@ -44,7 +44,7 @@ public class EnderEmitterFrequencyBandLinkMenu extends AEBaseMenu implements Cus
         BroadcastFrequencyBand band = FrequencyBandManager.getBand(this.selectedBand);
         if (band == null) return;
 
-        boolean permissionValid = band.validWhiteList(getPlayer().getUUID()) || band.validPassword(password);
+        boolean permissionValid = band.canAccess(getPlayer().getUUID()) || band.validPassword(password);
         if (!permissionValid) {
             getPlayer().displayClientMessage(Component.translatable("ae2cs.msg.band_link.password_error"), true);
             return;

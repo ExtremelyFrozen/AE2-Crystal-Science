@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_resonating_processor": {
+    "has_quantum_ring": {
       "conditions": {
         "items": [
           {
-            "items": "ae2cs:resonating_processor"
+            "items": "ae2:quantum_ring"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_resonating_processor"
+      "has_quantum_ring"
     ]
   ],
   "rewards": {

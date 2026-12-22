@@ -1,0 +1,34 @@
+{
+  "type": "ae2cs:resonating_aggregator_factory_recipe_serializer",
+  "energy_cost": 16000,
+  "inputs": [
+    {
+      "count": 64,
+      "item": "ae2cs:resonating_entanglement_core"
+    },
+    {
+      "count": 64,
+      "item": "ae2cs:crystal_growth_core"
+    },
+    {
+      "count": 128,
+      "item": "ae2cs:purified_certus_quartz_crystal"
+    },
+    {
+      "count": 128,
+      "item": "ae2cs:certus_quartz_seed"
+    },
+    {
+      "count": 128,
+      "item": "ae2cs:charged_certus_quartz_block"
+    },
+    {
+      "count": 1,
+      "item": "ae2cs:deepslate_charged_certus_quartz_ore"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ae2cs:charged_certus_quartz_budding_rock"
+  }
+}

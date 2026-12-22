@@ -1,0 +1,22 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "data_energistics"
+    }
+  ],
+  "type": "ae2cs:resonating_aggregator_factory_recipe_serializer",
+  "energy_cost": 16000,
+  "inputs": [
+    { "item": "ae2cs:resonating_entanglement_core", "count": 64 },
+    { "item": "ae2cs:crystal_growth_core", "count": 64 },
+    { "item": "ae2cs:purified_data_crystal", "count": 128 },
+    { "item": "ae2cs:data_crystal_seed", "count": 128 },
+    { "item": "data_energistics:data_crystal_block", "count": 128 },
+    { "item": "ae2cs:deepslate_charged_certus_quartz_ore", "count": 1 }
+  ],
+  "result": {
+    "id": "data_energistics:budding_data_crystal_4",
+    "count": 1
+  }
+}

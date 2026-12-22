@@ -4,6 +4,7 @@ import io.github.lounode.ae2cs.common.init.AECSBlocks;
 import io.github.lounode.ae2cs.common.init.AECSItems;
 import io.github.lounode.ae2cs.common.init.AECSParts;
 import io.github.lounode.ae2cs.common.init.AECSTags;
+import io.github.lounode.ae2cs.common.recipe.QuartzKnifeCraftingRecipe;
 import io.github.lounode.ae2cs.datagen.AECSRecipeProvider;
 
 import appeng.core.definitions.AEBlocks;
@@ -11,6 +12,9 @@ import appeng.core.definitions.AEItems;
 import appeng.core.definitions.AEParts;
 import appeng.datagen.providers.tags.ConventionTags;
 
+import net.minecraft.advancements.AdvancementRequirements;
+import net.minecraft.advancements.AdvancementRewards;
+import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
@@ -18,11 +22,15 @@ import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.ShapedRecipePattern;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
 
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 public class AECSCraftRecipeProvider extends AECSRecipeProvider {
@@ -131,6 +139,17 @@ public class AECSCraftRecipeProvider extends AECSRecipeProvider {
                 .unlockedBy(getHasName(AEBlocks.GROWTH_ACCELERATOR), has(AEBlocks.GROWTH_ACCELERATOR))
                 .save(recipeOutput, getCrafterPath(AECSItems.crystalGrowthCard, false));
 
+        saveQuartzKnifeCrafting(recipeOutput, AECSItems.SIMPLE_CIRCUIT_PRINT, AEItems.CERTUS_QUARTZ_KNIFE, ShapedRecipePattern.of(Map.of(
+                'a', Ingredient.of(Items.QUARTZ),
+                'b', Ingredient.of(AEItems.CERTUS_QUARTZ_KNIFE)), "ab"));
+
+        saveQuartzKnifeCrafting(recipeOutput, AECSItems.SIMPLE_PROCESSOR, AECSItems.SIMPLE_CIRCUIT_PRINT, ShapedRecipePattern.of(Map.of(
+                'a', Ingredient.of(AEItems.CERTUS_QUARTZ_KNIFE),
+                'b', Ingredient.of(AECSItems.SIMPLE_CIRCUIT_PRINT),
+                'c', Ingredient.of(AEItems.SILICON),
+                'd', Ingredient.of(Items.REDSTONE),
+                'e', Ingredient.of(AECSItems.FLOUR)), "abc", "de "));
+
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, AECSItems.BLANK_PRINT_PRESS)
                 .pattern(" a ")
                 .pattern("aba")
@@ -216,16 +235,26 @@ public class AECSCraftRecipeProvider extends AECSRecipeProvider {
         // 晶体注能器
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, AECSBlocks.CRYSTAL_INFUSER_BLOCK)
                 .pattern("aba")
-                .pattern("cdc")
-                .pattern("efe")
-                .define('a', AEItems.CERTUS_QUARTZ_CRYSTAL_CHARGED)
-                .define('b', AEBlocks.ENERGY_ACCEPTOR)
-                .define('c', Tags.Items.INGOTS_IRON)
-                .define('d', AECSItems.RESONATING_PROCESSOR)
-                .define('e', AEBlocks.QUARTZ_GLASS)
-                .define('f', AEBlocks.MOLECULAR_ASSEMBLER)
+                .pattern("bcb")
+                .pattern("ded")
+                .define('a', AEBlocks.QUARTZ_VIBRANT_GLASS)
+                .define('b', AEBlocks.CHARGER)
+                .define('c', AECSBlocks.CHARGED_CERTUS_QUARTZ_BLOCK)
+                .define('d', AEItems.ENGINEERING_PROCESSOR)
+                .define('e', AECSItems.RESONATING_PROCESSOR)
                 .unlockedBy(getHasName(AECSItems.RESONATING_PROCESSOR), has(AECSItems.RESONATING_PROCESSOR))
                 .save(recipeOutput, getCrafterPath(AECSBlocks.CRYSTAL_INFUSER_BLOCK, true));
+
+        // 谐振纠缠核心
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, AECSItems.RESONATING_ENTANGLEMENT_CORE)
+                .pattern("aba")
+                .pattern("bcb")
+                .pattern("aba")
+                .define('a', AEBlocks.QUANTUM_RING)
+                .define('b', AECSBlocks.PURE_RESONATING_CRYSTAL_BLOCK)
+                .define('c', AEItems.QUANTUM_ENTANGLED_SINGULARITY)
+                .unlockedBy(getHasName(AEBlocks.QUANTUM_RING), has(AEBlocks.QUANTUM_RING))
+                .save(recipeOutput, getCrafterPath(AECSItems.RESONATING_ENTANGLEMENT_CORE, true));
 
         // 电路切片机
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, AECSBlocks.CIRCUIT_ETCHER_BLOCK)
@@ -240,16 +269,28 @@ public class AECSCraftRecipeProvider extends AECSRecipeProvider {
                 .unlockedBy(getHasName(AECSItems.RESONATING_PROCESSOR), has(AECSItems.RESONATING_PROCESSOR))
                 .save(recipeOutput, getCrafterPath(AECSBlocks.CIRCUIT_ETCHER_BLOCK, true));
 
+        // 晶体催生核心
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, AECSItems.CRYSTAL_GROWTH_CORE)
+                .pattern("aba")
+                .pattern("aca")
+                .pattern("ada")
+                .define('a', AEBlocks.QUARTZ_VIBRANT_GLASS)
+                .define('b', AEItems.FLUIX_PEARL)
+                .define('c', AEBlocks.GROWTH_ACCELERATOR)
+                .define('d', AEItems.ENGINEERING_PROCESSOR)
+                .unlockedBy(getHasName(AEBlocks.GROWTH_ACCELERATOR), has(AEBlocks.GROWTH_ACCELERATOR))
+                .save(recipeOutput, getCrafterPath(AECSItems.CRYSTAL_GROWTH_CORE, true));
+
         // 催生仓
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, AECSBlocks.CRYSTAL_GROWTH_CHAMBER_BLOCK)
                 .pattern("aba")
                 .pattern("cdc")
                 .pattern("aea")
                 .define('a', AEBlocks.GROWTH_ACCELERATOR)
-                .define('b', AEBlocks.QUARTZ_CLUSTER)
-                .define('c', AEBlocks.QUARTZ_GLASS)
+                .define('b', ConventionTags.GLASS_CABLE)
+                .define('c', AEBlocks.QUARTZ_VIBRANT_GLASS)
                 .define('d', AECSItems.RESONATING_PROCESSOR)
-                .define('e', ConventionTags.GLASS_CABLE)
+                .define('e', AECSItems.CRYSTAL_GROWTH_CORE)
                 .unlockedBy(getHasName(AECSItems.RESONATING_PROCESSOR), has(AECSItems.RESONATING_PROCESSOR))
                 .save(recipeOutput, getCrafterPath(AECSBlocks.CRYSTAL_GROWTH_CHAMBER_BLOCK, true));
 
@@ -309,58 +350,16 @@ public class AECSCraftRecipeProvider extends AECSRecipeProvider {
                 .unlockedBy(getHasName(AECSItems.RESONATING_PROCESSOR), has(AECSItems.RESONATING_PROCESSOR))
                 .save(recipeOutput, getCrafterPath(AECSBlocks.RESONATING_PULVERIZER_FACTORY_BLOCK, true));
 
-        // 谐振电路刻蚀工厂（沿用谐振粉碎工厂配方结构）
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, AECSBlocks.RESONATING_CIRCUIT_ETCHER_FACTORY_BLOCK)
-                .pattern("aba")
-                .pattern("cdc")
-                .pattern("efe")
-                .define('a', AECSTags.Items.GEM_RESONATING)
-                .define('b', AEBlocks.INSCRIBER)
-                .define('c', Tags.Items.INGOTS_IRON)
-                .define('d', AECSBlocks.CIRCUIT_ETCHER_BLOCK)
-                .define('e', AEItems.LOGIC_PROCESSOR)
-                .define('f', AECSItems.RESONATING_PROCESSOR)
-                .unlockedBy(getHasName(AECSItems.RESONATING_PROCESSOR), has(AECSItems.RESONATING_PROCESSOR))
-                .save(recipeOutput, getCrafterPath(AECSBlocks.RESONATING_CIRCUIT_ETCHER_FACTORY_BLOCK, true));
-
-        // 谐振晶能聚合工厂（沿用谐振粉碎工厂配方结构）
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, AECSBlocks.RESONATING_AGGREGATOR_FACTORY_BLOCK)
-                .pattern("aba")
-                .pattern("cdc")
-                .pattern("efe")
-                .define('a', AECSTags.Items.GEM_RESONATING)
-                .define('b', AEBlocks.CONDENSER)
-                .define('c', Tags.Items.INGOTS_IRON)
-                .define('d', AECSBlocks.CRYSTAL_AGGREGATOR_BLOCK)
-                .define('e', AEItems.LOGIC_PROCESSOR)
-                .define('f', AECSItems.RESONATING_PROCESSOR)
-                .unlockedBy(getHasName(AECSItems.RESONATING_PROCESSOR), has(AECSItems.RESONATING_PROCESSOR))
-                .save(recipeOutput, getCrafterPath(AECSBlocks.RESONATING_AGGREGATOR_FACTORY_BLOCK, true));
-
-        // 谐振晶体催生工厂（沿用谐振粉碎工厂配方结构）
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, AECSBlocks.RESONATING_GROWTH_FACTORY_BLOCK)
-                .pattern("aba")
-                .pattern("cdc")
-                .pattern("efe")
-                .define('a', AECSTags.Items.GEM_RESONATING)
-                .define('b', AECSItems.CRYSTAL_GROWTH_CORE)
-                .define('c', Tags.Items.INGOTS_IRON)
-                .define('d', AECSBlocks.CRYSTAL_GROWTH_ACCELERATOR_BLOCK)
-                .define('e', AEItems.LOGIC_PROCESSOR)
-                .define('f', AECSItems.RESONATING_PROCESSOR)
-                .unlockedBy(getHasName(AECSItems.RESONATING_PROCESSOR), has(AECSItems.RESONATING_PROCESSOR))
-                .save(recipeOutput, getCrafterPath(AECSBlocks.RESONATING_GROWTH_FACTORY_BLOCK, true));
-
-        // 脉冲离心机（暂沿用粉碎机合成成本）
+        // 脉冲离心机
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, AECSBlocks.PULSE_CENTRIFUGE_BLOCK)
                 .pattern("aba")
                 .pattern("cdc")
                 .pattern("efe")
-                .define('a', AEItems.CERTUS_QUARTZ_CRYSTAL_CHARGED)
-                .define('b', AEBlocks.INSCRIBER)
-                .define('c', Tags.Items.INGOTS_IRON)
-                .define('d', AECSBlocks.QUARTZ_GRINDSTONE_BLOCK)
-                .define('e', AEItems.LOGIC_PROCESSOR)
+                .define('a', AECSItems.PURE_FLUIX_CRYSTAL)
+                .define('b', AEItems.METEORITE_COMPASS)
+                .define('c', AEItems.MATTER_BALL)
+                .define('d', AEBlocks.IO_PORT)
+                .define('e', AEItems.ENGINEERING_PROCESSOR)
                 .define('f', AECSItems.RESONATING_PROCESSOR)
                 .unlockedBy(getHasName(AECSItems.RESONATING_PROCESSOR), has(AECSItems.RESONATING_PROCESSOR))
                 .save(recipeOutput, getCrafterPath(AECSBlocks.PULSE_CENTRIFUGE_BLOCK, true));
@@ -423,7 +422,7 @@ public class AECSCraftRecipeProvider extends AECSRecipeProvider {
                 .pattern("ada")
                 .define('a', AEItems.MATTER_BALL)
                 .define('b', AEParts.ME_P2P_TUNNEL)
-                .define('c', AECSTags.Items.STORAGE_BLOCK_PURE_CRYSTAL_RESONATING_CRYSTAL)
+                .define('c', AECSItems.RESONATING_ENTANGLEMENT_CORE)
                 .define('d', AECSItems.RESONATING_PROCESSOR)
                 .unlockedBy(getHasName(AECSItems.RESONATING_PROCESSOR), has(AECSItems.RESONATING_PROCESSOR))
                 .save(recipeOutput, getCrafterPath(AECSBlocks.ENDER_BROADCASTER_BLOCK, true));
@@ -454,31 +453,6 @@ public class AECSCraftRecipeProvider extends AECSRecipeProvider {
                 .unlockedBy(getHasName(AECSItems.RESONATING_PROCESSOR), has(AECSItems.RESONATING_PROCESSOR))
                 .save(recipeOutput, getCrafterPath(AECSBlocks.CHARGED_RESONATING_GENERATOR_BLOCK, true));
 
-        // 谐振纠缠核心
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, AECSItems.RESONATING_ENTANGLEMENT_CORE)
-                .pattern("aba")
-                .pattern("cdc")
-                .pattern("aba")
-                .define('a', AECSItems.RESONATING_PROCESSOR)
-                .define('b', AECSItems.METEOR_CRYSTAL)
-                .define('c', AEItems.QUANTUM_ENTANGLED_SINGULARITY)
-                .define('d', AECSTags.Items.STORAGE_BLOCK_PURE_CRYSTAL_RESONATING_CRYSTAL)
-                .unlockedBy(getHasName(AECSItems.RESONATING_PROCESSOR), has(AECSItems.RESONATING_PROCESSOR))
-                .save(recipeOutput, getCrafterPath(AECSItems.RESONATING_ENTANGLEMENT_CORE, true));
-
-        // 晶体催生核心
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, AECSItems.CRYSTAL_GROWTH_CORE)
-                .pattern("abc")
-                .pattern("ded")
-                .pattern("cba")
-                .define('a', AECSItems.RESONATING_CRYSTAL)
-                .define('b', AECSBlocks.CRYSTAL_GROWTH_ACCELERATOR_BLOCK)
-                .define('c', AECSItems.METEOR_CRYSTAL)
-                .define('d', AECSItems.RESONATING_PROCESSOR)
-                .define('e', AECSItems.RESONATING_ENTANGLEMENT_CORE)
-                .unlockedBy(getHasName(AECSItems.RESONATING_PROCESSOR), has(AECSItems.RESONATING_PROCESSOR))
-                .save(recipeOutput, getCrafterPath(AECSItems.CRYSTAL_GROWTH_CORE, true));
-
         // 石英振荡器
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, AECSBlocks.QUARTZ_OSCILLATOR_CLOCK_BLOCK)
                 .pattern("aba")
@@ -492,5 +466,16 @@ public class AECSCraftRecipeProvider extends AECSRecipeProvider {
                 .define('f', Items.CLOCK)
                 .unlockedBy(getHasName(AECSItems.RESONATING_PROCESSOR), has(AECSItems.RESONATING_PROCESSOR))
                 .save(recipeOutput, getCrafterPath(AECSBlocks.QUARTZ_OSCILLATOR_CLOCK_BLOCK, true));
+    }
+
+    private void saveQuartzKnifeCrafting(RecipeOutput recipeOutput, ItemLike result, ItemLike unlockItem, ShapedRecipePattern pattern) {
+        var id = getCrafterPath(result, true);
+        var advancement = recipeOutput.advancement()
+                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(id))
+                .addCriterion(getHasName(unlockItem), has(unlockItem))
+                .rewards(AdvancementRewards.Builder.recipe(id))
+                .requirements(AdvancementRequirements.Strategy.OR)
+                .build(id.withPrefix("recipes/misc/"));
+        recipeOutput.accept(id, new QuartzKnifeCraftingRecipe(pattern, result.asItem().getDefaultInstance()), advancement);
     }
 }

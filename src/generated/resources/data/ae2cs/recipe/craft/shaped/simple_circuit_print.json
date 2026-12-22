@@ -1,0 +1,19 @@
+{
+  "type": "ae2cs:quartz_knife_crafting",
+  "category": "misc",
+  "key": {
+    "a": {
+      "item": "minecraft:quartz"
+    },
+    "b": {
+      "item": "ae2:certus_quartz_cutting_knife"
+    }
+  },
+  "pattern": [
+    "ab"
+  ],
+  "result": {
+    "count": 1,
+    "id": "ae2cs:simple_circuit_print"
+  }
+}

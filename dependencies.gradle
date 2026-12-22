@@ -39,6 +39,7 @@ dependencies {
 
     // FTB
     compileOnly(forge.ftbultimine)
+    compileOnly(forge.ftbteams)
 
     // Recipe viewers
     compileOnly(forge.bundles.jei)
@@ -55,6 +56,7 @@ dependencies {
     localRuntime(forge.architectury)
     localRuntime(forge.ftblibrary)
     localRuntime(forge.ftbultimine)
+    localRuntime(forge.ftbteams)
 
     localRuntime(forge.jade)
     localRuntime(forge.curios)

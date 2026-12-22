@@ -1,0 +1,22 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "extendedae"
+    }
+  ],
+  "type": "ae2cs:resonating_aggregator_factory_recipe_serializer",
+  "energy_cost": 16000,
+  "inputs": [
+    { "item": "ae2cs:resonating_entanglement_core", "count": 64 },
+    { "item": "ae2cs:crystal_growth_core", "count": 64 },
+    { "item": "ae2cs:purified_entro_crystal", "count": 128 },
+    { "item": "ae2cs:entro_crystal_seed", "count": 128 },
+    { "item": "extendedae:entro_block", "count": 128 },
+    { "item": "ae2cs:deepslate_charged_certus_quartz_ore", "count": 1 }
+  ],
+  "result": {
+    "id": "ae2cs:entro_budding_rock",
+    "count": 1
+  }
+}

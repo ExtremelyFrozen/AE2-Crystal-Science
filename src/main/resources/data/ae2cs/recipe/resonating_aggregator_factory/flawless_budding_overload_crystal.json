@@ -1,0 +1,22 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ae2lt"
+    }
+  ],
+  "type": "ae2cs:resonating_aggregator_factory_recipe_serializer",
+  "energy_cost": 16000,
+  "inputs": [
+    { "item": "ae2cs:resonating_entanglement_core", "count": 64 },
+    { "item": "ae2cs:crystal_growth_core", "count": 64 },
+    { "item": "ae2cs:purified_overload_crystal", "count": 128 },
+    { "item": "ae2cs:overload_crystal_seed", "count": 128 },
+    { "item": "ae2lt:overload_crystal_block", "count": 128 },
+    { "item": "ae2cs:deepslate_charged_certus_quartz_ore", "count": 1 }
+  ],
+  "result": {
+    "id": "ae2lt:flawless_budding_overload_crystal",
+    "count": 1
+  }
+}

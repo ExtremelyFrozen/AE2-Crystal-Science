@@ -1,0 +1,20 @@
+{
+  "type": "ae2cs:crystal_aggregator_recipe_serializer",
+  "energy_cost": 16000,
+  "input_a": {
+    "count": 64,
+    "item": "ae2cs:crystal_aggregator"
+  },
+  "input_b": {
+    "count": 32,
+    "item": "ae2cs:resonating_entanglement_core"
+  },
+  "input_c": {
+    "count": 64,
+    "item": "ae2cs:meteorite_pattern_provider"
+  },
+  "result": {
+    "count": 1,
+    "id": "ae2cs:resonating_aggregator_factory"
+  }
+}

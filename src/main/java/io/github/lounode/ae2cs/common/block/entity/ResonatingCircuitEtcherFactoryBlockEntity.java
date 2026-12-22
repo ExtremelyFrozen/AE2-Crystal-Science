@@ -8,16 +8,21 @@ import io.github.lounode.ae2cs.common.machine.ResonatingFactoryParallelism;
 import io.github.lounode.ae2cs.common.recipe.circuit_etcher.CircuitEtcherRecipe;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.common.crafting.SizedIngredient;
 
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 
 /**
  * 谐振电路蚀刻工厂，使用九个输入槽和三个输出槽批量加工普通蚀刻配方。
+ * 同一原料可以分散放在任意多个输入槽中，数量会被合并计算。
  */
 public class ResonatingCircuitEtcherFactoryBlockEntity extends CircuitEtcherBlockEntity {
 
@@ -38,26 +43,93 @@ public class ResonatingCircuitEtcherFactoryBlockEntity extends CircuitEtcherBloc
                 .findFirst();
     }
 
+    /**
+     * 工厂允许同一种原料分散在多个输入槽中：按槽位归属汇总数量，而不是要求单个槽位就满足配方数量。
+     * 返回值仅作为“匹配成功”的标记（每个原料取其第一个归属槽位），真正的数量计算与扣除见下方覆写。
+     */
     @Override
     protected int @Nullable [] findRecipeMatch(CircuitEtcherRecipe recipe) {
+        int[] owners = assignSlots(recipe);
+        if (owners == null) return null;
         int[] match = new int[recipe.required().size()];
-        return match.length > 0 && matchInputs(recipe, match, 0) ? match : null;
+        Arrays.fill(match, -1);
+        for (int slot = 0; slot < owners.length; slot++) {
+            int owner = owners[slot];
+            if (owner >= 0 && match[owner] < 0) match[owner] = slot;
+        }
+        return match;
     }
 
-    private boolean matchInputs(CircuitEtcherRecipe recipe, int[] match, int ingredient) {
-        if (ingredient == match.length) return true;
-        for (int slot = 0; slot < getInputInv().size(); slot++) {
-            boolean used = false;
-            for (int previous = 0; previous < ingredient; previous++) {
-                if (match[previous] == slot) {
-                    used = true;
+    @Override
+    protected int getAvailableBatch(CircuitEtcherRecipe recipe, int[] match, int limit) {
+        int[] owners = assignSlots(recipe);
+        if (owners == null) return 0;
+        long[] totals = sumOwned(recipe, owners);
+        int batch = limit;
+        for (int i = 0; i < totals.length; i++) {
+            batch = (int) Math.min(batch, totals[i] / recipe.required().get(i).count());
+        }
+        return batch;
+    }
+
+    @Override
+    protected boolean consumeInputs(CircuitEtcherRecipe recipe, int[] match, int batch) {
+        int[] owners = assignSlots(recipe);
+        if (owners == null) return false;
+        long[] totals = sumOwned(recipe, owners);
+        long[] remaining = new long[totals.length];
+        for (int i = 0; i < totals.length; i++) {
+            remaining[i] = (long) recipe.required().get(i).count() * batch;
+            if (totals[i] < remaining[i]) return false;
+        }
+        for (int slot = 0; slot < owners.length; slot++) {
+            int owner = owners[slot];
+            if (owner < 0 || remaining[owner] <= 0) continue;
+            ItemStack stack = getInputInv().getStackInSlot(slot);
+            int take = (int) Math.min(stack.getCount(), remaining[owner]);
+            getInputInv().setItemDirect(slot, stack.copyWithCount(stack.getCount() - take));
+            remaining[owner] -= take;
+        }
+        return true;
+    }
+
+    /**
+     * 为每个输入槽分配其所属的配方原料下标（-1 表示不参与）。
+     * 若某个槽位同时匹配多个原料，优先分给仍未凑够数量的原料。
+     * 任一原料总量不足一次配方时返回 null。
+     */
+    private int @Nullable [] assignSlots(CircuitEtcherRecipe recipe) {
+        List<SizedIngredient> required = recipe.required();
+        if (required.isEmpty()) return null;
+        int[] owners = new int[getInputInv().size()];
+        long[] totals = new long[required.size()];
+        for (int slot = 0; slot < owners.length; slot++) {
+            owners[slot] = -1;
+            ItemStack stack = getInputInv().getStackInSlot(slot);
+            if (stack.isEmpty()) continue;
+            int fallback = -1;
+            for (int i = 0; i < required.size(); i++) {
+                if (!required.get(i).ingredient().test(stack)) continue;
+                if (fallback < 0) fallback = i;
+                if (totals[i] < required.get(i).count()) {
+                    owners[slot] = i;
                     break;
                 }
             }
-            if (used || !recipe.required().get(ingredient).test(getInputInv().getStackInSlot(slot))) continue;
-            match[ingredient] = slot;
-            if (matchInputs(recipe, match, ingredient + 1)) return true;
+            if (owners[slot] < 0) owners[slot] = fallback;
+            if (owners[slot] >= 0) totals[owners[slot]] += stack.getCount();
         }
-        return false;
+        for (int i = 0; i < totals.length; i++) {
+            if (totals[i] < required.get(i).count()) return null;
+        }
+        return owners;
+    }
+
+    private long[] sumOwned(CircuitEtcherRecipe recipe, int[] owners) {
+        long[] totals = new long[recipe.required().size()];
+        for (int slot = 0; slot < owners.length; slot++) {
+            if (owners[slot] >= 0) totals[owners[slot]] += getInputInv().getStackInSlot(slot).getCount();
+        }
+        return totals;
     }
 }

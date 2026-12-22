@@ -1,0 +1,30 @@
+{
+  "type": "ae2cs:resonating_aggregator_factory_recipe_serializer",
+  "energy_cost": 16000,
+  "inputs": [
+    {
+      "count": 8,
+      "item": "ae2:capacity_card"
+    },
+    {
+      "count": 8,
+      "item": "ae2:equal_distribution_card"
+    },
+    {
+      "count": 2,
+      "item": "ae2cs:resonating_crystal_block"
+    },
+    {
+      "count": 4,
+      "item": "ae2cs:resonating_processor"
+    },
+    {
+      "count": 64,
+      "item": "ae2:matter_ball"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ae2cs:resonating_stacking_card"
+  }
+}

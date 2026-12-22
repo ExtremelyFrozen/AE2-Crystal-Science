@@ -58,10 +58,18 @@ public class AECSEmiPlugin implements EmiPlugin {
 
         registry.addCategory(CrystalAggregatorRecipeCategory.RECIPE_TYPE);
         registry.addWorkstation(CrystalAggregatorRecipeCategory.RECIPE_TYPE, EmiStack.of(AECSBlocks.CRYSTAL_AGGREGATOR_BLOCK));
-        registry.getRecipeManager().getAllRecipesFor(AECSRecipeTypes.CRYSTAL_AGGREGATOR.get())
+
+        registry.addCategory(ResonatingAggregatorFactoryRecipeCategory.RECIPE_TYPE);
+        registry.addWorkstation(ResonatingAggregatorFactoryRecipeCategory.RECIPE_TYPE, EmiStack.of(AECSBlocks.RESONATING_AGGREGATOR_FACTORY_BLOCK));
+        registry.getRecipeManager().getAllRecipesFor(AECSRecipeTypes.RESONATING_AGGREGATOR_FACTORY.get())
                 .stream()
-                .map(CrystalAggregatorRecipeCategory::new)
+                .map(ResonatingAggregatorFactoryRecipeCategory::new)
                 .forEach(registry::addRecipe);
+
+        for (var recipe : registry.getRecipeManager().getAllRecipesFor(AECSRecipeTypes.CRYSTAL_AGGREGATOR.get())) {
+            registry.addRecipe(new CrystalAggregatorRecipeCategory(recipe));
+            registry.addRecipe(ResonatingAggregatorFactoryRecipeCategory.forSharedRecipe(recipe));
+        }
 
         registry.addCategory(CrystalPulverizerRecipeCategory.RECIPE_TYPE);
         registry.addWorkstation(CrystalPulverizerRecipeCategory.RECIPE_TYPE, EmiStack.of(AECSBlocks.CRYSTAL_PULVERIZER_BLOCK));

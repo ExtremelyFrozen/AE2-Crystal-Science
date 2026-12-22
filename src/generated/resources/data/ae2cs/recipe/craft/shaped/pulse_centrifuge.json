@@ -3,19 +3,19 @@
   "category": "misc",
   "key": {
     "a": {
-      "item": "ae2:charged_certus_quartz_crystal"
+      "item": "ae2cs:purified_fluix_crystal"
     },
     "b": {
-      "item": "ae2:inscriber"
+      "item": "ae2:meteorite_compass"
     },
     "c": {
-      "tag": "c:ingots/iron"
+      "item": "ae2:matter_ball"
     },
     "d": {
-      "item": "ae2cs:quartz_grindstone"
+      "item": "ae2:io_port"
     },
     "e": {
-      "item": "ae2:logic_processor"
+      "item": "ae2:engineering_processor"
     },
     "f": {
       "item": "ae2cs:resonating_processor"

@@ -1,0 +1,14 @@
+{
+  "type": "ae2cs:crystal_infuser_recipe_serializer",
+  "energy_cost": 16000,
+  "input": {
+    "count": 1,
+    "item": "ae2cs:deepslate_certus_quartz_ore"
+  },
+  "results": [
+    {
+      "count": 1,
+      "id": "ae2cs:deepslate_charged_certus_quartz_ore"
+    }
+  ]
+}

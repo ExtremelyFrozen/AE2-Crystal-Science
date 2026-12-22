@@ -1,5 +1,6 @@
 package io.github.lounode.ae2cs.datagen.recipes;
 
+import io.github.lounode.ae2cs.common.init.AECSBlocks;
 import io.github.lounode.ae2cs.common.init.AECSItems;
 import io.github.lounode.ae2cs.datagen.AECSRecipeProvider;
 import io.github.lounode.ae2cs.datagen.builder.recipe.CrystalInfuserRecipeBuilder;
@@ -29,6 +30,10 @@ public class AECSInfuserRecipeProvider extends AECSRecipeProvider {
     @Override
     protected void buildRecipes(@NotNull RecipeOutput output, HolderLookup.@NotNull Provider registries) {
         super.buildRecipes(output, registries);
+
+        CrystalInfuserRecipeBuilder.infusing(AECSBlocks.DEEPSLATE_CHARGED_CERTUS_QUARTZ_ORE, 1, 16000)
+                .require(AECSBlocks.DEEPSLATE_CERTUS_QUARTZ_ORE, 1)
+                .save(output);
 
         CrystalInfuserRecipeBuilder.infusing(AECSItems.ENERGIZED_CERTUS_QUARTZ_SEED, 1, 64000)
                 .require(AECSItems.CERTUS_QUARTZ_SEED, 1)

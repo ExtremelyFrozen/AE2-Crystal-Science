@@ -4,6 +4,7 @@ import io.github.lounode.ae2cs.AE2CrystalScience;
 import io.github.lounode.ae2cs.api.ids.AECSConstants;
 import io.github.lounode.ae2cs.common.recipe.circuit_etcher.CircuitEtcherRecipe;
 import io.github.lounode.ae2cs.common.recipe.crystal_aggregator.CrystalAggregatorRecipe;
+import io.github.lounode.ae2cs.common.recipe.crystal_aggregator.ResonatingAggregatorFactoryRecipe;
 import io.github.lounode.ae2cs.common.recipe.crystal_infuser.CrystalInfuserRecipe;
 import io.github.lounode.ae2cs.common.recipe.crystal_pulverizer.CrystalPulverizerRecipe;
 import io.github.lounode.ae2cs.common.recipe.pulse_centrifuge.PulseCentrifugeRecipe;
@@ -24,6 +25,9 @@ public class AECSRecipeTypes {
 
     public static final Supplier<RecipeType<CrystalAggregatorRecipe>> CRYSTAL_AGGREGATOR = RECIPE_TYPES.register("crystal_aggregator_recipe",
             () -> RecipeType.simple(AE2CrystalScience.makeId("crystal_aggregator_recipe")));
+
+    public static final Supplier<RecipeType<ResonatingAggregatorFactoryRecipe>> RESONATING_AGGREGATOR_FACTORY = RECIPE_TYPES.register("resonating_aggregator_factory_recipe",
+            () -> RecipeType.simple(AE2CrystalScience.makeId("resonating_aggregator_factory_recipe")));
 
     public static final Supplier<RecipeType<CrystalPulverizerRecipe>> CRYSTAL_PULVERIZER = RECIPE_TYPES.register("crystal_pulverizer_recipe",
             () -> RecipeType.simple(AE2CrystalScience.makeId("crystal_pulverizer_recipe")));

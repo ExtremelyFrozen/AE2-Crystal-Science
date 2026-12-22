@@ -1,6 +1,7 @@
 package io.github.lounode.ae2cs.common.init;
 
 import io.github.lounode.ae2cs.api.ids.AECSConstants;
+import io.github.lounode.ae2cs.common.recipe.QuartzKnifeCraftingRecipe;
 import io.github.lounode.ae2cs.common.recipe.ResonatingLinkerClearRecipe;
 import io.github.lounode.ae2cs.common.recipe.ResonatingPatternUpgradeRecipe;
 import io.github.lounode.ae2cs.common.recipe.WirelessUniversalTerminalCombineRecipe;
@@ -8,6 +9,8 @@ import io.github.lounode.ae2cs.common.recipe.circuit_etcher.CircuitEtcherRecipe;
 import io.github.lounode.ae2cs.common.recipe.circuit_etcher.CircuitEtcherRecipeSerializer;
 import io.github.lounode.ae2cs.common.recipe.crystal_aggregator.CrystalAggregatorRecipe;
 import io.github.lounode.ae2cs.common.recipe.crystal_aggregator.CrystalAggregatorRecipeSerializer;
+import io.github.lounode.ae2cs.common.recipe.crystal_aggregator.ResonatingAggregatorFactoryRecipe;
+import io.github.lounode.ae2cs.common.recipe.crystal_aggregator.ResonatingAggregatorFactoryRecipeSerializer;
 import io.github.lounode.ae2cs.common.recipe.crystal_infuser.CrystalInfuserRecipe;
 import io.github.lounode.ae2cs.common.recipe.crystal_infuser.CrystalInfuserRecipeSerializer;
 import io.github.lounode.ae2cs.common.recipe.crystal_pulverizer.CrystalPulverizerRecipe;
@@ -27,9 +30,15 @@ public class AECSRecipeSerializers {
 
     public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, AECSConstants.MODID);
 
+    public static final Supplier<RecipeSerializer<QuartzKnifeCraftingRecipe>> QUARTZ_KNIFE_CRAFTING = RECIPE_SERIALIZERS.register("quartz_knife_crafting",
+            QuartzKnifeCraftingRecipe.Serializer::new);
+
     public static final Supplier<RecipeSerializer<CircuitEtcherRecipe>> CIRCUIT_ETCHER = RECIPE_SERIALIZERS.register("circuit_etcher_recipe_serializer", CircuitEtcherRecipeSerializer::new);
 
     public static final Supplier<RecipeSerializer<CrystalAggregatorRecipe>> CRYSTAL_AGGREGATOR = RECIPE_SERIALIZERS.register("crystal_aggregator_recipe_serializer", CrystalAggregatorRecipeSerializer::new);
+
+    public static final Supplier<RecipeSerializer<ResonatingAggregatorFactoryRecipe>> RESONATING_AGGREGATOR_FACTORY = RECIPE_SERIALIZERS.register("resonating_aggregator_factory_recipe_serializer",
+            ResonatingAggregatorFactoryRecipeSerializer::new);
 
     public static final Supplier<RecipeSerializer<CrystalPulverizerRecipe>> CRYSTAL_PULVERIZER = RECIPE_SERIALIZERS.register("crystal_pulverizer_recipe_serializer", CrystalPulverizerRecipeSerializer::new);
 

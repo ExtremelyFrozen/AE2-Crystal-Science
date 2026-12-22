@@ -2,6 +2,7 @@ package io.github.lounode.ae2cs.datagen.builder.recipe;
 
 import io.github.lounode.ae2cs.AE2CrystalScience;
 import io.github.lounode.ae2cs.common.recipe.crystal_aggregator.CrystalAggregatorRecipe;
+import io.github.lounode.ae2cs.common.recipe.crystal_aggregator.ResonatingAggregatorFactoryRecipe;
 
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementRequirements;
@@ -18,6 +19,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -30,10 +32,12 @@ import java.util.*;
 
 public class CrystalAggregatorRecipeBuilder implements RecipeBuilder {
 
+    private static final int AGGREGATOR_MAX_INPUTS = 3;
     private static final SizedIngredient EMPTY = new SizedIngredient(Ingredient.EMPTY, 1);
 
     private final ItemStack result;
     private final int energyCost;
+    private final boolean factoryRecipe;
     private final List<SizedIngredient> inputs = new ArrayList<>(3);
     private @Nullable SizedFluidIngredient fluidInput;
     private FluidStack fluidOutput = FluidStack.EMPTY;
@@ -43,21 +47,26 @@ public class CrystalAggregatorRecipeBuilder implements RecipeBuilder {
     // 用来自动写配方成就，在没有手写unlockBy条件时，会自动启用
     private final List<ItemPredicate.Builder> autoUnlockPredicates = new ArrayList<>(3);
 
-    private CrystalAggregatorRecipeBuilder(ItemStack result, int energyCost) {
+    private CrystalAggregatorRecipeBuilder(ItemStack result, int energyCost, boolean factoryRecipe) {
         this.result = result;
         this.energyCost = energyCost;
+        this.factoryRecipe = factoryRecipe;
     }
 
     public static CrystalAggregatorRecipeBuilder aggregating(ItemStack result, int energyCost) {
-        return new CrystalAggregatorRecipeBuilder(result, energyCost);
+        return new CrystalAggregatorRecipeBuilder(result, energyCost, false);
     }
 
     public static CrystalAggregatorRecipeBuilder aggregating(ItemLike result, int count, int energyCost) {
-        return new CrystalAggregatorRecipeBuilder(new ItemStack(result, count), energyCost);
+        return aggregating(new ItemStack(result, count), energyCost);
+    }
+
+    public static CrystalAggregatorRecipeBuilder factoryAggregating(ItemStack result, int energyCost) {
+        return new CrystalAggregatorRecipeBuilder(result, energyCost, true);
     }
 
     /**
-     * 添加一个输入（带数量），最多 3 个
+     * 添加一个带数量的物品输入。
      */
     public CrystalAggregatorRecipeBuilder require(Ingredient ing, int count) {
         // 空/无效：不添加，不占位
@@ -65,8 +74,9 @@ public class CrystalAggregatorRecipeBuilder implements RecipeBuilder {
             return this;
         }
 
-        if (inputs.size() >= 3) {
-            throw new IllegalStateException("CircuitEtcherRecipe supports at most 3 inputs");
+        int maxInputs = factoryRecipe ? ResonatingAggregatorFactoryRecipe.MAX_INPUTS : AGGREGATOR_MAX_INPUTS;
+        if (inputs.size() >= maxInputs) {
+            throw new IllegalStateException("Aggregation recipe supports at most " + maxInputs + " item inputs");
         }
 
         inputs.add(new SizedIngredient(ing, count));
@@ -145,13 +155,20 @@ public class CrystalAggregatorRecipeBuilder implements RecipeBuilder {
             }
         }
 
-        // 填满到 3 个输入（缺省用 EMPTY）
+        output.accept(id, createRecipe(), adv.build(id.withPrefix("recipes/")));
+    }
+
+    private Recipe<?> createRecipe() {
+        if (factoryRecipe) {
+            return new ResonatingAggregatorFactoryRecipe(inputs, result, fluidInput, fluidOutput, energyCost);
+        }
+
+        // 普通聚合配方缺少的输入槽用 EMPTY 填充。
         SizedIngredient a = inputs.size() > 0 ? inputs.get(0) : EMPTY;
         SizedIngredient b = inputs.size() > 1 ? inputs.get(1) : EMPTY;
         SizedIngredient c = inputs.size() > 2 ? inputs.get(2) : EMPTY;
 
-        var recipe = new CrystalAggregatorRecipe(a, b, c, result, fluidInput, fluidOutput, energyCost);
-        output.accept(id, recipe, adv.build(id.withPrefix("recipes/")));
+        return new CrystalAggregatorRecipe(a, b, c, result, fluidInput, fluidOutput, energyCost);
     }
 
     @Override
@@ -161,7 +178,8 @@ public class CrystalAggregatorRecipeBuilder implements RecipeBuilder {
 
     @Override
     public void save(@NotNull RecipeOutput recipeOutput) {
-        ResourceLocation path = AE2CrystalScience.makeId("aggregator/" + RecipeBuilder.getDefaultRecipeId(getResult()).getPath());
+        String folder = factoryRecipe ? "resonating_aggregator_factory/" : "aggregator/";
+        ResourceLocation path = AE2CrystalScience.makeId(folder + RecipeBuilder.getDefaultRecipeId(getResult()).getPath());
         save(recipeOutput, path);
     }
 

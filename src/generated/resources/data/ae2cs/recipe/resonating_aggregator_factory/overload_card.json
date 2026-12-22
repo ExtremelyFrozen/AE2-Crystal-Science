@@ -1,0 +1,30 @@
+{
+  "type": "ae2cs:resonating_aggregator_factory_recipe_serializer",
+  "energy_cost": 16000,
+  "inputs": [
+    {
+      "count": 8,
+      "item": "ae2:speed_card"
+    },
+    {
+      "count": 16,
+      "item": "ae2:crafting_accelerator"
+    },
+    {
+      "count": 2,
+      "item": "ae2cs:meteor_crystal_block"
+    },
+    {
+      "count": 2,
+      "item": "ae2cs:resonating_processor"
+    },
+    {
+      "count": 8,
+      "item": "ae2:charged_certus_quartz_crystal"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ae2cs:overload_card"
+  }
+}

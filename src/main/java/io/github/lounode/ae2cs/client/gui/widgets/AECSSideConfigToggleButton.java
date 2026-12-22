@@ -6,6 +6,8 @@ import io.github.lounode.ae2cs.common.machine.component.SidePolicy;
 import io.github.lounode.ae2cs.common.menu.submenu.SideConfigMenu;
 
 import appeng.api.orientation.RelativeSide;
+import appeng.api.parts.IPart;
+import appeng.api.parts.IPartHost;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -76,9 +78,27 @@ public class AECSSideConfigToggleButton extends AECSBackgroundToggleButton<SideP
         if (level == null) return null;
 
         BlockPos pos = be.getBlockPos().relative(dir);
+        // 线缆总线（子部件形式）的方块本身没有物品，需从部件宿主中取朝向本机器的部件
+        if (level.getBlockEntity(pos) instanceof IPartHost partHost) {
+            Item partItem = getPartHostItem(partHost, dir.getOpposite());
+            if (partItem != null) return partItem;
+        }
+
         var state = level.getBlockState(pos);
 
         Item item = state.getBlock().asItem();
+        return item == Items.AIR ? null : item;
+    }
+
+    private static @Nullable Item getPartHostItem(IPartHost host, Direction facingMachine) {
+        IPart part = host.getPart(facingMachine);
+        if (part == null) {
+            // 无朝向本机器的部件时显示中心线缆
+            part = host.getPart(null);
+        }
+        if (part == null) return null;
+
+        Item item = part.getPartItem().asItem();
         return item == Items.AIR ? null : item;
     }
 

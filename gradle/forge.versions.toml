@@ -26,6 +26,7 @@ searchables = "1.0.2"
 ## ftb mod ##
 ftblibrary = "2101.1.31"
 ftbultimine  = "2101.1.13"
+ftbteams     = "2101.1.12"
 
 ## modrinth maven ##
 jade = "15.10.0+neoforge"
@@ -92,6 +93,7 @@ searchables         = { module = "com.blamejared.searchables:Searchables-neoforg
 
 ftblibrary          = { module = "dev.ftb.mods:ftb-library-neoforge", version.ref = "ftblibrary" }
 ftbultimine         = { module = "dev.ftb.mods:ftb-ultimine-neoforge", version.ref = "ftbultimine" }
+ftbteams            = { module = "dev.ftb.mods:ftb-teams-neoforge", version.ref = "ftbteams" }
 
 jade                = { module = "maven.modrinth:jade", version.ref = "jade" }
 sodium              = { module = "maven.modrinth:sodium", version.ref = "sodium" }

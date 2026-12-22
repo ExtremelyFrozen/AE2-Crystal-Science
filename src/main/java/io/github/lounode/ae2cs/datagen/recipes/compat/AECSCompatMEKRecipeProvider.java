@@ -20,6 +20,7 @@ import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.crafting.CompoundIngredient;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
@@ -130,11 +131,13 @@ public class AECSCompatMEKRecipeProvider extends AECSRecipeProvider {
                 AECSItems.LINK_CRYSTAL_DUST.toStack())
                 .build(compatOut, getCrushingPath("link_crystal_dust"));
 
-        var ae2ltOut = compatOut.withConditions(modLoaded(AECSConstants.AE2LT_ID));
-        ItemStackToItemStackRecipeBuilder.crushing(
-                ItemStackIngredient.of(SizedIngredient.of(AECSTags.Items.PURE_OVERLOAD_CRYSTAL, 1)),
-                externalItem(AECSConstants.AE2LT_ID, "overload_crystal_dust").getDefaultInstance())
-                .build(ae2ltOut, getCrushingPath("overload_crystal_dust"));
+        if (ModList.get().isLoaded(AECSConstants.AE2LT_ID)) {
+            var ae2ltOut = compatOut.withConditions(modLoaded(AECSConstants.AE2LT_ID));
+            ItemStackToItemStackRecipeBuilder.crushing(
+                    ItemStackIngredient.of(SizedIngredient.of(AECSTags.Items.PURE_OVERLOAD_CRYSTAL, 1)),
+                    externalItem(AECSConstants.AE2LT_ID, "overload_crystal_dust").getDefaultInstance())
+                    .build(ae2ltOut, getCrushingPath("overload_crystal_dust"));
+        }
 
         var eaepOut = compatOut.withConditions(modLoaded(AECSConstants.EAEP_ID));
         ItemStackToItemStackRecipeBuilder.crushing(

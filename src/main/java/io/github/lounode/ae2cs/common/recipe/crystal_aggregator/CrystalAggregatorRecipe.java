@@ -21,7 +21,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 
-public class CrystalAggregatorRecipe implements Recipe<ThreeItemStackRecipeInput> {
+public class CrystalAggregatorRecipe implements Recipe<ThreeItemStackRecipeInput>, AggregatorRecipe {
 
     private final SizedIngredient inputA;
     private final SizedIngredient inputB;
@@ -84,10 +84,6 @@ public class CrystalAggregatorRecipe implements Recipe<ThreeItemStackRecipeInput
 
     public FluidStack fluidOutput() {
         return fluidOutput.copy();
-    }
-
-    public boolean matchesFluid(FluidStack fluid) {
-        return fluidInput == null || fluidInput.test(fluid);
     }
 
     public int energyCost() {

@@ -3,25 +3,22 @@
   "category": "misc",
   "key": {
     "a": {
-      "item": "ae2cs:resonating_crystal"
+      "item": "ae2:quartz_vibrant_glass"
     },
     "b": {
-      "item": "ae2cs:crystal_growth_accelerator"
+      "item": "ae2:fluix_pearl"
     },
     "c": {
-      "item": "ae2cs:meteor_crystal"
+      "item": "ae2:growth_accelerator"
     },
     "d": {
-      "item": "ae2cs:resonating_processor"
-    },
-    "e": {
-      "item": "ae2cs:resonating_entanglement_core"
+      "item": "ae2:engineering_processor"
     }
   },
   "pattern": [
-    "abc",
-    "ded",
-    "cba"
+    "aba",
+    "aca",
+    "ada"
   ],
   "result": {
     "count": 1,
