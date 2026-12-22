@@ -46,9 +46,10 @@ public class CrystalPulverizerRecipeCategory implements IRecipeCategory<RecipeHo
 
     public CrystalPulverizerRecipeCategory(IJeiHelpers jeiHelper) {
         var guiHelper = jeiHelper.getGuiHelper();
-        this.background = guiHelper.drawableBuilder(AE2CrystalScience.makeId("textures/gui/recipe/crystal_pulverizer.png"),
-                0, 0, 162, 62)
-                .setTextureSize(162, 62)
+        this.background = guiHelper.drawableBuilder(
+                AE2CrystalScience.makeId("textures/gui/crystal_pulverizer_menu.png"),
+                7, 19, 162, 62)
+                .setTextureSize(256, 256)
                 .build();
         this.icon = guiHelper.createDrawableItemLike(AECSBlocks.CRYSTAL_PULVERIZER_BLOCK);
 
@@ -63,7 +64,7 @@ public class CrystalPulverizerRecipeCategory implements IRecipeCategory<RecipeHo
             public int getMaxProgress() {
                 return ANIM_DURATION_MS;
             }
-        }, AECSBlitter.energyProgress, AdvancedProgressBar.FillMode.BOTTOM_TO_TOP);
+        }, AECSBlitter.crystalPulverizerEnergy, AdvancedProgressBar.FillMode.BOTTOM_TO_TOP);
         energyRateBar.setX(128);
         energyRateBar.setY(21);
 
@@ -78,9 +79,10 @@ public class CrystalPulverizerRecipeCategory implements IRecipeCategory<RecipeHo
             public int getMaxProgress() {
                 return ANIM_DURATION_MS;
             }
-        }, AECSBlitter.crystalPulverizerProgress, AdvancedProgressBar.FillMode.LEFT_TO_RIGHT);
+        }, AECSBlitter.crystalPulverizerProgressBase, AECSBlitter.crystalPulverizerProgress,
+                AdvancedProgressBar.FillMode.LEFT_TO_RIGHT);
         workingProgressBar.setX(64);
-        workingProgressBar.setY(23);
+        workingProgressBar.setY(22);
     }
 
     @Override

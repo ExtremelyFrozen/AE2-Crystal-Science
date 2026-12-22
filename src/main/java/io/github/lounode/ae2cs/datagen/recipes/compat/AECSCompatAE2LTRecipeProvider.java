@@ -8,6 +8,7 @@ import io.github.lounode.ae2cs.datagen.AECSRecipeProvider;
 import io.github.lounode.ae2cs.datagen.builder.recipe.CircuitEtcherRecipeBuilder;
 import io.github.lounode.ae2cs.datagen.builder.recipe.CrystalAggregatorRecipeBuilder;
 import io.github.lounode.ae2cs.datagen.builder.recipe.CrystalPulverizerRecipeBuilder;
+import io.github.lounode.ae2cs.datagen.builder.recipe.PulseCentrifugeRecipeBuilder;
 
 import appeng.core.definitions.AEItems;
 import appeng.datagen.providers.tags.ConventionTags;
@@ -85,6 +86,11 @@ public class AECSCompatAE2LTRecipeProvider extends AECSRecipeProvider {
                 externalItem(AECSConstants.AE2LT_ID, "overload_crystal_dust"), 1, 8000)
                 .require(AECSItems.PURE_OVERLOAD_CRYSTAL, 1)
                 .save(compatOut, "pulverizer/overload_crystal_dust_from_pure_crystal");
+
+        PulseCentrifugeRecipeBuilder.separating(
+                externalItem(AECSConstants.AE2LT_ID, "overload_crystal"), 2, 8000)
+                .require(AECSItems.PURE_OVERLOAD_CRYSTAL, 1)
+                .save(compatOut, "pulse_centrifuge/overload_crystal");
 
         CrystalAggregatorRecipeBuilder.aggregating(
                 externalItem(AECSConstants.AE2LT_ID, "pigmee_fumo"), 1, 666)

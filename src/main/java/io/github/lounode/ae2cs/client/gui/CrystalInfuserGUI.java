@@ -69,7 +69,7 @@ public class CrystalInfuserGUI extends UpgradeableScreen<CrystalInfuserMenu> {
         energyBar.setY(topPos + 40);
         addRenderableWidget(energyBar);
 
-        operationBar.setX(leftPos + 73);
+        operationBar.setX(leftPos + 72);
         operationBar.setY(topPos + 36);
         addRenderableWidget(operationBar);
 

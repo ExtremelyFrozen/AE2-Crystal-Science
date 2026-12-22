@@ -8,6 +8,7 @@ import io.github.lounode.ae2cs.datagen.AECSRecipeProvider;
 import io.github.lounode.ae2cs.datagen.builder.recipe.CircuitEtcherRecipeBuilder;
 import io.github.lounode.ae2cs.datagen.builder.recipe.CrystalAggregatorRecipeBuilder;
 import io.github.lounode.ae2cs.datagen.builder.recipe.CrystalPulverizerRecipeBuilder;
+import io.github.lounode.ae2cs.datagen.builder.recipe.PulseCentrifugeRecipeBuilder;
 
 import appeng.core.definitions.AEItems;
 import appeng.datagen.providers.tags.ConventionTags;
@@ -47,6 +48,10 @@ public class AECSCompatAFRecipeProvider extends AECSRecipeProvider {
         stonecutterResultFromItem(compatOut, RecipeCategory.MISC, AFSingletons.ENERGY_PROCESSOR_PRESS, AECSItems.BLANK_PRINT_PRESS);
 
         chargedRecipeWithAggregator(compatOut, AECSItems.PURE_REDSTONE_CRYSTAL, AFSingletons.REDSTONE_CRYSTAL);
+
+        PulseCentrifugeRecipeBuilder.separating(AFSingletons.REDSTONE_CRYSTAL, 2, 8000)
+                .require(AECSItems.PURE_REDSTONE_CRYSTAL, 1)
+                .save(compatOut, "pulse_centrifuge/redstone_crystal");
 
         CrystalPulverizerRecipeBuilder.pulverizing(AECSItems.REDSTONE_CRYSTAL_DUST.toStack(), 8000)
                 .require(AECSTags.Items.PURE_REDSTONE_CRYSTAL, 1)

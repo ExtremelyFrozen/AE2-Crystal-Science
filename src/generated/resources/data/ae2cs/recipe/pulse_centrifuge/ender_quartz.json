@@ -1,0 +1,14 @@
+{
+  "type": "ae2cs:pulse_centrifuge_recipe_serializer",
+  "energy_cost": 8000,
+  "input": {
+    "count": 1,
+    "item": "ae2cs:purified_ender_quartz"
+  },
+  "results": [
+    {
+      "count": 2,
+      "id": "ae2cs:ender_quartz"
+    }
+  ]
+}

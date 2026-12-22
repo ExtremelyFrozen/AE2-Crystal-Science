@@ -18,8 +18,11 @@ import appeng.core.network.ServerboundPacket;
 import appeng.core.network.serverbound.ConfigButtonPacket;
 import appeng.menu.SlotSemantics;
 
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
@@ -63,6 +66,14 @@ public class UpgradeablePatternProviderGUI<C extends UpgradeablePatternProviderM
         if (DataEnergisticsIntegration.LOADED) {
             CrystalScienceProviderScreens.attach(this);
         }
+    }
+
+    @Override
+    protected void renderSlotContents(GuiGraphics graphics, ItemStack stack, Slot slot, String countString) {
+        if (EnhancedSlotRenderer.renderWrappedStack(graphics, font, slot, stack)) {
+            return;
+        }
+        super.renderSlotContents(graphics, stack, slot, countString);
     }
 
     @Override

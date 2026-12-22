@@ -37,7 +37,7 @@
       "texture": "ae2cs:textures/gui/pulse_centrifuge_menu.png",
       "textureWidth": 256,
       "textureHeight": 256,
-      "srcRect": [198, 0, 22, 33]
+      "srcRect": [199, 0, 22, 23]
     }
   },
   "widgets": {}

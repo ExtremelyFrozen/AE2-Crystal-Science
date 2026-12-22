@@ -1,5 +1,7 @@
 package io.github.lounode.ae2cs.client.gui.widgets;
 
+import io.github.lounode.ae2cs.util.LargeNumberFormat;
+
 import appeng.client.gui.style.Blitter;
 import appeng.client.gui.widgets.ITooltip;
 import appeng.core.localization.GuiText;
@@ -23,6 +25,7 @@ import java.util.List;
 public class AdvancedProgressBar extends AbstractWidget implements ITooltip {
 
     private final IProgressProvider source;
+    private final Blitter baseBlitter;
     private final Blitter blitter;
     private final FillMode layout;
     private final Rect2i sourceRect;
@@ -31,12 +34,24 @@ public class AdvancedProgressBar extends AbstractWidget implements ITooltip {
     private Runnable clickHandler;
 
     public AdvancedProgressBar(IProgressProvider source, Blitter blitter, FillMode dir) {
-        this(source, blitter, dir, null);
+        this(source, null, blitter, dir, null);
     }
 
     public AdvancedProgressBar(IProgressProvider source, Blitter blitter, FillMode dir, Component title) {
+        this(source, null, blitter, dir, title);
+    }
+
+    public AdvancedProgressBar(IProgressProvider source, Blitter baseBlitter, Blitter blitter, FillMode dir) {
+        this(source, baseBlitter, blitter, dir, null);
+    }
+
+    public AdvancedProgressBar(IProgressProvider source, Blitter baseBlitter, Blitter blitter, FillMode dir, Component title) {
         super(0, 0, blitter.getSrcWidth(), blitter.getSrcHeight(), Component.empty());
+        if (baseBlitter != null && (baseBlitter.getSrcWidth() != blitter.getSrcWidth() || baseBlitter.getSrcHeight() != blitter.getSrcHeight())) {
+            throw new IllegalArgumentException("Progress bar base and overlay blitters must have the same source size");
+        }
         this.source = source;
+        this.baseBlitter = baseBlitter == null ? null : baseBlitter.copy();
         this.blitter = blitter.copy();
         this.layout = dir;
         this.titleName = title;
@@ -50,6 +65,10 @@ public class AdvancedProgressBar extends AbstractWidget implements ITooltip {
     @Override
     public void renderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
         if (!this.visible) return;
+
+        if (this.baseBlitter != null) {
+            this.baseBlitter.copy().dest(getX(), getY()).blit(guiGraphics);
+        }
 
         int max = this.source.getMaxProgress();
         int current = this.source.getCurrentProgress();
@@ -235,11 +254,17 @@ public class AdvancedProgressBar extends AbstractWidget implements ITooltip {
             return Collections.singletonList(this.fullMsg);
         }
 
-        Component result = this.titleName != null ? this.titleName : Component.empty();
+        int current = this.source.getCurrentProgress();
+        int max = this.source.getMaxProgress();
+        if (this.titleName != null) {
+            return Collections.singletonList(Component.literal(
+                    LargeNumberFormat.format(current) + " AE/ " + LargeNumberFormat.format(max) + " AE"));
+        }
+
         return Arrays.asList(
-                result,
-                Component.literal(this.source.getCurrentProgress() + " ")
-                        .append(GuiText.Of.text().copy().append(" " + this.source.getMaxProgress())));
+                Component.empty(),
+                Component.literal(current + " ")
+                        .append(GuiText.Of.text().copy().append(" " + max)));
     }
 
     @Override

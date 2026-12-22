@@ -349,23 +349,20 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
         }
 
         guiGraphics.renderItem(AEItems.BLANK_PATTERN.stack(), slot.x, slot.y);
-        renderHalfScaleStackCount(guiGraphics, slot, displayedCount);
+        renderStackCount(guiGraphics, slot, displayedCount);
     }
 
-    private void renderHalfScaleStackCount(GuiGraphics guiGraphics, Slot slot, int count) {
+    private void renderStackCount(GuiGraphics guiGraphics, Slot slot, int count) {
         String text = ReadableNumberConverter.format(count, 4);
         Component displayText = ReliableRecountCompat.styleAmount(text);
-        float scale = 0.5f;
-        float right = slot.x + 17.0f;
-        float bottom = slot.y + 17.0f;
+        int width = this.font.width(displayText);
+        int lineHeight = ReliableRecountCompat.countLineHeight(this.font.lineHeight);
+        int textX = slot.x + 17 - width;
+        int textY = slot.y + 17 - lineHeight;
 
         PoseStack poseStack = guiGraphics.pose();
         poseStack.pushPose();
         poseStack.translate(0.0f, 0.0f, 200.0f);
-        poseStack.scale(scale, scale, scale);
-        int textX = Math.round(right / scale - this.font.width(displayText));
-        int lineHeight = ReliableRecountCompat.countLineHeight(this.font.lineHeight);
-        int textY = Math.round(bottom / scale - lineHeight);
         guiGraphics.drawString(this.font, displayText, textX, textY, 0xFFFFFF, true);
         poseStack.popPose();
     }

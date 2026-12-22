@@ -36,6 +36,7 @@ public class AECSCapabilities {
         SimplePatternProviderBlockEntity.onRegisterCaps(event);
         MirrorPatternProviderBlockEntity.onRegisterCaps(event);
         EnderInterfaceBlockEntity.onRegisterCaps(event);
+        QuantumInterfaceBlockEntity.onRegisterCaps(event);
         ResonatingPatternProviderBlockEntity.onRegisterCaps(event);
 
         for (BlockEntityType<?> beType : AECSBlockEntities.getImplementorsOf(IInWorldGridNodeHost.class)) {

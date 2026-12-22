@@ -309,11 +309,11 @@ public class AECSBlocks {
     public static final DeferredBlock<QuartzOscillatorClockBlock> QUARTZ_OSCILLATOR_CLOCK_BLOCK = registerOtherBlock(AECSBlockIds.QUARTZ_OSCILLATOR_CLOCK, () -> new QuartzOscillatorClockBlock(AEBaseBlock.metalProps()));
 
     /**
-     * ME量子接口（暂只注册独立方块与动画外观，功能逻辑后续接入）
+     * ME量子接口
      */
-    public static final DeferredBlock<Block> QUANTUM_INTERFACE_BLOCK = registerOtherBlock(
+    public static final DeferredBlock<InterfaceBlock> QUANTUM_INTERFACE_BLOCK = registerOtherBlock(
             AECSBlockIds.QUANTUM_INTERFACE,
-            () -> new Block(AEBaseBlock.metalProps()));
+            InterfaceBlock::new);
 
     public static BlockBehaviour.Properties copy(BlockBehaviour behaviour) {
         return BlockBehaviour.Properties.ofFullCopy(behaviour);

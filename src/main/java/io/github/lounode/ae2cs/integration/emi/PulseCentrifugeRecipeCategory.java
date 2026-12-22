@@ -1,11 +1,11 @@
 package io.github.lounode.ae2cs.integration.emi;
 
 import io.github.lounode.ae2cs.AE2CrystalScience;
+import io.github.lounode.ae2cs.client.gui.icon.AECSBlitter;
 import io.github.lounode.ae2cs.client.gui.widgets.AdvancedProgressBar;
 import io.github.lounode.ae2cs.common.init.AECSBlocks;
 import io.github.lounode.ae2cs.common.recipe.pulse_centrifuge.PulseCentrifugeRecipe;
 
-import appeng.client.gui.style.Blitter;
 import appeng.menu.interfaces.IProgressProvider;
 
 import net.minecraft.Util;
@@ -36,7 +36,6 @@ public class PulseCentrifugeRecipeCategory extends BasicEmiRecipe {
         }
     };
 
-    private static final ResourceLocation BACKGROUND = AE2CrystalScience.makeId("textures/gui/recipe/pulse_centrifuge_emi.png");
     private static final ResourceLocation MENU_TEXTURE = AE2CrystalScience.makeId("textures/gui/pulse_centrifuge_menu.png");
     private static final Rect2i ENERGY_TOOLTIP_AREA = new Rect2i(128, 21, 6, 18);
     private static final int ANIMATION_DURATION_MS = 3_000;
@@ -47,6 +46,7 @@ public class PulseCentrifugeRecipeCategory extends BasicEmiRecipe {
     private final PulseCentrifugeRecipe recipe;
     private final EmiStack waterInput = EmiStack.of(Fluids.WATER, FLUID_PER_OPERATION);
     private final EmiStack fluidOutput;
+    private final AdvancedProgressBar energyRateBar;
     private final AdvancedProgressBar workingProgressBar;
     private long animationStart = -1;
 
@@ -71,16 +71,20 @@ public class PulseCentrifugeRecipeCategory extends BasicEmiRecipe {
                 return ANIMATION_DURATION_MS;
             }
         };
+        energyRateBar = new AdvancedProgressBar(animation, AECSBlitter.pulseCentrifugeEnergy,
+                AdvancedProgressBar.FillMode.BOTTOM_TO_TOP);
+        energyRateBar.setX(128);
+        energyRateBar.setY(21);
         workingProgressBar = new AdvancedProgressBar(animation,
-                Blitter.texture(MENU_TEXTURE, 256, 256).src(198, 0, 22, 33),
+                AECSBlitter.pulseCentrifugeProgressBase, AECSBlitter.pulseCentrifugeProgress,
                 AdvancedProgressBar.FillMode.LEFT_TO_RIGHT);
-        workingProgressBar.setX(66);
+        workingProgressBar.setX(65);
         workingProgressBar.setY(19);
     }
 
     @Override
     public void addWidgets(WidgetHolder widgets) {
-        widgets.addTexture(BACKGROUND, 0, 0, 162, 62, 0, 0, 162, 62, 162, 62);
+        widgets.addTexture(MENU_TEXTURE, 0, 0, 162, 62, 7, 19, 162, 62, 256, 256);
         widgets.addTank(waterInput, 1, 1, 18, 60, FLUID_DISPLAY_CAPACITY).drawBack(false);
         widgets.addSlot(inputs.getFirst(), 39, 22).drawBack(false);
         for (int i = 0; i < outputs.size(); i++) {
@@ -91,7 +95,7 @@ public class PulseCentrifugeRecipeCategory extends BasicEmiRecipe {
         if (!fluidOutput.isEmpty()) {
             widgets.addTank(fluidOutput, 143, 1, 18, 60, FLUID_DISPLAY_CAPACITY).recipeContext(this).drawBack(false);
         }
-        widgets.addTexture(MENU_TEXTURE, 128, 21, 6, 18, 176, 34, 6, 18, 256, 256);
+        widgets.addDrawable(0, 0, 0, 0, energyRateBar::renderWidget);
         widgets.addDrawable(0, 0, 0, 0, workingProgressBar::renderWidget);
         widgets.addTooltipText(List.of(Component.translatable(
                 "ae2cs.integration.jei.recipe_category.energy_cost.tooltip", recipe.energyCost())),

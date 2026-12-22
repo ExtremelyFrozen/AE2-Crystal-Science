@@ -49,9 +49,10 @@ public class CrystalAggregatorRecipeCategory implements IRecipeCategory<RecipeHo
 
     public CrystalAggregatorRecipeCategory(IJeiHelpers jeiHelper) {
         var guiHelper = jeiHelper.getGuiHelper();
-        this.background = guiHelper.drawableBuilder(AE2CrystalScience.makeId("textures/gui/recipe/crystal_aggregator.png"),
-                0, 0, 162, 62)
-                .setTextureSize(162, 62)
+        this.background = guiHelper.drawableBuilder(
+                AE2CrystalScience.makeId("textures/gui/crystal_aggregator_menu.png"),
+                7, 19, 162, 62)
+                .setTextureSize(256, 256)
                 .build();
         this.icon = guiHelper.createDrawableItemLike(AECSBlocks.CRYSTAL_AGGREGATOR_BLOCK);
 
@@ -66,7 +67,7 @@ public class CrystalAggregatorRecipeCategory implements IRecipeCategory<RecipeHo
             public int getMaxProgress() {
                 return ANIM_DURATION_MS;
             }
-        }, AECSBlitter.energyProgress, AdvancedProgressBar.FillMode.BOTTOM_TO_TOP);
+        }, AECSBlitter.crystalAggregatorEnergy, AdvancedProgressBar.FillMode.BOTTOM_TO_TOP);
         energyRateBar.setX(125);
         energyRateBar.setY(23);
 
@@ -81,8 +82,9 @@ public class CrystalAggregatorRecipeCategory implements IRecipeCategory<RecipeHo
             public int getMaxProgress() {
                 return ANIM_DURATION_MS;
             }
-        }, AECSBlitter.crystalAggregatorProgress, AdvancedProgressBar.FillMode.LEFT_TO_RIGHT);
-        workingProgressBar.setX(71);
+        }, AECSBlitter.crystalAggregatorProgressBase, AECSBlitter.crystalAggregatorProgress,
+                AdvancedProgressBar.FillMode.LEFT_TO_RIGHT);
+        workingProgressBar.setX(70);
         workingProgressBar.setY(17);
     }
 

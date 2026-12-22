@@ -1,18 +1,17 @@
 package io.github.lounode.ae2cs.integration.jei;
 
 import io.github.lounode.ae2cs.AE2CrystalScience;
+import io.github.lounode.ae2cs.client.gui.icon.AECSBlitter;
 import io.github.lounode.ae2cs.client.gui.widgets.AdvancedProgressBar;
 import io.github.lounode.ae2cs.common.init.AECSBlocks;
 import io.github.lounode.ae2cs.common.recipe.pulse_centrifuge.PulseCentrifugeRecipe;
 
-import appeng.client.gui.style.Blitter;
 import appeng.menu.interfaces.IProgressProvider;
 
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.material.Fluids;
@@ -37,7 +36,6 @@ public class PulseCentrifugeRecipeCategory implements IRecipeCategory<RecipeHold
 
     public static final RecipeType<RecipeHolder<PulseCentrifugeRecipe>> RECIPE_TYPE = RecipeType.createRecipeHolderType(AE2CrystalScience.makeId("pulse_centrifuge"));
 
-    private static final ResourceLocation MENU_TEXTURE = AE2CrystalScience.makeId("textures/gui/pulse_centrifuge_menu.png");
     private static final Rect2i ENERGY_TOOLTIP_AREA = new Rect2i(128, 21, 6, 18);
     private static final int ANIMATION_DURATION_MS = 3_000;
     private static final int FLUID_PER_OPERATION = 1_000;
@@ -46,18 +44,18 @@ public class PulseCentrifugeRecipeCategory implements IRecipeCategory<RecipeHold
 
     private final IDrawableStatic background;
     private final IDrawable icon;
-    private final IDrawableStatic energyIndicator;
+    private final AdvancedProgressBar energyRateBar;
     private final AdvancedProgressBar workingProgressBar;
     private long animationStart = -1;
 
     public PulseCentrifugeRecipeCategory(IJeiHelpers helpers) {
         var guiHelper = helpers.getGuiHelper();
         background = guiHelper.drawableBuilder(
-                AE2CrystalScience.makeId("textures/gui/recipe/pulse_centrifuge_emi.png"), 0, 0, 162, 62)
-                .setTextureSize(162, 62)
+                AE2CrystalScience.makeId("textures/gui/pulse_centrifuge_menu.png"),
+                7, 19, 162, 62)
+                .setTextureSize(256, 256)
                 .build();
         icon = guiHelper.createDrawableItemLike(AECSBlocks.PULSE_CENTRIFUGE_BLOCK);
-        energyIndicator = guiHelper.createDrawable(MENU_TEXTURE, 176, 34, 6, 18);
         IProgressProvider animation = new IProgressProvider() {
 
             @Override
@@ -70,10 +68,14 @@ public class PulseCentrifugeRecipeCategory implements IRecipeCategory<RecipeHold
                 return ANIMATION_DURATION_MS;
             }
         };
+        energyRateBar = new AdvancedProgressBar(animation, AECSBlitter.pulseCentrifugeEnergy,
+                AdvancedProgressBar.FillMode.BOTTOM_TO_TOP);
+        energyRateBar.setX(128);
+        energyRateBar.setY(21);
         workingProgressBar = new AdvancedProgressBar(animation,
-                Blitter.texture(MENU_TEXTURE, 256, 256).src(198, 0, 22, 33),
+                AECSBlitter.pulseCentrifugeProgressBase, AECSBlitter.pulseCentrifugeProgress,
                 AdvancedProgressBar.FillMode.LEFT_TO_RIGHT);
-        workingProgressBar.setX(66);
+        workingProgressBar.setX(65);
         workingProgressBar.setY(19);
     }
 
@@ -97,7 +99,7 @@ public class PulseCentrifugeRecipeCategory implements IRecipeCategory<RecipeHold
                      @NotNull GuiGraphics graphics, double mouseX, double mouseY) {
         IRecipeCategory.super.draw(recipe, slots, graphics, mouseX, mouseY);
         background.draw(graphics);
-        energyIndicator.draw(graphics, 128, 21);
+        energyRateBar.renderWidget(graphics, (int) mouseX, (int) mouseY, 0);
         workingProgressBar.renderWidget(graphics, (int) mouseX, (int) mouseY, 0);
     }
 

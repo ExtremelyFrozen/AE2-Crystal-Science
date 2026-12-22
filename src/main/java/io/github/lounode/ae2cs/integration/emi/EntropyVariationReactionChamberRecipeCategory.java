@@ -39,7 +39,7 @@ public class EntropyVariationReactionChamberRecipeCategory extends BasicEmiRecip
     };
 
     private static final ResourceLocation BG = AE2CrystalScience.makeId(
-            "textures/gui/recipe/entropy_variation_reaction_chamber.png");
+            "textures/gui/entropy_variation_reaction_chamber_menu.png");
     private static final ResourceLocation AE2_EMI_TEXTURE = ResourceLocation.fromNamespaceAndPath("ae2", "textures/guis/jei.png");
     private static final int W = 162;
     private static final int BACKGROUND_H = 62;
@@ -65,6 +65,7 @@ public class EntropyVariationReactionChamberRecipeCategory extends BasicEmiRecip
     private final List<EmiStack> outputStacks;
     private final EntropyMode mode;
     private final Component modeText;
+    private final AdvancedProgressBar energyRateBar;
     private final AdvancedProgressBar workingProgressBar;
     private long animStartMs = -1L;
 
@@ -104,7 +105,7 @@ public class EntropyVariationReactionChamberRecipeCategory extends BasicEmiRecip
         recipe.getDrops().stream().map(EmiStack::of).limit(4 - outputStacks.size()).forEach(outputStacks::add);
         outputs.addAll(outputStacks);
 
-        workingProgressBar = new AdvancedProgressBar(new IProgressProvider() {
+        IProgressProvider animation = new IProgressProvider() {
 
             @Override
             public int getCurrentProgress() {
@@ -115,14 +116,21 @@ public class EntropyVariationReactionChamberRecipeCategory extends BasicEmiRecip
             public int getMaxProgress() {
                 return ANIM_DURATION_MS;
             }
-        }, AECSBlitter.entropyVariationProgress, AdvancedProgressBar.FillMode.LEFT_TO_RIGHT);
-        workingProgressBar.setX(68);
-        workingProgressBar.setY(24);
+        };
+        energyRateBar = new AdvancedProgressBar(animation, AECSBlitter.entropyVariationEnergy,
+                AdvancedProgressBar.FillMode.BOTTOM_TO_TOP);
+        energyRateBar.setX(128);
+        energyRateBar.setY(21);
+        workingProgressBar = new AdvancedProgressBar(animation,
+                AECSBlitter.entropyVariationProgressBase, AECSBlitter.entropyVariationProgress,
+                AdvancedProgressBar.FillMode.LEFT_TO_RIGHT);
+        workingProgressBar.setX(65);
+        workingProgressBar.setY(22);
     }
 
     @Override
     public void addWidgets(WidgetHolder widgets) {
-        widgets.addTexture(BG, 0, 0, W, BACKGROUND_H, 0, 0, W, BACKGROUND_H, W, BACKGROUND_H);
+        widgets.addTexture(BG, 0, 0, W, BACKGROUND_H, 7, 19, W, BACKGROUND_H, 256, 256);
         if (!inputFluid.isEmpty()) {
             widgets.addTank(inputFluid, FLUID_INPUT_X, FLUID_INPUT_Y, FLUID_INPUT_WIDTH, FLUID_INPUT_HEIGHT, 16_000)
                     .drawBack(false);
@@ -138,6 +146,7 @@ public class EntropyVariationReactionChamberRecipeCategory extends BasicEmiRecip
             widgets.addTank(outputFluid, FLUID_OUTPUT_X, FLUID_OUTPUT_Y, FLUID_INPUT_WIDTH, FLUID_INPUT_HEIGHT, 16_000)
                     .recipeContext(this).drawBack(false);
         }
+        widgets.addDrawable(0, 0, 0, 0, energyRateBar::renderWidget);
         widgets.addDrawable(0, 0, 0, 0, workingProgressBar::renderWidget);
         TextWidget modeTextWidget = widgets.addText(modeText, W / 2, MODE_TEXT_Y, 0x7E7E7E, false)
                 .horizontalAlign(TextWidget.Alignment.CENTER);

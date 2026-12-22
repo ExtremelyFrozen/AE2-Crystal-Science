@@ -289,6 +289,8 @@
   "gui.ae2cs.return_inv": "Return Buffer",
   "gui.ae2cs.config_inv": "Configuration",
   "gui.ae2cs.storage_inv": "Stored Items",
+  "gui.ae2cs.page_indicator": "Page %s/%s",
+  "gui.ae2cs.quantity": "Amount: %s",
   "gui.ae2cs.pattern_inv": "Patterns",
 
   "ae2cs.menu.title.extended_resonating_pattern_provider": "Ex Resonating P.P",

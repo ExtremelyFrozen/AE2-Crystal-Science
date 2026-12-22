@@ -19,7 +19,9 @@ import appeng.api.config.Actionable;
 import appeng.api.upgrades.IUpgradeInventory;
 import appeng.api.upgrades.IUpgradeableObject;
 import appeng.api.upgrades.UpgradeInventories;
+import appeng.blockentity.misc.ChargerRecipes;
 import appeng.core.definitions.AEItems;
+import appeng.recipes.handlers.ChargerRecipe;
 import appeng.util.inv.AppEngInternalInventory;
 
 import net.minecraft.core.BlockPos;
@@ -27,7 +29,9 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -47,6 +51,8 @@ public class CrystalInfuserBlockEntity extends AENetworkedSelfPoweredBlockEntity
 
     private static final double BASIC_ENERGY_COST_PER_TICK = 200;
     private static final int FLUID_PER_OPERATION = 1000;
+    /** AE2 充能器每份配方消耗的能量。 */
+    private static final int CHARGER_RECIPE_ENERGY_COST = 1600;
 
     private final IUpgradeInventory upgrades = UpgradeInventories.forMachine(AECSBlocks.CRYSTAL_INFUSER_BLOCK,
             4, this::onUpgradesChanged);
@@ -61,7 +67,7 @@ public class CrystalInfuserBlockEntity extends AENetworkedSelfPoweredBlockEntity
     private int overclockCards;
 
     @Nullable
-    private RecipeHolder<CrystalInfuserRecipe> activeRecipe;
+    private ActiveRecipe activeRecipe;
 
     @Nullable
     private ResourceLocation activeRecipeId;
@@ -161,7 +167,7 @@ public class CrystalInfuserBlockEntity extends AENetworkedSelfPoweredBlockEntity
             return;
         }
 
-        CrystalInfuserRecipe recipe = activeRecipe.value();
+        ActiveRecipe recipe = activeRecipe;
         List<ItemStack> outputPlan = planOutputInsertion(recipe.results());
         if (outputPlan == null) return;
         if (recipeProgress < activeRecipeEnergyCost) {
@@ -181,7 +187,9 @@ public class CrystalInfuserBlockEntity extends AENetworkedSelfPoweredBlockEntity
                 return;
             }
 
-            fluidTanks.input().drain(FLUID_PER_OPERATION, IFluidHandler.FluidAction.EXECUTE);
+            if (recipe.consumesWater()) {
+                fluidTanks.input().drain(FLUID_PER_OPERATION, IFluidHandler.FluidAction.EXECUTE);
+            }
             if (!fluidResult.isEmpty()) fluidTanks.output().fill(fluidResult, IFluidHandler.FluidAction.EXECUTE);
             commitOutputPlan(outputPlan);
             recipeProgress = 0;
@@ -200,20 +208,55 @@ public class CrystalInfuserBlockEntity extends AENetworkedSelfPoweredBlockEntity
     private void updateActiveRecipe() {
         if (level == null || level.isClientSide()) return;
 
-        var input = new net.minecraft.world.item.crafting.SingleRecipeInput(getInputInv().getStackInSlot(0));
-        var match = level.getRecipeManager().getRecipeFor(
-                AECSRecipeTypes.CRYSTAL_INFUSER.get(), input, level);
-        if (match.isEmpty()) {
+        ItemStack inputStack = getInputInv().getStackInSlot(0);
+        ActiveRecipe match = findNativeRecipe(inputStack);
+        if (match == null) {
+            match = findChargerRecipe(inputStack);
+        }
+        if (match == null) {
             clearRecipeState();
             return;
         }
 
-        RecipeHolder<CrystalInfuserRecipe> holder = match.get();
-        if (activeRecipe == null || !activeRecipe.id().equals(holder.id())) {
+        if (activeRecipe == null || !activeRecipe.id().equals(match.id())) {
             recipeProgress = 0;
         }
-        activeRecipe = holder;
-        activeRecipeEnergyCost = holder.value().energyCost();
+        activeRecipe = match;
+        activeRecipeEnergyCost = match.energyCost();
+    }
+
+    @Nullable
+    private ActiveRecipe findNativeRecipe(ItemStack inputStack) {
+        return level.getRecipeManager().getRecipeFor(
+                AECSRecipeTypes.CRYSTAL_INFUSER.get(), new SingleRecipeInput(inputStack), level)
+                .map(this::toActiveRecipe)
+                .orElse(null);
+    }
+
+    @Nullable
+    private ActiveRecipe findChargerRecipe(ItemStack inputStack) {
+        if (inputStack.isEmpty()) return null;
+        for (RecipeHolder<ChargerRecipe> holder : ChargerRecipes.getRecipes(level)) {
+            if (holder.value().getIngredient().test(inputStack)) {
+                return toActiveRecipe(holder);
+            }
+        }
+        return null;
+    }
+
+    @Nullable
+    private ActiveRecipe toActiveRecipe(RecipeHolder<?> holder) {
+        if (holder.value() instanceof CrystalInfuserRecipe recipe) {
+            return new ActiveRecipe(holder.id(), recipe.input().ingredient(), recipe.input().count(),
+                    recipe.results(), recipe.fluidOutput(), recipe.energyCost(), true);
+        }
+        if (holder.value() instanceof ChargerRecipe recipe) {
+            ItemStack result = recipe.getResultItem().copy();
+            if (result.isEmpty()) return null;
+            return new ActiveRecipe(holder.id(), recipe.getIngredient(), 1,
+                    List.of(result), FluidStack.EMPTY, CHARGER_RECIPE_ENERGY_COST, false);
+        }
+        return null;
     }
 
     private void clearRecipeState() {
@@ -222,11 +265,10 @@ public class CrystalInfuserBlockEntity extends AENetworkedSelfPoweredBlockEntity
         recipeProgress = 0;
     }
 
-    private boolean consumeInput(CrystalInfuserRecipe recipe) {
-        var required = recipe.input();
-        ItemStack extracted = getInputInv().extractItem(0, required.count(), true);
-        if (extracted.getCount() < required.count() || !required.test(extracted)) return false;
-        getInputInv().extractItem(0, required.count(), false);
+    private boolean consumeInput(ActiveRecipe recipe) {
+        ItemStack extracted = getInputInv().extractItem(0, recipe.inputCount(), true);
+        if (extracted.getCount() < recipe.inputCount() || !recipe.input().test(extracted)) return false;
+        getInputInv().extractItem(0, recipe.inputCount(), false);
         return true;
     }
 
@@ -275,16 +317,13 @@ public class CrystalInfuserBlockEntity extends AENetworkedSelfPoweredBlockEntity
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public void onLoad() {
         super.onLoad();
         onUpgradesChanged();
         if (activeRecipeId != null && level != null) {
-            level.getRecipeManager().byKey(activeRecipeId).ifPresent(holder -> {
-                if (holder.value() instanceof CrystalInfuserRecipe) {
-                    activeRecipe = (RecipeHolder<CrystalInfuserRecipe>) (RecipeHolder<?>) holder;
-                }
-            });
+            level.getRecipeManager().byKey(activeRecipeId)
+                    .map(this::toActiveRecipe)
+                    .ifPresent(recipe -> activeRecipe = recipe);
         }
         updateActiveRecipe();
     }
@@ -308,4 +347,7 @@ public class CrystalInfuserBlockEntity extends AENetworkedSelfPoweredBlockEntity
     public ItemStack getMainMenuIcon() {
         return new ItemStack(getItemFromBlockEntity());
     }
+
+    private record ActiveRecipe(ResourceLocation id, Ingredient input, int inputCount, List<ItemStack> results,
+                                FluidStack fluidOutput, int energyCost, boolean consumesWater) {}
 }

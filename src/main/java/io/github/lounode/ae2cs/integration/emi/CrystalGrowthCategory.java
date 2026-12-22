@@ -26,11 +26,11 @@ public class CrystalGrowthCategory extends BasicEmiRecipe {
     };
 
     public static final ResourceLocation BG = AE2CrystalScience.makeId("textures/gui/recipe/crystal_growth.png");
-    private static final int W = 135;
-    private static final int H = 58;
+    private static final int W = 162;
+    private static final int H = 62;
 
     public CrystalGrowthCategory(CrystalSeedItem seedItem) {
-        super(RECIPE_TYPE, getGrowthId(seedItem), 135, 58);
+        super(RECIPE_TYPE, getGrowthId(seedItem), W, H);
 
         this.inputs.add(EmiStack.of(seedItem));
         this.outputs.add(EmiStack.of(seedItem.getGrowTo()));
@@ -38,21 +38,19 @@ public class CrystalGrowthCategory extends BasicEmiRecipe {
 
     @Override
     public void addWidgets(WidgetHolder widgets) {
-        widgets.addTexture(BG, 0, 0, W, H, 0, 0, W, H, 256, 256);
+        widgets.addTexture(BG, 0, 0, W, H, 0, 0, W, H, W, H);
 
-        int xIn = 22;
+        int xIn = 38;
         int yIn = 21;
         widgets.addSlot(this.inputs.getFirst(), xIn, yIn).drawBack(false);
 
-        int xOut = 85;
+        int xOut = 106;
         int yOut = yIn;
         widgets.addSlot(this.outputs.getFirst(), xOut, yOut).recipeContext(this).drawBack(false);
-
-        widgets.addFillingArrow(53, 22, 5000);
     }
 
     public static ResourceLocation getGrowthId(CrystalSeedItem item) {
-        return AE2CrystalScience.makeId("crystal_growth/" + getItemName(item) + "_from_" + getItemName(item.getGrowTo()));
+        return AE2CrystalScience.makeId("/crystal_growth/" + getItemName(item) + "_from_" + getItemName(item.getGrowTo()));
     }
 
     protected static String getItemName(ItemLike itemLike) {

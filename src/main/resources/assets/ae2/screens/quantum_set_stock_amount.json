@@ -1,0 +1,93 @@
+{
+  "$schema": "schema.json",
+  "includes": ["common/common.json"],
+  "background": {
+    "texture": "guis/craft_amt.png",
+    "srcRect": [0, 0, 176, 107]
+  },
+  "slots": {
+    "MACHINE_OUTPUT": {
+      "left": 23,
+      "top": 53
+    }
+  },
+  "text": {
+    "dialog_title": {
+      "text": {
+        "translate": "gui.ae2.SelectAmount"
+      },
+      "position": {
+        "left": 8,
+        "top": 6
+      }
+    }
+  },
+  "widgets": {
+    "save": {
+      "left": 120,
+      "top": 51,
+      "width": 38,
+      "height": 20
+    },
+    "back": {
+      "left": 152,
+      "top": -5,
+      "width": 20,
+      "height": 20
+    },
+    "amountToStockInput": {
+      "left": 48,
+      "top": 55,
+      "width": 66,
+      "height": 12
+    },
+    "mul10": {
+      "left": 20,
+      "top": 30,
+      "width": 24,
+      "height": 20
+    },
+    "mul100": {
+      "left": 48,
+      "top": 30,
+      "width": 30,
+      "height": 20
+    },
+    "mul1000": {
+      "left": 82,
+      "top": 30,
+      "width": 34,
+      "height": 20
+    },
+    "mul10000": {
+      "left": 118,
+      "top": 30,
+      "width": 40,
+      "height": 20
+    },
+    "div10": {
+      "left": 20,
+      "top": 72,
+      "width": 24,
+      "height": 20
+    },
+    "div100": {
+      "left": 48,
+      "top": 72,
+      "width": 30,
+      "height": 20
+    },
+    "div1000": {
+      "left": 82,
+      "top": 72,
+      "width": 34,
+      "height": 20
+    },
+    "div10000": {
+      "left": 118,
+      "top": 72,
+      "width": 40,
+      "height": 20
+    }
+  }
+}

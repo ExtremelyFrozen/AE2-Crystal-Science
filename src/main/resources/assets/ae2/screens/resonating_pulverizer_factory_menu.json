@@ -9,15 +9,15 @@
     "texture": "ae2cs:textures/gui/resonating_pulverizer_factory_menu.png",
     "textureWidth": 256,
     "textureHeight": 256,
-    "srcRect": [0, 0, 206, 178]
+    "srcRect": [0, 0, 210, 178]
   },
   "slots": {
-    "MACHINE_INPUT": { "left": 35, "top": 24, "grid": "BREAK_AFTER_3COLS" },
-    "MACHINE_OUTPUT": { "left": 119, "top": 24, "grid": "BREAK_AFTER_3COLS" },
+    "MACHINE_INPUT": { "left": 38, "top": 24, "grid": "BREAK_AFTER_3COLS" },
+    "MACHINE_OUTPUT": { "left": 120, "top": 24, "grid": "BREAK_AFTER_3COLS" },
     "UPGRADE": { "right": 0, "top": 0, "grid": "VERTICAL" },
     "TOOLBOX": { "right": 1, "top": 130, "grid": "BREAK_AFTER_3COLS" },
-    "PLAYER_INVENTORY": { "left": 23, "top": 94, "grid": "BREAK_AFTER_9COLS" },
-    "PLAYER_HOTBAR": { "left": 23, "top": 152, "grid": "HORIZONTAL" }
+    "PLAYER_INVENTORY": { "left": 25, "top": 94, "grid": "BREAK_AFTER_9COLS" },
+    "PLAYER_HOTBAR": { "left": 25, "top": 152, "grid": "HORIZONTAL" }
   },
   "text": {
     "title": {
@@ -34,7 +34,7 @@
         "translate": "container.inventory"
       },
       "position": {
-        "left": 23,
+        "left": 25,
         "top": 83
       }
     }
@@ -42,23 +42,23 @@
   "images": {
     "progressBarBase": {
       "texture": "ae2cs:textures/gui/resonating_pulverizer_factory_menu.png",
-      "srcRect": [206, 0, 22, 16]
+      "srcRect": [210, 0, 22, 16]
     },
     "workingProgressBar": {
       "texture": "ae2cs:textures/gui/resonating_pulverizer_factory_menu.png",
-      "srcRect": [206, 16, 22, 16]
+      "srcRect": [210, 17, 22, 16]
     },
     "energyRateBar": {
       "texture": "ae2cs:textures/gui/resonating_pulverizer_factory_menu.png",
-      "srcRect": [207, 34, 6, 18]
+      "srcRect": [211, 34, 6, 18]
     }
   },
   "widgets": {
-    "progressBarBase": { "left": 92, "top": 42 },
-    "workingProgressBar": { "left": 92, "top": 42 },
-    "energyRateBar": { "left": -10000, "top": -10000 },
+    "progressBarBase": { "left": 94, "top": 42 },
+    "workingProgressBar": { "left": 94, "top": 42 },
+    "energyRateBar": { "left": 176, "top": 41 },
     "fluidInput": { "left": 8, "top": 20 },
-    "fluidOutput": { "left": 180, "top": 20 },
+    "fluidOutput": { "left": 184, "top": 20 },
     "toolbox": { "right": 2, "top": 124, "width": 59, "height": 66 }
   }
 }

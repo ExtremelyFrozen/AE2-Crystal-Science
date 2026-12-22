@@ -20,4 +20,5 @@ Its recipes are datapack-defined and consume a configured total amount of AE ene
 The machine supports Speed Cards, up to two Meteorite Overclock Cards, and
 **[Side Configuration](side_config.md)** for automated input and output.
 
-No processing recipes are bundled with the initial machine framework.
+Built-in recipes separate 1 pure crystal into 2 of its corresponding regular crystal.
+Each operation consumes 8,000 AE and 1,000 mB of water.

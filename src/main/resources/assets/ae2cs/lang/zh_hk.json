@@ -282,6 +282,8 @@
   "gui.ae2cs.return_inv": "物品返回倉",
   "gui.ae2cs.config_inv": "配置",
   "gui.ae2cs.storage_inv": "已存儲物品",
+  "gui.ae2cs.page_indicator": "第%s頁/%s頁",
+  "gui.ae2cs.quantity": "數量：%s",
   "gui.ae2cs.pattern_inv": "樣板",
 
   "ae2cs.menu.title.extended_resonating_pattern_provider": "擴展諧振樣板供應器",

@@ -34,11 +34,11 @@ public class CircuitEtcherRecipeCategory extends BasicEmiRecipe {
         }
     };
 
-    public static final ResourceLocation BG = AE2CrystalScience.makeId("textures/gui/recipe/circuit_etcher.png");
-    private static final int W = 135;
-    private static final int H = 58;
+    public static final ResourceLocation BG = AE2CrystalScience.makeId("textures/gui/circuit_etcher_menu.png");
+    private static final int W = 162;
+    private static final int H = 62;
 
-    private static final Rect2i energyTooltipArea = new Rect2i(109, 21, 6, 18);
+    private static final Rect2i energyTooltipArea = new Rect2i(125, 23, 6, 18);
 
     private final AdvancedProgressBar energyRateBar;
     private final AdvancedProgressBar workingProgressBar;
@@ -49,7 +49,7 @@ public class CircuitEtcherRecipeCategory extends BasicEmiRecipe {
     private final CircuitEtcherRecipe recipe;
 
     public CircuitEtcherRecipeCategory(RecipeHolder<CircuitEtcherRecipe> holder) {
-        super(RECIPE_TYPE, holder.id(), 135, 58);
+        super(RECIPE_TYPE, holder.id(), W, H);
         var recipe = holder.value();
         this.recipe = recipe;
 
@@ -80,8 +80,8 @@ public class CircuitEtcherRecipeCategory extends BasicEmiRecipe {
                 return ANIM_DURATION_MS;
             }
         }, AECSBlitter.energyProgress, AdvancedProgressBar.FillMode.BOTTOM_TO_TOP);
-        energyRateBar.setX(109);
-        energyRateBar.setY(21);
+        energyRateBar.setX(125);
+        energyRateBar.setY(23);
 
         workingProgressBar = new AdvancedProgressBar(new IProgressProvider() {
 
@@ -94,24 +94,25 @@ public class CircuitEtcherRecipeCategory extends BasicEmiRecipe {
             public int getMaxProgress() {
                 return ANIM_DURATION_MS;
             }
-        }, AECSBlitter.circuitEtcherProgress, AdvancedProgressBar.FillMode.TOP_BOTTOM_TO_CENTER);
-        workingProgressBar.setX(54);
-        workingProgressBar.setY(15);
+        }, AECSBlitter.circuitEtcherProgressBase, AECSBlitter.circuitEtcherProgress,
+                AdvancedProgressBar.FillMode.TOP_BOTTOM_TO_CENTER);
+        workingProgressBar.setX(70);
+        workingProgressBar.setY(17);
     }
 
     @Override
     public void addWidgets(WidgetHolder widgets) {
-        widgets.addTexture(BG, 0, 0, W, H, 0, 0, W, H, 256, 256);
+        widgets.addTexture(BG, 0, 0, W, H, 7, 19, W, H, 256, 256);
 
-        int xIn = 29;
-        int y0 = 2;
+        int xIn = 45;
+        int y0 = 4;
         int dy = 18;
 
         for (int i = 0; i < 3; i++) {
             widgets.addSlot(this.inputs.get(i), xIn, y0 + i * dy).drawBack(false);
         }
 
-        int xOut = 85;
+        int xOut = 101;
         int yOut = y0 + dy + 1;
         widgets.addSlot(this.outputs.getFirst(), xOut, yOut).recipeContext(this).drawBack(false);
 

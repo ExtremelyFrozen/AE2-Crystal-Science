@@ -35,11 +35,11 @@ public class CrystalAggregatorRecipeCategory extends BasicEmiRecipe {
         }
     };
 
-    public static final ResourceLocation BG = AE2CrystalScience.makeId("textures/gui/recipe/crystal_aggregator.png");
+    public static final ResourceLocation BG = AE2CrystalScience.makeId("textures/gui/crystal_aggregator_menu.png");
     private static final int W = 162;
     private static final int H = 62;
 
-    private static final Rect2i energyTooltipArea = new Rect2i(110, 23, 6, 18);
+    private static final Rect2i energyTooltipArea = new Rect2i(125, 23, 6, 18);
 
     private final AdvancedProgressBar energyRateBar;
     private final AdvancedProgressBar workingProgressBar;
@@ -83,7 +83,7 @@ public class CrystalAggregatorRecipeCategory extends BasicEmiRecipe {
             public int getMaxProgress() {
                 return ANIM_DURATION_MS;
             }
-        }, AECSBlitter.energyProgress, AdvancedProgressBar.FillMode.BOTTOM_TO_TOP);
+        }, AECSBlitter.crystalAggregatorEnergy, AdvancedProgressBar.FillMode.BOTTOM_TO_TOP);
         energyRateBar.setX(125);
         energyRateBar.setY(23);
 
@@ -98,14 +98,15 @@ public class CrystalAggregatorRecipeCategory extends BasicEmiRecipe {
             public int getMaxProgress() {
                 return ANIM_DURATION_MS;
             }
-        }, AECSBlitter.crystalAggregatorProgress, AdvancedProgressBar.FillMode.LEFT_TO_RIGHT);
+        }, AECSBlitter.crystalAggregatorProgressBase, AECSBlitter.crystalAggregatorProgress,
+                AdvancedProgressBar.FillMode.LEFT_TO_RIGHT);
         workingProgressBar.setX(70);
         workingProgressBar.setY(17);
     }
 
     @Override
     public void addWidgets(WidgetHolder widgets) {
-        widgets.addTexture(BG, 0, 0, W, H, 0, 0, W, H, W, H);
+        widgets.addTexture(BG, 0, 0, W, H, 7, 19, W, H, 256, 256);
 
         int xIn = 45;
         int y0 = 4;

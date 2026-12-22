@@ -42,17 +42,17 @@ public class CrystalInfuserRecipeCategory implements IRecipeCategory<RecipeHolde
 
     private final IDrawableStatic background;
     private final IDrawable icon;
-    private final IDrawableStatic energyIndicator;
+    private final AdvancedProgressBar energyRateBar;
     private final AdvancedProgressBar workingProgressBar;
     private long animStartMs = -1L;
 
     public CrystalInfuserRecipeCategory(IJeiHelpers helpers) {
         var guiHelper = helpers.getGuiHelper();
-        background = guiHelper.drawableBuilder(AE2CrystalScience.makeId("textures/gui/recipe/crystal_infuser.png"),
-                0, 0, 162, 62).setTextureSize(162, 62).build();
-        energyIndicator = guiHelper.createDrawable(
+        background = guiHelper.drawableBuilder(
                 AE2CrystalScience.makeId("textures/gui/crystal_infuser_menu.png"),
-                176, 34, 6, 18);
+                7, 19, 162, 62)
+                .setTextureSize(256, 256)
+                .build();
         icon = guiHelper.createDrawableItemLike(AECSBlocks.CRYSTAL_INFUSER_BLOCK);
 
         IProgressProvider animation = new IProgressProvider() {
@@ -67,9 +67,14 @@ public class CrystalInfuserRecipeCategory implements IRecipeCategory<RecipeHolde
                 return ANIM_DURATION_MS;
             }
         };
-        workingProgressBar = new AdvancedProgressBar(animation, AECSBlitter.crystalInfuserProgress,
+        energyRateBar = new AdvancedProgressBar(animation, AECSBlitter.crystalInfuserEnergy,
+                AdvancedProgressBar.FillMode.BOTTOM_TO_TOP);
+        energyRateBar.setX(128);
+        energyRateBar.setY(21);
+        workingProgressBar = new AdvancedProgressBar(animation,
+                AECSBlitter.crystalInfuserProgressBase, AECSBlitter.crystalInfuserProgress,
                 AdvancedProgressBar.FillMode.LEFT_TO_RIGHT);
-        workingProgressBar.setX(66);
+        workingProgressBar.setX(65);
         workingProgressBar.setY(17);
     }
 
@@ -93,7 +98,7 @@ public class CrystalInfuserRecipeCategory implements IRecipeCategory<RecipeHolde
                      @NotNull GuiGraphics graphics, double mouseX, double mouseY) {
         IRecipeCategory.super.draw(recipe, slots, graphics, mouseX, mouseY);
         background.draw(graphics);
-        energyIndicator.draw(graphics, 128, 21);
+        energyRateBar.renderWidget(graphics, (int) mouseX, (int) mouseY, 0);
         workingProgressBar.renderWidget(graphics, (int) mouseX, (int) mouseY, 0);
     }
 

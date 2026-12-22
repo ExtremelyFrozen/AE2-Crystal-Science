@@ -10,7 +10,6 @@ import net.minecraft.network.chat.Component;
 
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
-import mezz.jei.api.gui.drawable.IDrawableAnimated;
 import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IJeiHelpers;
@@ -27,13 +26,15 @@ public class CrystalGrowthCategory implements IRecipeCategory<CrystalSeedItem> {
 
     private final IDrawableStatic background;
     private final IDrawable icon;
-    private final IDrawableAnimated arrow;
 
     public CrystalGrowthCategory(IJeiHelpers jeiHelper) {
         var guiHelper = jeiHelper.getGuiHelper();
-        this.background = guiHelper.createDrawable(AE2CrystalScience.makeId("textures/gui/recipe/crystal_growth.png"), 0, 0, 135, 58);
+        this.background = guiHelper.drawableBuilder(
+                AE2CrystalScience.makeId("textures/gui/recipe/crystal_growth.png"),
+                0, 0, 162, 62)
+                .setTextureSize(162, 62)
+                .build();
         this.icon = guiHelper.createDrawableItemLike(AECSBlocks.CRYSTAL_GROWTH_CHAMBER_BLOCK);
-        this.arrow = guiHelper.createAnimatedRecipeArrow(100);
     }
 
     @Override
@@ -56,7 +57,6 @@ public class CrystalGrowthCategory implements IRecipeCategory<CrystalSeedItem> {
                      @NotNull GuiGraphics guiGraphics, double mouseX, double mouseY) {
         IRecipeCategory.super.draw(recipe, recipeSlotsView, guiGraphics, mouseX, mouseY);
         background.draw(guiGraphics);
-        arrow.draw(guiGraphics, 53, 22);
     }
 
     @Override
@@ -71,11 +71,11 @@ public class CrystalGrowthCategory implements IRecipeCategory<CrystalSeedItem> {
 
     @Override
     public void setRecipe(@NotNull IRecipeLayoutBuilder builder, @NotNull CrystalSeedItem seedItem, @NotNull IFocusGroup focuses) {
-        int xIn = 23;
-        int yIn = 22;
+        int xIn = 38;
+        int yIn = 21;
         builder.addInputSlot(xIn, yIn).addItemStack(seedItem.getDefaultInstance());
 
-        int xOut = 86;
+        int xOut = 106;
         int yOut = yIn;
         builder.addOutputSlot(xOut, yOut).addItemStack(seedItem.getGrowTo().getDefaultInstance());
     }

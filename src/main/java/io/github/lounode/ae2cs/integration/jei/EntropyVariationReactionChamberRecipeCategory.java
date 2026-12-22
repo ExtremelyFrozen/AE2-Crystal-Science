@@ -49,6 +49,7 @@ public class EntropyVariationReactionChamberRecipeCategory implements IRecipeCat
 
     private final IDrawableStatic background;
     private final IDrawable icon;
+    private final AdvancedProgressBar energyRateBar;
     private final AdvancedProgressBar workingProgressBar;
 
     private static final int ANIM_DURATION_MS = 3_000;
@@ -56,13 +57,14 @@ public class EntropyVariationReactionChamberRecipeCategory implements IRecipeCat
 
     public EntropyVariationReactionChamberRecipeCategory(IJeiHelpers jeiHelper) {
         var guiHelper = jeiHelper.getGuiHelper();
-        this.background = guiHelper.drawableBuilder(AE2CrystalScience.makeId(
-                "textures/gui/recipe/entropy_variation_reaction_chamber.png"), 0, 0, 162, 62)
-                .setTextureSize(162, 62)
+        this.background = guiHelper.drawableBuilder(
+                AE2CrystalScience.makeId("textures/gui/entropy_variation_reaction_chamber_menu.png"),
+                7, 19, 162, 62)
+                .setTextureSize(256, 256)
                 .build();
         this.icon = guiHelper.createDrawableItemLike(AECSBlocks.ENTROPY_VARIATION_REACTION_CHAMBER_BLOCK);
 
-        workingProgressBar = new AdvancedProgressBar(new IProgressProvider() {
+        IProgressProvider animation = new IProgressProvider() {
 
             @Override
             public int getCurrentProgress() {
@@ -73,9 +75,16 @@ public class EntropyVariationReactionChamberRecipeCategory implements IRecipeCat
             public int getMaxProgress() {
                 return ANIM_DURATION_MS;
             }
-        }, AECSBlitter.entropyVariationProgress, AdvancedProgressBar.FillMode.LEFT_TO_RIGHT);
-        workingProgressBar.setX(68);
-        workingProgressBar.setY(24);
+        };
+        energyRateBar = new AdvancedProgressBar(animation, AECSBlitter.entropyVariationEnergy,
+                AdvancedProgressBar.FillMode.BOTTOM_TO_TOP);
+        energyRateBar.setX(128);
+        energyRateBar.setY(21);
+        workingProgressBar = new AdvancedProgressBar(animation,
+                AECSBlitter.entropyVariationProgressBase, AECSBlitter.entropyVariationProgress,
+                AdvancedProgressBar.FillMode.LEFT_TO_RIGHT);
+        workingProgressBar.setX(65);
+        workingProgressBar.setY(22);
     }
 
     @Override
@@ -97,6 +106,7 @@ public class EntropyVariationReactionChamberRecipeCategory implements IRecipeCat
     public void draw(@NotNull RecipeHolder<EntropyRecipe> recipe, @NotNull IRecipeSlotsView recipeSlotsView,
                      @NotNull GuiGraphics guiGraphics, double mouseX, double mouseY) {
         background.draw(guiGraphics);
+        energyRateBar.renderWidget(guiGraphics, (int) mouseX, (int) mouseY, 0.0f);
         workingProgressBar.renderWidget(guiGraphics, (int) mouseX, (int) mouseY, 0.0f);
         drawModeText(guiGraphics, recipe.value().getMode());
     }

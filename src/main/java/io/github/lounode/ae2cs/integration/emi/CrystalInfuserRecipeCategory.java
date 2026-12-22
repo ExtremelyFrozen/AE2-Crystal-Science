@@ -35,9 +35,8 @@ public class CrystalInfuserRecipeCategory extends BasicEmiRecipe {
         }
     };
 
-    public static final ResourceLocation BG = AE2CrystalScience.makeId("textures/gui/recipe/crystal_infuser.png");
-    private static final Rect2i ENERGY_TOOLTIP_AREA = new Rect2i(128, 21, 5, 18);
-    private static final ResourceLocation MACHINE_SPRITES = AE2CrystalScience.makeId("textures/gui/crystal_infuser_menu.png");
+    public static final ResourceLocation BG = AE2CrystalScience.makeId("textures/gui/crystal_infuser_menu.png");
+    private static final Rect2i ENERGY_TOOLTIP_AREA = new Rect2i(128, 21, 6, 18);
     private static final int ANIM_DURATION_MS = 3_000;
     private static final int WATER_PER_OPERATION = 1_000;
     private static final int WATER_TANK_CAPACITY = 16_000;
@@ -45,6 +44,7 @@ public class CrystalInfuserRecipeCategory extends BasicEmiRecipe {
     private final CrystalInfuserRecipe recipe;
     private final EmiStack waterInput = EmiStack.of(Fluids.WATER, WATER_PER_OPERATION);
     private final EmiStack fluidOutput;
+    private final AdvancedProgressBar energyRateBar;
     private final AdvancedProgressBar workingProgressBar;
     private long animStartMs = -1L;
 
@@ -68,15 +68,20 @@ public class CrystalInfuserRecipeCategory extends BasicEmiRecipe {
                 return ANIM_DURATION_MS;
             }
         };
-        workingProgressBar = new AdvancedProgressBar(animation, AECSBlitter.crystalInfuserProgress,
+        energyRateBar = new AdvancedProgressBar(animation, AECSBlitter.crystalInfuserEnergy,
+                AdvancedProgressBar.FillMode.BOTTOM_TO_TOP);
+        energyRateBar.setX(128);
+        energyRateBar.setY(21);
+        workingProgressBar = new AdvancedProgressBar(animation,
+                AECSBlitter.crystalInfuserProgressBase, AECSBlitter.crystalInfuserProgress,
                 AdvancedProgressBar.FillMode.LEFT_TO_RIGHT);
-        workingProgressBar.setX(66);
+        workingProgressBar.setX(65);
         workingProgressBar.setY(17);
     }
 
     @Override
     public void addWidgets(WidgetHolder widgets) {
-        widgets.addTexture(BG, 0, 0, 162, 62, 0, 0, 162, 62, 162, 62);
+        widgets.addTexture(BG, 0, 0, 162, 62, 7, 19, 162, 62, 256, 256);
         widgets.addTank(waterInput, 1, 1, 18, 60, WATER_TANK_CAPACITY).drawBack(false);
         widgets.addSlot(inputs.getFirst(), 34, 17).large(true).drawBack(false);
         int[][] positions = { { 90, 12 }, { 108, 12 }, { 90, 30 }, { 108, 30 } };
@@ -86,7 +91,7 @@ public class CrystalInfuserRecipeCategory extends BasicEmiRecipe {
         if (!fluidOutput.isEmpty()) {
             widgets.addTank(fluidOutput, 143, 1, 18, 60, WATER_TANK_CAPACITY).recipeContext(this).drawBack(false);
         }
-        widgets.addTexture(MACHINE_SPRITES, 128, 21, 6, 18, 176, 34, 6, 18, 256, 256);
+        widgets.addDrawable(0, 0, 0, 0, energyRateBar::renderWidget);
         widgets.addDrawable(0, 0, 0, 0, workingProgressBar::renderWidget);
         widgets.addTooltipText(List.of(Component.translatable(
                 "ae2cs.integration.jei.recipe_category.energy_cost.tooltip", recipe.energyCost())),

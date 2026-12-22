@@ -37,11 +37,9 @@ public class ResonatingFactoryScreen<T extends ResonatingFactoryMenu<?>> extends
         super.renderSlotContents(graphics, stack, slot, "");
         int width = font.width(labelText);
         int lineHeight = ReliableRecountCompat.countLineHeight(font.lineHeight);
-        float scale = Math.min(1f, 15f / (width + 1));
         var pose = graphics.pose();
         pose.pushPose();
-        pose.translate(slot.x + 16 - width * scale, slot.y + 16 - lineHeight * scale, 200);
-        pose.scale(scale, scale, 1);
+        pose.translate(slot.x + 16 - width, slot.y + 16 - lineHeight, 200);
         graphics.drawString(font, labelText, 0, 0, 0xFFFFFF, true);
         pose.popPose();
     }

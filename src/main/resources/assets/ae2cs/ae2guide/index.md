@@ -67,6 +67,7 @@ The Crystal Growth Chamber supports Speed Cards and bonuses from adjacent Growth
 <Row gap="16">
   <BlockImage id="ae2cs:quartz_grindstone" scale="2" />
   <BlockImage id="ae2cs:crystal_pulverizer" scale="2" />
+  <BlockImage id="ae2cs:crystal_infuser" scale="2" />
   <BlockImage id="ae2cs:crystal_aggregator" scale="2" />
   <BlockImage id="ae2cs:pulse_centrifuge" scale="2" />
 </Row>
@@ -76,6 +77,9 @@ The Crystal Growth Chamber supports Speed Cards and bonuses from adjacent Growth
 
 - **<ItemLink id="ae2cs:crystal_pulverizer" />**  
   A mid-game high-speed crushing machine that supports Speed Cards, designed for large-scale pulverizing.
+
+- **<ItemLink id="ae2cs:crystal_infuser" />**  
+  Runs crystal infusion recipes and automatically inherits AE2 Charger recipes.
 
 - **<ItemLink id="ae2cs:crystal_aggregator" />**  
   AECS's core crafting machine, used for increasing Crystal Seed yields and for a variety of advanced recipes.
@@ -104,10 +108,12 @@ The Crystal Growth Chamber supports Speed Cards and bonuses from adjacent Growth
 
 <Row gap="16">
   <BlockImage id="ae2cs:crystal_vibration_chamber" scale="2" />
+  <BlockImage id="ae2cs:charged_resonating_generator" scale="2" />
 </Row>
 
 Purified Crystals have **Energy Density** and **Burn Time** attributes, and can be used as fuel.
 The **<ItemLink id="ae2cs:crystal_vibration_chamber" />** converts crystal energy into power usable by the AE network, or exports it as FE energy.
+The **<ItemLink id="ae2cs:charged_resonating_generator" />** generates 5000 AE/t without fuel; only one is active per network, and only its back face connects.
 
 ---
 
@@ -136,6 +142,7 @@ AECS provides multi-tier extensions to AE's Pattern Provider ecosystem:
 
 <Row gap="16">
   <BlockImage id="ae2cs:ender_interface" scale="2" />
+  <BlockImage id="ae2cs:quantum_interface" scale="2" />
   <GameScene zoom="1.7">
     <IsometricCamera yaw="-135" pitch="35" roll="0" />
     <Block id="ae2cs:ender_emitter" x="0" y="0" z="0" p:half="lower" />
@@ -146,6 +153,9 @@ AECS provides multi-tier extensions to AE's Pattern Provider ecosystem:
 
 - **<ItemLink id="ae2cs:ender_interface" />**  
   Adds ranged dropped-item collection on top of standard interface functionality.
+
+- **<ItemLink id="ae2cs:quantum_interface" />**  
+  An interface with 64-bit stock targets and storage capacity, displayed with letter suffixes.
 
 - **<ItemLink id="ae2cs:ender_emitter" />**  
   Used for short-range automatic wireless linking.

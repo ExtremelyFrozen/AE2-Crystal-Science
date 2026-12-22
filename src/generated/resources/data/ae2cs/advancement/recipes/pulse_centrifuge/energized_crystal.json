@@ -1,11 +1,17 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "neoecoae"
+    }
+  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_input": {
       "conditions": {
         "items": [
           {
-            "items": "ae2cs:fluix_crystal_seed"
+            "items": "ae2cs:purified_energized_certus_quartz_crystal"
           }
         ]
       },
@@ -13,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "ae2cs:infuser/energized_fluix_crystal_seed"
+        "recipe": "ae2cs:pulse_centrifuge/energized_crystal"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -26,7 +32,7 @@
   ],
   "rewards": {
     "recipes": [
-      "ae2cs:infuser/energized_fluix_crystal_seed"
+      "ae2cs:pulse_centrifuge/energized_crystal"
     ]
   }
 }

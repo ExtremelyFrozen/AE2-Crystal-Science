@@ -62,7 +62,7 @@ public class ResonatingPulverizerFactoryGUI extends ResonatingFactoryScreen<Reso
 
         widgets.add("fluidInput", new FluidTankWidget(8, 20, () -> getMenu().inputFluid,
                 () -> getMenu().sendFillFluidInputAction()));
-        widgets.add("fluidOutput", new FluidTankWidget(180, 20, () -> getMenu().outputFluid,
+        widgets.add("fluidOutput", new FluidTankWidget(184, 20, () -> getMenu().outputFluid,
                 () -> getMenu().sendDrainFluidOutputAction()));
 
         this.averageButton = new AECSAutoModeToggleButton(false,

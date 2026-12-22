@@ -68,8 +68,8 @@ public class PulseCentrifugeGUI extends UpgradeableScreen<PulseCentrifugeMenu> {
         energyBar.setY(topPos + 40);
         addRenderableWidget(energyBar);
 
-        workingProgressBar.setX(leftPos + 73);
-        workingProgressBar.setY(topPos + 36);
+        workingProgressBar.setX(leftPos + 72);
+        workingProgressBar.setY(topPos + 38);
         addRenderableWidget(workingProgressBar);
 
         inputFluidTank.setX(leftPos + 8);

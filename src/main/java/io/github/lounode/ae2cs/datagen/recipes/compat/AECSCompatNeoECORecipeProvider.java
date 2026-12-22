@@ -9,6 +9,7 @@ import io.github.lounode.ae2cs.datagen.AECSRecipeProvider;
 import io.github.lounode.ae2cs.datagen.builder.recipe.CircuitEtcherRecipeBuilder;
 import io.github.lounode.ae2cs.datagen.builder.recipe.CrystalAggregatorRecipeBuilder;
 import io.github.lounode.ae2cs.datagen.builder.recipe.CrystalPulverizerRecipeBuilder;
+import io.github.lounode.ae2cs.datagen.builder.recipe.PulseCentrifugeRecipeBuilder;
 
 import appeng.core.definitions.AEItems;
 import appeng.datagen.providers.tags.ConventionTags;
@@ -113,6 +114,14 @@ public class AECSCompatNeoECORecipeProvider extends AECSRecipeProvider {
         CrystalPulverizerRecipeBuilder.pulverizing(energizedFluixDust, 1, 8000)
                 .require(AECSItems.PURE_ENERGIZED_FLUIX_CRYSTAL, 1)
                 .save(compatOut, "pulverizer/energized_fluix_crystal_dust_from_pure_crystal");
+
+        PulseCentrifugeRecipeBuilder.separating(externalItem("energized_crystal"), 2, 8000)
+                .require(AECSItems.PURE_ENERGIZED_CERTUS_QUARTZ_CRYSTAL, 1)
+                .save(compatOut, "pulse_centrifuge/energized_crystal");
+
+        PulseCentrifugeRecipeBuilder.separating(externalItem("energized_fluix_crystal"), 2, 8000)
+                .require(AECSItems.PURE_ENERGIZED_FLUIX_CRYSTAL, 1)
+                .save(compatOut, "pulse_centrifuge/energized_fluix_crystal");
     }
 
     private static Item externalItem(String path) {
