@@ -20,15 +20,15 @@ The **Resonating Aggregator Factory** is the batch-processing variant of the [Cr
 
 - **9 input slots** arranged in a 3×3 grid and **3 output slots**.
 - Separate fluid input and output tanks, each holding **16,000 mB**. Use the tank controls to transfer fluid containers.
-- Every completed recipe pays its full material, fluid and energy cost.
+- Every completed recipe pays its full material, fluid and energy cost. Batch energy includes the parallel and overclock multipliers; see [Machine Energy Formulas](energy_formula.md).
 
 Meteorite Overclock Cards control the maximum batch size:
 
 | Installed cards | Maximum batch | Target cycle |
 | --- | --- | --- |
-| 0 | 8 | Based on recipe energy |
-| 1 | 16 | 64 ticks |
-| 2 | 64 | 16 ticks |
+| 0 | 8 | Base recipe cycle |
+| 1 | 16 | 20 ticks |
+| 2 | 64 | 10 ticks |
 | 3 | 128 | 4 ticks |
 | 4 | 256 | 1 tick |
 

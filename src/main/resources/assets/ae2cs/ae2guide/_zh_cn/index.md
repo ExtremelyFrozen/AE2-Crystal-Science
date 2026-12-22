@@ -115,6 +115,8 @@ AECS 的多数系统围绕 **高纯水晶（Purified Crystal）** 构建。
 **<ItemLink id="ae2cs:crystal_vibration_chamber" />** 可将水晶能量转换为 AE 网络可用的能量，或导出为 FE 能量。
 **<ItemLink id="ae2cs:charged_resonating_generator" />** 无需燃料即可输出 5000 AE/t；每张网络只生效一台，且仅背面可接网。
 
+机器加工与升级卡的耗能、耗时倍率及 AE 缓存规则见 [机器耗能公式](energy_formula.md)。
+
 ---
 
 ## 样板与自动化合成

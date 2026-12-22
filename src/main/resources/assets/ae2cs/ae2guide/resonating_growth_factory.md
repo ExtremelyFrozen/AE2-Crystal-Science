@@ -25,13 +25,13 @@ The **Resonating Crystal Growth Factory** is the resonating variant of the [Crys
 
 | Meteorite Overclock Cards | Maximum rocks per cycle | Yield per rock | Cycle |
 | --- | --- | --- | --- |
-| 0 | 8 | 1 | 4 seconds |
-| 1 | 16 | 2 | 3 seconds |
-| 2 | 64 | 3 | 2 seconds |
-| 3 | 128 | 4 | 1 second |
-| 4 | 256 | 6 | 4 ticks |
+| 0 | 8 | 1 | 80 ticks |
+| 1 | 16 | 2 | 20 ticks |
+| 2 | 64 | 3 | 10 ticks |
+| 3 | 128 | 4 | 4 ticks |
+| 4 | 256 | 6 | 1 tick |
 
-Each processed mother rock costs 100 AE.
+Each mother rock has a base energy cost of 100 AE. Actual batch energy also applies the parallel and overclock multipliers; see [Machine Energy Formulas](energy_formula.md).
 
 ## Controls and automation
 

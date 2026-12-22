@@ -28,7 +28,7 @@ item_ids:
 - <ItemLink id="ae2cs:entropy_variation_reaction_chamber" />
 - <ItemLink id="ae2cs:meteorite_pattern_provider" />及其部件形态
 
-消耗 AE 能量的机器需要获得充足供能，才能达到上述速度。
+消耗 AE 能量的机器需要获得充足供能，才能达到上述速度。具体耗能倍率与耗时公式见 [机器耗能公式](energy_formula.md)。
 
 安装陨石超频卡后，加速卡不会再提供额外加速。
 

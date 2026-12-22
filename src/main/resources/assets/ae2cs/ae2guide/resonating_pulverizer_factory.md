@@ -22,7 +22,7 @@ The **Resonating Pulverizer Factory** is the batch-processing variant of the [Cr
 - Separate fluid input and output tanks, each holding **16,000 mB**, for recipes that use fluids.
 - The central arrow shows the current batch progress. Click it to view pulverizing recipes.
 - With 0 to 4 Meteorite Overclock Cards, each batch can process up to **8, 16, 64, 128 or 256** recipes.
-- Batch processing multiplies materials, fluids and energy by the number of recipes actually processed. It does not make individual outputs free.
+- Batch processing scales materials and fluids by the number of recipes actually processed. Batch energy includes the parallel and overclock multipliers; see [Machine Energy Formulas](energy_formula.md).
 
 Resonating Stacking Cards enlarge storage capacity independently of the processing limit.
 

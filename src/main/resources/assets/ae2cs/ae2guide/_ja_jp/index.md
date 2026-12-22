@@ -116,6 +116,8 @@ navigation:
 **<ItemLink id="ae2cs:crystal_vibration_chamber" />**は水晶のエネルギーをAEネットワークで使用可能な電力に変換、またはFEエネルギーとして出力します。
 **<ItemLink id="ae2cs:charged_resonating_generator" />**は燃料なしで5000 AE/tを発電します。1ネットワークにつき1台のみ有効で、背面のみネットワークに接続できます。
 
+加工時のエネルギー、アップグレードカードの時間・エネルギー倍率、AE バッファ規則は[機械のエネルギー式](energy_formula.md)を参照してください。
+
 ---
 
 ## パターンと自動化クラフト

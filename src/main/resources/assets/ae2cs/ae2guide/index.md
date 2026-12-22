@@ -115,6 +115,8 @@ Purified Crystals have **Energy Density** and **Burn Time** attributes, and can 
 The **<ItemLink id="ae2cs:crystal_vibration_chamber" />** converts crystal energy into power usable by the AE network, or exports it as FE energy.
 The **<ItemLink id="ae2cs:charged_resonating_generator" />** generates 5000 AE/t without fuel; only one is active per network, and only its back face connects.
 
+See [Machine Energy Formulas](energy_formula.md) for processing energy, upgrade-card time and energy multipliers, and AE buffer rules.
+
 ---
 
 ## Patterns and Automated Crafting
