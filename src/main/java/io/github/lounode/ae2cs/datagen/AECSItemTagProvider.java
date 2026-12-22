@@ -6,6 +6,8 @@ import io.github.lounode.ae2cs.common.init.AECSItems;
 import io.github.lounode.ae2cs.common.init.AECSParts;
 import io.github.lounode.ae2cs.common.init.AECSTags;
 
+import appeng.core.definitions.AEBlocks;
+import appeng.core.definitions.AEItems;
 import appeng.datagen.providers.tags.ConventionTags;
 
 import net.minecraft.core.HolderLookup;
@@ -15,6 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -286,5 +289,33 @@ public class AECSItemTagProvider extends ItemTagsProvider {
                 .addTag(AECSTags.Items.STORAGE_BLOCK_SILICON);
         tag(AECSTags.Items.STORAGE_BLOCK_SILICON)
                 .add(AECSBlocks.SILICON_BLOCK.asItem());
+
+        // 电路蚀刻器输入槽位标签：按配方 A/B/C 输入收集
+        tag(AECSTags.Items.CIRCUIT_ETCHER_SLOT_1)
+                .addTag(AECSTags.Items.STORAGE_BLOCK_PURE_CRYSTAL_RESONATING_CRYSTAL)
+                .addTag(Tags.Items.STORAGE_BLOCKS_DIAMOND)
+                .addTag(Tags.Items.STORAGE_BLOCKS_GOLD)
+                .addTag(AECSTags.Items.STORAGE_BLOCK_CERTUS_QUARTZ)
+                .add(Blocks.QUARTZ_BLOCK.asItem())
+                .addTag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "storage_blocks/sky_steel")))
+                .addTag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "storage_blocks/quantum_alloy")))
+                .addTag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "storage_blocks/entro")))
+                .add(AECSBlocks.CHARGED_OVERLOAD_CRYSTAL_BLOCK.asItem())
+                .addOptional(ResourceLocation.fromNamespaceAndPath("appflux", "charged_redstone_block"))
+                .addOptional(ResourceLocation.fromNamespaceAndPath("appgen", "ember_block"))
+                .addOptional(ResourceLocation.fromNamespaceAndPath("ae2omnicells", "ender_ingot_block"))
+                .addOptional(ResourceLocation.fromNamespaceAndPath("ae2omnicells", "netherite_scrap_block"))
+                .addOptional(ResourceLocation.fromNamespaceAndPath("ae2omnicells", "singularity_block"))
+                .addOptional(ResourceLocation.fromNamespaceAndPath("data_energistics", "data_crystal_block"))
+                .addOptional(ResourceLocation.fromNamespaceAndPath("neoecoae", "energized_superconductive_block"));
+        tag(AECSTags.Items.CIRCUIT_ETCHER_SLOT_2)
+                .addTag(AECSTags.Items.STORAGE_BLOCK_PURE_CRYSTAL_METEOR_CRYSTAL)
+                .addTag(Tags.Items.STORAGE_BLOCKS_REDSTONE)
+                .add(AEBlocks.FLUIX_BLOCK.asItem())
+                .add(AEItems.QUANTUM_ENTANGLED_SINGULARITY.get())
+                .add(AECSBlocks.PURE_CRYSTAL_GRID_BLOCK.asItem())
+                .addOptional(ResourceLocation.fromNamespaceAndPath("ae2omnicells", "singularity_block"));
+        tag(AECSTags.Items.CIRCUIT_ETCHER_SLOT_3)
+                .addTag(AECSTags.Items.STORAGE_BLOCK_SILICON);
     }
 }

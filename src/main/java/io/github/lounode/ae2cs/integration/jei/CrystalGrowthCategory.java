@@ -71,11 +71,11 @@ public class CrystalGrowthCategory implements IRecipeCategory<CrystalSeedItem> {
 
     @Override
     public void setRecipe(@NotNull IRecipeLayoutBuilder builder, @NotNull CrystalSeedItem seedItem, @NotNull IFocusGroup focuses) {
-        int xIn = 38;
-        int yIn = 21;
+        int xIn = 39;
+        int yIn = 22;
         builder.addInputSlot(xIn, yIn).addItemStack(seedItem.getDefaultInstance());
 
-        int xOut = 106;
+        int xOut = 107;
         int yOut = yIn;
         builder.addOutputSlot(xOut, yOut).addItemStack(seedItem.getGrowTo().getDefaultInstance());
     }

@@ -7,6 +7,7 @@ import io.github.lounode.ae2cs.common.init.AECSBlockProperties;
 import io.github.lounode.ae2cs.common.init.AECSBlocks;
 import io.github.lounode.ae2cs.common.init.AECSItems;
 import io.github.lounode.ae2cs.common.init.AECSRecipeTypes;
+import io.github.lounode.ae2cs.common.init.AECSTags;
 import io.github.lounode.ae2cs.common.inventory.ResonatingFactoryUpgradeInventory;
 import io.github.lounode.ae2cs.common.inventory.ResonatingStackingInventory;
 import io.github.lounode.ae2cs.common.machine.component.AppEngInvComponent;
@@ -29,6 +30,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.ItemLike;
@@ -118,8 +121,8 @@ public class CircuitEtcherBlockEntity extends AENetworkedSelfPoweredBlockEntity 
         AppEngInternalInventory inputInv = createInventory(inputSlots, () -> {
             needRefreshRecipeState = true;
             setChanged();
-        });
-        AppEngInternalInventory outputInv = createInventory(outputSlots, this::setChanged);
+        }, true);
+        AppEngInternalInventory outputInv = createInventory(outputSlots, this::setChanged, false);
 
         AppEngInvComponent invComponent = new AppEngInvComponent();
         invComponent.addPort(InvPort.INPUT, inputInv);
@@ -129,11 +132,22 @@ public class CircuitEtcherBlockEntity extends AENetworkedSelfPoweredBlockEntity 
         getMachineComponents().add(new SideConfigComponent());
     }
 
-    private AppEngInternalInventory createInventory(int slots, Runnable onChanged) {
+    private AppEngInternalInventory createInventory(int slots, Runnable onChanged, boolean inputInventory) {
         if (upgrades instanceof ResonatingFactoryUpgradeInventory) {
-            return new ResonatingStackingInventory(slots, this::getStackCapacity, onChanged);
+            return new ResonatingStackingInventory(slots, this::getStackCapacity, onChanged) {
+
+                @Override
+                public boolean isItemValid(int slot, ItemStack stack) {
+                    return (!inputInventory || isValidInputSlot(slot, stack)) && super.isItemValid(slot, stack);
+                }
+            };
         }
         return new AppEngInternalInventory(slots) {
+
+            @Override
+            public boolean isItemValid(int slot, ItemStack stack) {
+                return (!inputInventory || isValidInputSlot(slot, stack)) && super.isItemValid(slot, stack);
+            }
 
             @Override
             protected void onContentsChanged(int slot) {
@@ -141,6 +155,18 @@ public class CircuitEtcherBlockEntity extends AENetworkedSelfPoweredBlockEntity 
                 onChanged.run();
             }
         };
+    }
+
+    protected TagKey<Item> getInputSlotTag(int slot) {
+        return switch (slot) {
+            case 0 -> AECSTags.Items.CIRCUIT_ETCHER_SLOT_1;
+            case 1 -> AECSTags.Items.CIRCUIT_ETCHER_SLOT_2;
+            default -> AECSTags.Items.CIRCUIT_ETCHER_SLOT_3;
+        };
+    }
+
+    public boolean isValidInputSlot(int slot, ItemStack stack) {
+        return !stack.isEmpty() && stack.is(getInputSlotTag(slot));
     }
 
     public int getStackCapacity() {
@@ -162,6 +188,8 @@ public class CircuitEtcherBlockEntity extends AENetworkedSelfPoweredBlockEntity 
     protected int getParallelism() {
         return 1;
     }
+
+    protected void beforeRecipeTick() {}
 
     public void checkActive(boolean active) {
         if (level == null || level.isClientSide()) return;
@@ -188,6 +216,7 @@ public class CircuitEtcherBlockEntity extends AENetworkedSelfPoweredBlockEntity 
 
         if (getLevel() == null || getLevel().isClientSide()) return;
 
+        beforeRecipeTick();
         checkActive(getAECurrentPower() > 0);
 
         // 1) 更新/确认活动配方

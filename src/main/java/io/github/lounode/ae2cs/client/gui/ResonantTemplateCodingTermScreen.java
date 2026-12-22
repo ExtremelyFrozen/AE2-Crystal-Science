@@ -1,6 +1,7 @@
 package io.github.lounode.ae2cs.client.gui;
 
 import io.github.lounode.ae2cs.client.compat.ReliableRecountCompat;
+import io.github.lounode.ae2cs.client.gui.icon.AECSIcon;
 import io.github.lounode.ae2cs.common.init.client.AECSKeyMappings;
 import io.github.lounode.ae2cs.common.menu.ResonantTemplateCodingTermMenu;
 import io.github.lounode.ae2cs.common.menu.ResonantTemplateCodingTermMenu.ProcessingIngredientTransferMode;
@@ -104,7 +105,6 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
     private static final String STONECUTTING_VIRTUAL_MODE_PANEL_BACKGROUND_ID = "resonantStonecuttingVirtualModePanel";
     private static final String STONECUTTING_PULLED_MODE_PANEL_BACKGROUND_ID = "resonantStonecuttingPulledModePanel";
     private static final String ANVIL_PULLED_MODE_PANEL_BACKGROUND_ID = "resonantAnvilPulledModePanel";
-    private static final ResourceLocation TERMINAL_ICON_TEXTURE = ResourceLocation.fromNamespaceAndPath("ae2cs", "textures/gui/terminal_icon.png");
     private static final List<ResourceLocation> EMPTY_SMITHING_TEMPLATE_SLOT_ICONS = List.of(
             ResourceLocation.withDefaultNamespace("item/empty_slot_smithing_template_armor_trim"),
             ResourceLocation.withDefaultNamespace("item/empty_slot_smithing_template_netherite_upgrade"));
@@ -112,13 +112,13 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
     private static final Blitter STONECUTTING_RECIPE_SLOT = Blitter.texture("guis/pattern_modes.png").src(124, 140, 20, 22);
     private static final Blitter STONECUTTING_RECIPE_SLOT_SELECTED = Blitter.texture("guis/pattern_modes.png").src(124, 162, 20, 22);
     private static final Blitter STONECUTTING_RECIPE_SLOT_HOVER = Blitter.texture("guis/pattern_modes.png").src(124, 184, 20, 22);
-    private static final Blitter VIRTUAL_SLOT_MODE_ICON = Blitter.texture(TERMINAL_ICON_TEXTURE, 80, 64).src(0, 16, 16, 16);
-    private static final Blitter REAL_SLOT_MODE_ICON = Blitter.texture(TERMINAL_ICON_TEXTURE, 80, 64).src(16, 16, 16, 16);
-    private static final Blitter NORMAL_PATTERN_ENCODING_ICON = Blitter.texture(TERMINAL_ICON_TEXTURE, 80, 64).src(32, 16, 16, 16);
-    private static final Blitter RESONATING_PATTERN_ENCODING_ICON = Blitter.texture(TERMINAL_ICON_TEXTURE, 80, 64).src(48, 16, 16, 16);
-    private static final Blitter PROCESSING_TRANSFER_MERGE_ICON = Blitter.texture(TERMINAL_ICON_TEXTURE, 80, 64).src(0, 40, 8, 8);
-    private static final Blitter PROCESSING_TRANSFER_PARTIAL_SPLIT_ICON = Blitter.texture(TERMINAL_ICON_TEXTURE, 80, 64).src(0, 48, 8, 8);
-    private static final Blitter PROCESSING_TRANSFER_FULL_SPLIT_ICON = Blitter.texture(TERMINAL_ICON_TEXTURE, 80, 64).src(0, 56, 8, 8);
+    private static final Blitter VIRTUAL_SLOT_MODE_ICON = AECSIcon.TERMINAL_SLOT_VIRTUAL.getBlitter();
+    private static final Blitter REAL_SLOT_MODE_ICON = AECSIcon.TERMINAL_SLOT_REAL.getBlitter();
+    private static final Blitter NORMAL_PATTERN_ENCODING_ICON = AECSIcon.TERMINAL_ENCODING_NORMAL.getBlitter();
+    private static final Blitter RESONATING_PATTERN_ENCODING_ICON = AECSIcon.TERMINAL_ENCODING_RESONATING.getBlitter();
+    private static final Blitter PROCESSING_TRANSFER_MERGE_ICON = AECSIcon.PROCESSING_TRANSFER_MERGE.getBlitter();
+    private static final Blitter PROCESSING_TRANSFER_PARTIAL_SPLIT_ICON = AECSIcon.PROCESSING_TRANSFER_PARTIAL_SPLIT.getBlitter();
+    private static final Blitter PROCESSING_TRANSFER_FULL_SPLIT_ICON = AECSIcon.PROCESSING_TRANSFER_FULL_SPLIT.getBlitter();
 
     private static final Field SCREEN_STYLE_FIELD = getField(AEBaseScreen.class, "style");
     private static final Field WIDGET_CONTAINER_STYLE_FIELD = getField(WidgetContainer.class, "style");
@@ -132,7 +132,9 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
     private final Map<EncodingMode, ActionButton> clearPulledInputsToPlayerButtons = new EnumMap<>(EncodingMode.class);
     private final ActionButton clearPulledAnvilInputsToNetworkButton;
     private final ActionButton clearPulledAnvilInputsToPlayerButton;
+    private static final int UNSET_TAB_Y = Integer.MIN_VALUE;
     private final Map<String, Component> defaultModeTabMessages = new HashMap<>();
+    private final int[] modeTabBaseY = { UNSET_TAB_Y, UNSET_TAB_Y, UNSET_TAB_Y, UNSET_TAB_Y, UNSET_TAB_Y };
     private final ProcessingIngredientTransferModeButton splitProcessingIngredientsButton;
     private final AETextField pulledAnvilNameField;
     private Scrollbar processingPatternModeScrollbar;
@@ -257,6 +259,7 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
     @Override
     public void init() {
         super.init();
+        captureModeTabBasePositions();
         if (this.upgradesPanel != null) {
             this.upgradesPanel.setMaxRows(Math.max(2, this.getVisibleRows()));
         }
@@ -499,6 +502,7 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
             WIDGET_CONTAINER_STYLE_FIELD.set(this.widgets, this.liveStyle);
             repositionStyledSlots();
             repopulateWidgetsFromLiveStyle();
+            captureModeTabBasePositions();
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("Failed to apply resonant template live style", e);
         }
@@ -730,23 +734,43 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
         };
     }
 
+    private void captureModeTabBasePositions() {
+        for (int i = 0; i < 5; i++) {
+            TabButton tabButton = getModeTabButton("modeTabButton" + i);
+            if (tabButton != null) {
+                this.modeTabBaseY[i] = tabButton.getY();
+            }
+        }
+    }
+
     private void updateModeTabButtons() {
-        for (int i = 0; i < 4; i++) {
+        boolean craftingMode = this.menu.pullProcessingRecipeInputs;
+        int visibleIndex = 0;
+        for (int i = 0; i < 5; i++) {
             TabButton tabButton = getModeTabButton("modeTabButton" + i);
             if (tabButton == null) {
                 continue;
             }
+            boolean hidden = (i == 4 && !craftingMode) || (i == 1 && craftingMode);
+            if (hidden) {
+                tabButton.visible = false;
+                tabButton.active = false;
+                tabButton.setSelected(false);
+                continue;
+            }
+
             tabButton.visible = true;
             tabButton.active = true;
-            tabButton.setSelected(!isPulledAnvilModeSelected() && getModeIndex(this.menu.getMode()) == i);
-        }
-
-        TabButton anvilTab = getModeTabButton("modeTabButton4");
-        if (anvilTab != null) {
-            boolean visible = this.menu.pullProcessingRecipeInputs;
-            anvilTab.visible = visible;
-            anvilTab.active = visible;
-            anvilTab.setSelected(isPulledAnvilModeSelected());
+            int slot = Math.min(visibleIndex, this.modeTabBaseY.length - 1);
+            if (this.modeTabBaseY[slot] != UNSET_TAB_Y) {
+                tabButton.setY(this.modeTabBaseY[slot]);
+            }
+            if (i == 4) {
+                tabButton.setSelected(isPulledAnvilModeSelected());
+            } else {
+                tabButton.setSelected(!isPulledAnvilModeSelected() && getModeIndex(this.menu.getMode()) == i);
+            }
+            visibleIndex++;
         }
     }
 
@@ -824,6 +848,16 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
             case 2 -> Icon.TAB_SMITHING;
             case 3 -> Icon.TAB_STONECUTTING;
             default -> Icon.CRAFT_HAMMER;
+        };
+    }
+
+    private static AECSIcon getModeTabIcon(int modeIndex) {
+        return switch (modeIndex) {
+            case 0 -> AECSIcon.CRAFTING_TAB;
+            case 1 -> AECSIcon.PROCESSING_TAB;
+            case 2 -> AECSIcon.SMITHING_TAB;
+            case 3 -> AECSIcon.STONECUTTING_TAB;
+            default -> AECSIcon.ANVIL_TAB;
         };
     }
 
@@ -1200,8 +1234,7 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
                 backdrop.getBlitter().dest(this.getX(), this.getY()).blit(guiGraphics);
             }
 
-            Blitter icon = Blitter.texture(TERMINAL_ICON_TEXTURE, 80, 64)
-                    .src(this.iconIndex * 16, 0, 16, 16);
+            Blitter icon = getModeTabIcon(this.iconIndex).getBlitter();
             icon.dest(this.getX() + 3, this.getY() + 2).zOffset(3).blit(guiGraphics);
         }
     }

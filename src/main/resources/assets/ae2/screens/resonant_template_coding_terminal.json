@@ -5,6 +5,14 @@
   "includes": [
     "terminals/pattern_encoding_terminal.json"
   ],
+  "palette": {
+    "DEFAULT_TEXT_COLOR": "#456278",
+    "MUTED_TEXT_COLOR": "#688DA8",
+    "SELECTION_COLOR": "#8BB1C8",
+    "TEXTFIELD_PLACEHOLDER": "#E8E8EA",
+    "TEXTFIELD_SELECTION": "#8BB1C8",
+    "TEXTFIELD_TEXT": "#F2F2F2"
+  },
   "terminalStyle": {
     "header": {
       "_comment": "终端顶部背景切片；srcRect = [贴图X, 贴图Y, 宽, 高]。",

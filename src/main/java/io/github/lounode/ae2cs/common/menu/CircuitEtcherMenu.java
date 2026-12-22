@@ -1,6 +1,7 @@
 package io.github.lounode.ae2cs.common.menu;
 
 import io.github.lounode.ae2cs.common.block.entity.CircuitEtcherBlockEntity;
+import io.github.lounode.ae2cs.common.block.entity.ResonatingCircuitEtcherFactoryBlockEntity;
 import io.github.lounode.ae2cs.common.init.AECSMenus;
 import io.github.lounode.ae2cs.common.menu.slot.ResonatingStackingSlot;
 
@@ -15,6 +16,8 @@ import net.minecraft.world.item.ItemStack;
 
 public class CircuitEtcherMenu extends ResonatingFactoryMenu<CircuitEtcherBlockEntity> {
 
+    private static final String ORGANIZE_INPUT_ACTION = "organize_input";
+
     @GuiSync(10)
     public int recipeProgress;
 
@@ -27,12 +30,26 @@ public class CircuitEtcherMenu extends ResonatingFactoryMenu<CircuitEtcherBlockE
     @GuiSync(13)
     public double maxEnergy;
 
+    @GuiSync(14)
+    public boolean organizeInputEnabled;
+
     public CircuitEtcherMenu(int id, Inventory ip, CircuitEtcherBlockEntity host) {
         this(AECSMenus.CIRCUIT_ETCHER_MENU.get(), id, ip, host);
     }
 
     public CircuitEtcherMenu(MenuType<?> menuType, int id, Inventory ip, CircuitEtcherBlockEntity host) {
         super(menuType, id, ip, host);
+        registerClientAction(ORGANIZE_INPUT_ACTION, this::toggleOrganizeInput);
+    }
+
+    public void sendOrganizeInputAction() {
+        sendClientAction(ORGANIZE_INPUT_ACTION);
+    }
+
+    private void toggleOrganizeInput() {
+        if (getHost() instanceof ResonatingCircuitEtcherFactoryBlockEntity host) {
+            host.setOrganizeInputEnabled(!host.isOrganizeInputEnabled());
+        }
     }
 
     @Override
@@ -40,7 +57,14 @@ public class CircuitEtcherMenu extends ResonatingFactoryMenu<CircuitEtcherBlockE
         AppEngInternalInventory inputInv = getHost().getInputInv();
         AppEngInternalInventory outputInv = getHost().getOutputInv();
         for (int i = 0; i < inputInv.size(); i++) {
-            ResonatingStackingSlot inputSlot = new ResonatingStackingSlot(inputInv, i);
+            int slotIndex = i;
+            ResonatingStackingSlot inputSlot = new ResonatingStackingSlot(inputInv, i) {
+
+                @Override
+                public boolean mayPlace(ItemStack stack) {
+                    return getHost().isValidInputSlot(slotIndex, stack);
+                }
+            };
             this.addSlot(inputSlot, SlotSemantics.MACHINE_INPUT);
         }
         for (int i = 0; i < outputInv.size(); i++) {
@@ -64,6 +88,7 @@ public class CircuitEtcherMenu extends ResonatingFactoryMenu<CircuitEtcherBlockE
         recipeProgress = getHost().getRecipeProgress();
         maxEnergy = getHost().getAEMaxPower();
         currentEnergy = getHost().getAECurrentPower();
+        organizeInputEnabled = getHost() instanceof ResonatingCircuitEtcherFactoryBlockEntity host && host.isOrganizeInputEnabled();
 
         super.broadcastChanges();
     }

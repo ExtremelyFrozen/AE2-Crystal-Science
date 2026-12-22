@@ -2,7 +2,6 @@ package io.github.lounode.ae2cs.client.gui.style;
 
 import io.github.lounode.ae2cs.AE2CrystalScience;
 import io.github.lounode.ae2cs.client.gui.icon.AE2IconAdapter;
-import io.github.lounode.ae2cs.client.gui.icon.AECSIcon;
 import io.github.lounode.ae2cs.client.gui.icon.IButtonIcon;
 
 import appeng.client.gui.style.Blitter;
@@ -26,9 +25,6 @@ public final class EnderEmitterTextures {
 
     @Nullable
     public static IButtonIcon icon(@Nullable IButtonIcon original) {
-        if (original instanceof AECSIcon icon) {
-            return () -> widget(icon.x, icon.y, icon.width, icon.height);
-        }
         if (original instanceof AE2IconAdapter adapter) {
             var icon = adapter.icon();
             return () -> widget(256 + icon.x, icon.y, icon.width, icon.height);

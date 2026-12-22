@@ -26,6 +26,11 @@ public class CircuitEtcherGUI extends ResonatingFactoryScreen<CircuitEtcherMenu>
     }
 
     public CircuitEtcherGUI(CircuitEtcherMenu menu, Inventory playerInventory, Component title, ScreenStyle style) {
+        this(menu, playerInventory, title, style, true);
+    }
+
+    protected CircuitEtcherGUI(CircuitEtcherMenu menu, Inventory playerInventory, Component title, ScreenStyle style,
+                               boolean addSideConfigButton) {
         super(menu, playerInventory, title, style);
 
         this.energyRateBar = new AdvancedProgressBar(new IProgressProvider() {
@@ -57,6 +62,8 @@ public class CircuitEtcherGUI extends ResonatingFactoryScreen<CircuitEtcherMenu>
         this.workingProgressBar.onClick(() -> RecipeViewerNavigation.show(RecipeViewerNavigation.MachineCategory.CIRCUIT_ETCHER));
         widgets.add("workingProgressBar", this.workingProgressBar);
 
-        addToLeftToolbar(SideConfigGUI.iconButton());
+        if (addSideConfigButton) {
+            addToLeftToolbar(SideConfigGUI.iconButton());
+        }
     }
 }

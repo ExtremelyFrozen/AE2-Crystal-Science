@@ -12,6 +12,7 @@ import io.github.lounode.ae2cs.common.inventory.ResonatingStackingInventory;
 import io.github.lounode.ae2cs.common.machine.MachineFluidHost;
 import io.github.lounode.ae2cs.common.machine.MachineFluidTanks;
 import io.github.lounode.ae2cs.common.machine.ResonatingFactoryParallelism;
+import io.github.lounode.ae2cs.common.machine.ResonatingInputOrganizer;
 import io.github.lounode.ae2cs.common.machine.component.AppEngInvComponent;
 import io.github.lounode.ae2cs.common.machine.component.InvPort;
 import io.github.lounode.ae2cs.common.machine.component.SideConfigComponent;
@@ -59,6 +60,8 @@ public class ResonatingAggregatorFactoryBlockEntity extends AENetworkedSelfPower
     private ResourceLocation savedRecipeId;
     private int batchSize;
     private double paidEnergy;
+    private boolean organizeInputEnabled;
+    private int organizeTickCounter;
 
     public ResonatingAggregatorFactoryBlockEntity(BlockPos pos, BlockState state) {
         super(AECSBlockEntities.RESONATING_AGGREGATOR_FACTORY_BLOCK_ENTITY.get(), pos, state,
@@ -94,6 +97,25 @@ public class ResonatingAggregatorFactoryBlockEntity extends AENetworkedSelfPower
 
     public int getStackCapacity() {
         return 64 << (2 * upgrades.getInstalledUpgrades(AECSItems.RESONATING_STACKING_CARD));
+    }
+
+    public boolean isOrganizeInputEnabled() {
+        return organizeInputEnabled;
+    }
+
+    public void setOrganizeInputEnabled(boolean enabled) {
+        if (organizeInputEnabled == enabled) return;
+        organizeInputEnabled = enabled;
+        organizeTickCounter = 0;
+        if (enabled) ResonatingInputOrganizer.organize(getInputInv());
+        setChanged();
+    }
+
+    private void tickOrganizeInput() {
+        if (!organizeInputEnabled) return;
+        if (++organizeTickCounter < 20) return;
+        organizeTickCounter = 0;
+        ResonatingInputOrganizer.organize(getInputInv());
     }
 
     private boolean canReduceStacking(int cards) {
@@ -142,6 +164,7 @@ public class ResonatingAggregatorFactoryBlockEntity extends AENetworkedSelfPower
         if (state.getValue(AECSBlockProperties.ACTIVE) != powered) {
             level.setBlock(worldPosition, state.setValue(AECSBlockProperties.ACTIVE, powered), 3);
         }
+        tickOrganizeInput();
         if (activeRecipe == null || batchSize <= 0) {
             activeRecipe = null;
             var recipes = level.getRecipeManager();
@@ -263,6 +286,7 @@ public class ResonatingAggregatorFactoryBlockEntity extends AENetworkedSelfPower
         fluidTanks.writeToNbt(data, registries);
         data.putInt("factory_batch_size", batchSize);
         data.putDouble("factory_paid_energy", paidEnergy);
+        data.putBoolean("organize_input_enabled", organizeInputEnabled);
         if (activeRecipe != null) data.putString("factory_recipe_id", activeRecipe.id().toString());
     }
 
@@ -273,6 +297,7 @@ public class ResonatingAggregatorFactoryBlockEntity extends AENetworkedSelfPower
         fluidTanks.readFromNbt(data, registries);
         batchSize = Math.clamp(data.getInt("factory_batch_size"), 0, 1024);
         paidEnergy = Math.max(0, data.getDouble("factory_paid_energy"));
+        organizeInputEnabled = data.getBoolean("organize_input_enabled");
         savedRecipeId = ResourceLocation.tryParse(data.getString("factory_recipe_id"));
         activeRecipe = null;
     }
