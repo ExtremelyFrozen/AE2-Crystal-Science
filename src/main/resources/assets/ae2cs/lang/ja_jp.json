@@ -276,6 +276,8 @@
   "gui.ae2cs.return_inv": "戻りバッファ",
   "gui.ae2cs.config_inv": "設定",
   "gui.ae2cs.storage_inv": "格納アイテム",
+  "gui.ae2cs.page_indicator": "%s/%s ページ",
+  "gui.ae2cs.quantity": "数量：%s",
   "gui.ae2cs.pattern_inv": "パターン",
 
   "ae2cs.menu.title.extended_resonating_pattern_provider": "Ex 共振パターンプロバイダー",

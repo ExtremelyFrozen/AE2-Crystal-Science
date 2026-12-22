@@ -229,6 +229,15 @@ public class AECSBlockEntities {
             AECSBlocks.EX_ENDER_INTERFACE_BLOCK);
 
     /**
+     * ME量子接口
+     */
+    public static final DeferredBlockEntityType<QuantumInterfaceBlockEntity> QUANTUM_INTERFACE_BLOCK_ENTITY = create(
+            AECSBlockIds.QUANTUM_INTERFACE,
+            QuantumInterfaceBlockEntity.class,
+            QuantumInterfaceBlockEntity::new,
+            AECSBlocks.QUANTUM_INTERFACE_BLOCK);
+
+    /**
      * 谐振样板供应器
      */
     public static final DeferredBlockEntityType<ResonatingPatternProviderBlockEntity> RESONATING_PATTERN_PROVIDER_BLOCK_ENTITY = create(

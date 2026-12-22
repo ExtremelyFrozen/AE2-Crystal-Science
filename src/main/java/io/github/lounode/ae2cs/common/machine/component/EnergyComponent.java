@@ -40,6 +40,15 @@ public class EnergyComponent extends NetworkMachineComponent implements IAEPower
         container.exposeService(EnergyComponent.class, this);
     }
 
+    /**
+     * 动态调整最大能量容量。现有储能超过新上限时由存储实现负责钳制。
+     */
+    public void setMaximum(double maxEnergy) {
+        if (maxEnergy != this.storedEnergy.getMaximum()) {
+            this.storedEnergy.setMaximum(maxEnergy);
+        }
+    }
+
     @Override
     public void writeNbt(CompoundTag tag, HolderLookup.Provider registries) {
         super.writeNbt(tag, registries);

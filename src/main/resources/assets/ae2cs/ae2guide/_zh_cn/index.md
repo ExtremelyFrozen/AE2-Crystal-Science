@@ -67,6 +67,7 @@ AECS 的多数系统围绕 **高纯水晶（Purified Crystal）** 构建。
 <Row gap="16">
   <BlockImage id="ae2cs:quartz_grindstone" scale="2" />
   <BlockImage id="ae2cs:crystal_pulverizer" scale="2" />
+  <BlockImage id="ae2cs:crystal_infuser" scale="2" />
   <BlockImage id="ae2cs:crystal_aggregator" scale="2" />
   <BlockImage id="ae2cs:pulse_centrifuge" scale="2" />
 </Row>
@@ -76,6 +77,9 @@ AECS 的多数系统围绕 **高纯水晶（Purified Crystal）** 构建。
 
 - **<ItemLink id="ae2cs:crystal_pulverizer" />**  
   中期高速粉碎设备，支持加速卡，用于大规模粉碎处理。
+
+- **<ItemLink id="ae2cs:crystal_infuser" />**  
+  执行晶体注能配方，并自动继承 AE2 充能器的配方。
 
 - **<ItemLink id="ae2cs:crystal_aggregator" />**  
   AECS 的核心合成机器，用于水晶种子增产以及多种高级配方。
@@ -104,10 +108,14 @@ AECS 的多数系统围绕 **高纯水晶（Purified Crystal）** 构建。
 
 <Row gap="16">
   <BlockImage id="ae2cs:crystal_vibration_chamber" scale="2" />
+  <BlockImage id="ae2cs:charged_resonating_generator" scale="2" />
 </Row>
 
 高纯水晶具有能量密度与燃烧时间属性，可作为燃料使用。
 **<ItemLink id="ae2cs:crystal_vibration_chamber" />** 可将水晶能量转换为 AE 网络可用的能量，或导出为 FE 能量。
+**<ItemLink id="ae2cs:charged_resonating_generator" />** 无需燃料即可输出 5000 AE/t；每张网络只生效一台，且仅背面可接网。
+
+机器加工与升级卡的耗能、耗时倍率及 AE 缓存规则见 [机器耗能公式](energy_formula.md)。
 
 ---
 
@@ -136,6 +144,7 @@ AECS 为 AE 的样板供应体系提供了多层级扩展：
 
 <Row gap="16">
   <BlockImage id="ae2cs:ender_interface" scale="2" />
+  <BlockImage id="ae2cs:quantum_interface" scale="2" />
   <GameScene zoom="1.7">
     <IsometricCamera yaw="-135" pitch="35" roll="0" />
     <Block id="ae2cs:ender_emitter" x="0" y="0" z="0" p:half="lower" />
@@ -146,6 +155,9 @@ AECS 为 AE 的样板供应体系提供了多层级扩展：
 
 - **<ItemLink id="ae2cs:ender_interface" />**  
   在接口功能基础上增加范围掉落物回收能力。
+
+- **<ItemLink id="ae2cs:quantum_interface" />**  
+  备货数量和缓存容量扩展为 64 位长整型，并使用字母后缀显示大数。
 
 - **<ItemLink id="ae2cs:ender_emitter" />**  
   用于短距离的自动无线链接。

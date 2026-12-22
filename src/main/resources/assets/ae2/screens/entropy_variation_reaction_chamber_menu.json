@@ -33,7 +33,7 @@
     },
     "workingProgressBar": {
       "texture": "ae2cs:textures/gui/entropy_variation_reaction_chamber_menu.png",
-      "srcRect": [179, 18, 16, 15]
+      "srcRect": [176, 17, 22, 16]
     }
   },
   "widgets": {
@@ -42,8 +42,8 @@
       "top": 40
     },
     "workingProgressBar": {
-      "left": 75,
-      "top": 43
+      "left": 72,
+      "top": 41
     },
     "fluidInput": {
       "left": 8,

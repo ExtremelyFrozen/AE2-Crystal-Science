@@ -25,7 +25,7 @@
 
 | 图集位置 | 尺寸 | 来源 |
 | --- | --- | --- |
-| (0, 0) | 256×256 | AE2CS `textures/gui/icons.png` 的完整副本 |
+| (0, 0) | 256×256 | 旧版 AE2CS 图标副本（已停用；AE2CS 图标改为直接读取 `textures/gui/states.png`） |
 | (256, 0) | 256×256 | Applied Energistics 2 `textures/guis/states.png` 的完整副本，LGPL-3.0 |
 | (0, 256) | 34×11 | NeoECOAE `textures/guis/storage/storage_widget.png` 的 `(0,104,34,11)` 卡片组件 |
 | (40, 256) | 29×4 | 同一 NeoECOAE 图集的 `(68,105,29,4)` 蓝色条 |

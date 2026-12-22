@@ -117,6 +117,10 @@ public class AECSTags {
         public static final TagKey<Item> AECS_MACHINE = aecsTag("aecs/machine");
         public static final TagKey<Item> AECS_PART = aecsTag("aecs/part");
 
+        public static final TagKey<Item> CIRCUIT_ETCHER_SLOT_1 = aecsTag("slot_1");
+        public static final TagKey<Item> CIRCUIT_ETCHER_SLOT_2 = aecsTag("slot_2");
+        public static final TagKey<Item> CIRCUIT_ETCHER_SLOT_3 = aecsTag("slot_3");
+
         // 仅引用获取
         public static final TagKey<Item> STORAGE_BLOCK_CERTUS_QUARTZ = tag("storage_blocks/certus_quartz");
         public static final TagKey<Item> STORAGE_BLOCK_SKY_STEEL = tag("storage_blocks/sky_steel");

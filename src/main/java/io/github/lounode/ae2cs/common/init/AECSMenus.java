@@ -12,6 +12,7 @@ import io.github.lounode.ae2cs.common.menu.linker.broadcast.*;
 import io.github.lounode.ae2cs.common.menu.submenu.SideConfigMenu;
 
 import appeng.helpers.IPatternTerminalMenuHost;
+import appeng.helpers.InterfaceLogicHost;
 import appeng.helpers.patternprovider.PatternProviderLogicHost;
 import appeng.menu.implementations.MenuTypeBuilder;
 import appeng.menu.implementations.PatternProviderMenu;
@@ -135,6 +136,14 @@ public class AECSMenus {
     public static final Supplier<MenuType<EnderInterfaceMenu>> ENDER_INTERFACE_MENU = MENU_TYPES.register("ender_interface_menu",
             () -> MenuTypeBuilder.create(EnderInterfaceMenu::new, EnderInterfaceHost.class)
                     .build(AE2CrystalScience.makeId("ender_interface_menu")));
+
+    public static final Supplier<MenuType<QuantumInterfaceMenu>> QUANTUM_INTERFACE_MENU = MENU_TYPES.register("quantum_interface_menu",
+            () -> MenuTypeBuilder.create(QuantumInterfaceMenu::new, InterfaceLogicHost.class)
+                    .build(AE2CrystalScience.makeId("quantum_interface_menu")));
+
+    public static final Supplier<MenuType<QuantumInterfaceSetStockAmountMenu>> QUANTUM_INTERFACE_SET_STOCK_AMOUNT_MENU = MENU_TYPES.register("quantum_interface_set_stock_amount_menu",
+            () -> MenuTypeBuilder.create(QuantumInterfaceSetStockAmountMenu::new, QuantumInterfaceLogicHost.class)
+                    .build(AE2CrystalScience.makeId("quantum_interface_set_stock_amount_menu")));
 
     public static final Supplier<MenuType<ResonatingPatternProviderMenu>> RESONATING_PATTERN_PROVIDER_MENU = MENU_TYPES.register("resonating_pattern_provider_menu",
             () -> MenuTypeBuilder.create(ResonatingPatternProviderMenu::new, ResonatingPatternProviderHost.class)

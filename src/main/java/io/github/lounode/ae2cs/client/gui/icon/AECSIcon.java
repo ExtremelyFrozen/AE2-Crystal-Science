@@ -8,134 +8,87 @@ import net.minecraft.resources.ResourceLocation;
 
 public enum AECSIcon implements IButtonIcon {
 
-    PULL_MODE_ON(0, 0),
-    AVERAGE(0, 0) {
+    WHITE_LIST_MODE(0, 0),
+    BLACK_LIST_MODE(16, 0),
+    PULL_MODE_ON(32, 0),
+    PULL_MODE_OFF(48, 0),
+    ENTROPY_INCREASE(64, 0),
+    ENTROPY_DECREASE(80, 0),
+    REST(96, 0),
+    FLOW(112, 0),
+    AUTO_LINK_ENABLE(128, 0),
+    AUTO_LINK_DISABLE(144, 0),
+    AUTO_LINK_CABLE_ENABLE(160, 0),
+    AUTO_LINK_CABLE_DISABLE(176, 0),
+    SOUND_MUTE(192, 0),
+    SOUND_UNMUTE(208, 0),
+    ALLOW_MEMORY_CARD(224, 0),
+    DENY_MEMORY_CARD(240, 0),
 
-        @Override
-        public Blitter getBlitter() {
-            return Blitter.texture(AE2CrystalScience.makeId("textures/gui/average.png"), 16, 16).src(0, 0, 16, 16);
-        }
-    },
+    SENDER_STATE(0, 16),
+    RECEIVER_STATE(16, 16),
+    TERMINAL_SLOT_VIRTUAL(32, 16),
+    TERMINAL_SLOT_REAL(48, 16),
+    TERMINAL_ENCODING_NORMAL(64, 16),
+    TERMINAL_ENCODING_RESONATING(80, 16),
+    AVERAGE(96, 16),
+    AVERAGE_DISABLED(112, 16),
+    ORGANIZE(128, 16),
+    ORGANIZE_DISABLED(144, 16),
 
-    GROW_SMALL(0, 0) {
-
-        @Override
-        public Blitter getBlitter() {
-            return Blitter.texture(AE2CrystalScience.makeId("textures/gui/grow_small.png"), 16, 16).src(0, 0, 16, 16);
-        }
-    },
-    GROW_MIDDLE(0, 0) {
-
-        @Override
-        public Blitter getBlitter() {
-            return Blitter.texture(AE2CrystalScience.makeId("textures/gui/grow_middle.png"), 16, 16).src(0, 0, 16, 16);
-        }
-    },
-    GROW_BIG(0, 0) {
-
-        @Override
-        public Blitter getBlitter() {
-            return Blitter.texture(AE2CrystalScience.makeId("textures/gui/grow_big.png"), 16, 16).src(0, 0, 16, 16);
-        }
-    },
-    GROW_FULL(0, 0) {
-
-        @Override
-        public Blitter getBlitter() {
-            return Blitter.texture(AE2CrystalScience.makeId("textures/gui/grow_full.png"), 16, 16).src(0, 0, 16, 16);
-        }
-    },
-    GROW_DUST(0, 0) {
-
-        @Override
-        public Blitter getBlitter() {
-            return Blitter.texture(AE2CrystalScience.makeId("textures/gui/grow_dust.png"), 16, 16).src(0, 0, 16, 16);
-        }
-    },
-    GROW_CRYSTAL(0, 0) {
-
-        @Override
-        public Blitter getBlitter() {
-            return Blitter.texture(AE2CrystalScience.makeId("textures/gui/grow_crystal.png"), 16, 16).src(0, 0, 16, 16);
-        }
-    },
-    PULL_MODE_OFF(16, 0),
-
-    FLOW(0, 0) {
-
-        @Override
-        public Blitter getBlitter() {
-            return Blitter.texture(AE2CrystalScience.makeId("textures/gui/flow.png"), 16, 16).src(0, 0, 16, 16);
-        }
-    },
-    REST(0, 0) {
-
-        @Override
-        public Blitter getBlitter() {
-            return Blitter.texture(AE2CrystalScience.makeId("textures/gui/rest.png"), 16, 16).src(0, 0, 16, 16);
-        }
-    },
-
-    ENTROPY_INCREASE(0, 16),
-    ENTROPY_DECREASE(16, 16),
-
-    WHITE_LIST_MODE(0, 32),
-    BLACK_LIST_MODE(16, 32),
+    GROW_SMALL(0, 32),
+    GROW_MIDDLE(16, 32),
+    GROW_BIG(32, 32),
+    GROW_FULL(48, 32),
+    GROW_DUST(64, 32),
+    GROW_CRYSTAL(80, 32),
 
     SUBTRACTION_SIGN(0, 48),
     ADDITION_SIGN(16, 48),
+    BREAK_ALL_LINKS(32, 48),
+    LINK_TO_ALL(48, 48),
+    BAND_VIEW(64, 48),
+    BAND_CREATE(80, 48),
+    BAND_MANAGER(96, 48),
+    SIDE_CONFIG(112, 48),
 
-    BREAK_ALL_LINKS(0, 64),
-    LINK_TO_ALL(16, 64),
+    CRAFTING_TAB(0, 64),
+    PROCESSING_TAB(16, 64),
+    SMITHING_TAB(32, 64),
+    STONECUTTING_TAB(48, 64),
+    ANVIL_TAB(64, 64),
 
-    AUTO_LINK_CABLE_DISABLE(0, 80),
-    AUTO_LINK_CABLE_ENABLE(16, 80),
+    PROCESSING_TRANSFER_MERGE(0, 88, 8, 8),
+    PROCESSING_TRANSFER_PARTIAL_SPLIT(32, 80, 8, 8),
+    PROCESSING_TRANSFER_FULL_SPLIT(32, 88, 8, 8),
 
-    AUTO_LINK_DISABLE(0, 96),
-    AUTO_LINK_ENABLE(16, 96),
+    BUTTON_PURPLE_DARK(130, 216, 18, 20),
+    BUTTON_PURPLE_DARK_HOVER(112, 216, 18, 20),
+    BUTTON_PURPLE_LIGHT(94, 216, 18, 20),
+    BUTTON_PURPLE_LIGHT_HOVER(76, 216, 18, 20),
+    BUTTON_PURPLE_COMMON(58, 216, 18, 20),
+    BUTTON_PURPLE_COMMON_HOVER(40, 216, 18, 20),
 
-    RECEIVER_STATE(0, 112),
-    SENDER_STATE(16, 112),
+    BUTTON_BLUE_DARK(238, 216, 18, 20),
+    BUTTON_BLUE_DARK_HOVER(220, 216, 18, 20),
+    BUTTON_BLUE_LIGHT(202, 216, 18, 20),
+    BUTTON_BLUE_LIGHT_HOVER(184, 216, 18, 20),
+    BUTTON_BLUE_COMMON(166, 216, 18, 20),
+    BUTTON_BLUE_COMMON_HOVER(148, 216, 18, 20),
 
-    BAND_VIEW(0, 128),
-    BAND_CREATE(16, 128),
-    BAND_MANAGER(0, 144),
+    BUTTON_RED_DARK(130, 236, 18, 20),
+    BUTTON_RED_DARK_HOVER(112, 236, 18, 20),
+    BUTTON_RED_LIGHT(94, 236, 18, 20),
+    BUTTON_RED_LIGHT_HOVER(76, 236, 18, 20),
+    BUTTON_RED_COMMON(58, 236, 18, 20),
+    BUTTON_RED_COMMON_HOVER(40, 236, 18, 20),
 
-    ALLOW_MEMORY_CARD(0, 160),
-    DENY_MEMORY_CARD(16, 160),
-
-    SIDE_CONFIG(0, 176),
-
-    BUTTON_PURPLE_LIGHT(16, 196, 18, 20),
-    BUTTON_PURPLE_DARK(16, 216, 18, 20),
-    BUTTON_PURPLE_COMMON(16, 236, 18, 20),
-    BUTTON_PURPLE_LIGHT_HOVER(88, 196, 18, 20),
-    BUTTON_PURPLE_DARK_HOVER(88, 216, 18, 20),
-    BUTTON_PURPLE_COMMON_HOVER(88, 236, 18, 20),
-
-    BUTTON_BLUE_LIGHT(34, 196, 18, 20),
-    BUTTON_BLUE_DARK(34, 216, 18, 20),
-    BUTTON_BLUE_COMMON(34, 236, 18, 20),
-    BUTTON_BLUE_LIGHT_HOVER(106, 196, 18, 20),
-    BUTTON_BLUE_DARK_HOVER(106, 216, 18, 20),
-    BUTTON_BLUE_COMMON_HOVER(106, 236, 18, 20),
-
-    BUTTON_RED_LIGHT(52, 196, 18, 20),
-    BUTTON_RED_DARK(52, 216, 18, 20),
-    BUTTON_RED_COMMON(52, 236, 18, 20),
-    BUTTON_RED_LIGHT_HOVER(124, 196, 18, 20),
-    BUTTON_RED_DARK_HOVER(124, 216, 18, 20),
-    BUTTON_RED_COMMON_HOVER(124, 236, 18, 20),
-
-    BUTTON_ORIGINAL_LIGHT(70, 196, 18, 20),
-    BUTTON_ORIGINAL_DARK(70, 216, 18, 20),
-    BUTTON_ORIGINAL_COMMON(70, 236, 18, 20),
-    BUTTON_ORIGINAL_LIGHT_HOVER(142, 196, 18, 20),
-    BUTTON_ORIGINAL_DARK_HOVER(142, 216, 18, 20),
-    BUTTON_ORIGINAL_COMMON_HOVER(142, 236, 18, 20),
-
-    SOUND_UNMUTE(0, 192),
-    SOUND_MUTE(0, 208);
+    BUTTON_ORIGINAL_DARK(238, 236, 18, 20),
+    BUTTON_ORIGINAL_DARK_HOVER(220, 236, 18, 20),
+    BUTTON_ORIGINAL_LIGHT(202, 236, 18, 20),
+    BUTTON_ORIGINAL_LIGHT_HOVER(184, 236, 18, 20),
+    BUTTON_ORIGINAL_COMMON(166, 236, 18, 20),
+    BUTTON_ORIGINAL_COMMON_HOVER(148, 236, 18, 20);
 
     public final int x;
     public final int y;
@@ -153,7 +106,7 @@ public enum AECSIcon implements IButtonIcon {
         this.height = height;
     }
 
-    public static final ResourceLocation TEXTURE = AE2CrystalScience.makeId("textures/gui/icons.png");
+    public static final ResourceLocation TEXTURE = AE2CrystalScience.makeId("textures/gui/states.png");
     public static final int TEXTURE_WIDTH = 256;
     public static final int TEXTURE_HEIGHT = 256;
 

@@ -28,7 +28,7 @@ It can be installed in:
 - <ItemLink id="ae2cs:entropy_variation_reaction_chamber" />
 - <ItemLink id="ae2cs:meteorite_pattern_provider" /> and its part form
 
-Machines that consume AE power still require enough energy to reach the listed speed.
+Machines that consume AE power still require enough energy to reach the listed speed. See [Machine Energy Formulas](energy_formula.md) for the exact energy and duration formulas.
 
 Speed Cards do not provide additional acceleration while a Meteorite Overclock Card is installed.
 

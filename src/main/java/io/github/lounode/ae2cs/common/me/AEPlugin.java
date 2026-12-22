@@ -43,6 +43,7 @@ public class AEPlugin {
     private static String METEORITE_PATTERN_PROVIDER_GROUP_NAME = "block.ae2cs.meteorite_pattern_provider";
     private static String ENDER_INTERFACE_GROUP_NAME = "block.ae2cs.ender_interface";
     private static String EX_ENDER_INTERFACE_GROUP_NAME = "block.ae2cs.extended_ender_interface";
+    private static String QUANTUM_INTERFACE_GROUP_NAME = "block.ae2cs.quantum_interface";
     private static String QUARTZ_OSCILLATOR_CLOCK_GROUP_NAME = "block.ae2cs.quartz_oscillator_clock";
     private static String RESONATING_PATTERN_PROVIDER_GROUP_NAME = "block.ae2cs.resonating_pattern_provider";
     private static String WIRELESS_TERMINAL_GROUP_NAME = GuiText.WirelessTerminals.getTranslationKey();
@@ -95,10 +96,15 @@ public class AEPlugin {
         Upgrades.add(AEItems.CRAFTING_CARD, AECSParts.EX_ENDER_INTERFACE_PART, 1, EX_ENDER_INTERFACE_GROUP_NAME);
         Upgrades.add(AEItems.CRAFTING_CARD, AECSBlocks.EX_ENDER_INTERFACE_BLOCK, 1, EX_ENDER_INTERFACE_GROUP_NAME);
 
+        Upgrades.add(AEItems.FUZZY_CARD, AECSBlocks.INTEGRATED_INTERFACE_BLOCK, 1, INTEGRATED_INTERFACE_GROUP_NAME);
+        Upgrades.add(AEItems.FUZZY_CARD, AECSParts.INTEGRATE_INTERFACE_PART, 1, INTEGRATED_INTERFACE_GROUP_NAME);
         Upgrades.add(AEItems.FUZZY_CARD, AECSParts.ENDER_INTERFACE_PART, 1, ENDER_INTERFACE_GROUP_NAME);
         Upgrades.add(AEItems.FUZZY_CARD, AECSBlocks.ENDER_INTERFACE_BLOCK, 1, ENDER_INTERFACE_GROUP_NAME);
         Upgrades.add(AEItems.FUZZY_CARD, AECSParts.EX_ENDER_INTERFACE_PART, 1, EX_ENDER_INTERFACE_GROUP_NAME);
         Upgrades.add(AEItems.FUZZY_CARD, AECSBlocks.EX_ENDER_INTERFACE_BLOCK, 1, EX_ENDER_INTERFACE_GROUP_NAME);
+
+        Upgrades.add(AEItems.CRAFTING_CARD, AECSBlocks.QUANTUM_INTERFACE_BLOCK, 1, QUANTUM_INTERFACE_GROUP_NAME);
+        Upgrades.add(AEItems.FUZZY_CARD, AECSBlocks.QUANTUM_INTERFACE_BLOCK, 1, QUANTUM_INTERFACE_GROUP_NAME);
 
         Upgrades.add(AEItems.REDSTONE_CARD, AECSBlocks.QUARTZ_OSCILLATOR_CLOCK_BLOCK, 1, QUARTZ_OSCILLATOR_CLOCK_GROUP_NAME);
         Upgrades.add(AEItems.REDSTONE_CARD, AECSParts.QUARTZ_OSCILLATOR_CLOCK_PART, 1, QUARTZ_OSCILLATOR_CLOCK_GROUP_NAME);
@@ -152,6 +158,7 @@ public class AEPlugin {
         Upgrades.add(AECSItems.crystalGrowthCard, AECSBlocks.ENDER_INTERFACE_BLOCK, 1, ENDER_INTERFACE_GROUP_NAME);
         Upgrades.add(AECSItems.crystalGrowthCard, AECSParts.EX_ENDER_INTERFACE_PART, 1, EX_ENDER_INTERFACE_GROUP_NAME);
         Upgrades.add(AECSItems.crystalGrowthCard, AECSBlocks.EX_ENDER_INTERFACE_BLOCK, 1, EX_ENDER_INTERFACE_GROUP_NAME);
+        Upgrades.add(AECSItems.crystalGrowthCard, AECSBlocks.QUANTUM_INTERFACE_BLOCK, 1, QUANTUM_INTERFACE_GROUP_NAME);
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

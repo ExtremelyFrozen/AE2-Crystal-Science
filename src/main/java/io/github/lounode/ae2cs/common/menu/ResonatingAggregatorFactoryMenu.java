@@ -19,6 +19,7 @@ public class ResonatingAggregatorFactoryMenu extends ResonatingFactoryMenu<Reson
 
     private static final String FILL_FLUID_INPUT_ACTION = "fill_fluid_input";
     private static final String DRAIN_FLUID_OUTPUT_ACTION = "drain_fluid_output";
+    private static final String ORGANIZE_INPUT_ACTION = "organize_input";
 
     @GuiSync(10)
     public int recipeProgress;
@@ -38,10 +39,23 @@ public class ResonatingAggregatorFactoryMenu extends ResonatingFactoryMenu<Reson
     @GuiSync(15)
     public FluidTankState outputFluid = new FluidTankState(FluidStack.EMPTY, 16_000);
 
+    @GuiSync(16)
+    public boolean organizeInputEnabled;
+
     public ResonatingAggregatorFactoryMenu(int id, Inventory playerInventory, ResonatingAggregatorFactoryBlockEntity host) {
         super(AECSMenus.RESONATING_AGGREGATOR_FACTORY_MENU.get(), id, playerInventory, host);
         registerClientAction(FILL_FLUID_INPUT_ACTION, this::interactWithFluidInput);
         registerClientAction(DRAIN_FLUID_OUTPUT_ACTION, this::drainFluidOutput);
+        registerClientAction(ORGANIZE_INPUT_ACTION, this::toggleOrganizeInput);
+    }
+
+    public void sendOrganizeInputAction() {
+        sendClientAction(ORGANIZE_INPUT_ACTION);
+    }
+
+    private void toggleOrganizeInput() {
+        var host = getHost();
+        host.setOrganizeInputEnabled(!host.isOrganizeInputEnabled());
     }
 
     @Override
@@ -107,6 +121,7 @@ public class ResonatingAggregatorFactoryMenu extends ResonatingFactoryMenu<Reson
             currentEnergy = getHost().getAECurrentPower();
             inputFluid = new FluidTankState(getHost().getFluidTanks().input().getFluid(), getHost().getFluidTanks().input().getCapacity());
             outputFluid = new FluidTankState(getHost().getFluidTanks().output().getFluid(), getHost().getFluidTanks().output().getCapacity());
+            organizeInputEnabled = getHost().isOrganizeInputEnabled();
         }
         super.broadcastChanges();
     }

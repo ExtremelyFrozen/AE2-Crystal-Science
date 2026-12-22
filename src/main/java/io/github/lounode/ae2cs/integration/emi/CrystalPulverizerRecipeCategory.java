@@ -34,7 +34,7 @@ public class CrystalPulverizerRecipeCategory extends BasicEmiRecipe {
         }
     };
 
-    public static final ResourceLocation BG = AE2CrystalScience.makeId("textures/gui/recipe/crystal_pulverizer.png");
+    public static final ResourceLocation BG = AE2CrystalScience.makeId("textures/gui/crystal_pulverizer_menu.png");
     private static final int W = 162;
     private static final int H = 62;
     private static final int INPUT_X = 38;
@@ -82,7 +82,7 @@ public class CrystalPulverizerRecipeCategory extends BasicEmiRecipe {
             public int getMaxProgress() {
                 return ANIM_DURATION_MS;
             }
-        }, AECSBlitter.energyProgress, AdvancedProgressBar.FillMode.BOTTOM_TO_TOP);
+        }, AECSBlitter.energyBarBase, AECSBlitter.energyBarOverlay, AdvancedProgressBar.FillMode.BOTTOM_TO_TOP);
         energyRateBar.setX(128);
         energyRateBar.setY(21);
 
@@ -97,18 +97,20 @@ public class CrystalPulverizerRecipeCategory extends BasicEmiRecipe {
             public int getMaxProgress() {
                 return ANIM_DURATION_MS;
             }
-        }, AECSBlitter.crystalPulverizerProgress, AdvancedProgressBar.FillMode.LEFT_TO_RIGHT);
+        }, AECSBlitter.crystalPulverizerProgressBase, AECSBlitter.crystalPulverizerProgress,
+                AdvancedProgressBar.FillMode.LEFT_TO_RIGHT);
         workingProgressBar.setX(64);
         workingProgressBar.setY(22);
     }
 
     @Override
     public void addWidgets(WidgetHolder widgets) {
-        widgets.addTexture(BG, 0, 0, W, H, 0, 0, W, H, W, H);
+        widgets.addTexture(BG, 0, 0, W, H, 7, 19, W, H, 256, 256);
 
         widgets.addSlot(this.inputs.getFirst(), INPUT_X, INPUT_Y).drawBack(false);
         if (!fluidInput.isEmpty()) {
             widgets.addTank(fluidInput, 1, 1, 18, 60, 16_000).drawBack(false);
+            widgets.addTexture(AECSBlitter.STATES_TEXTURE, 1, 1, 18, 60, 0, 196, 18, 60, 256, 256);
         }
 
         for (int i = 0; i < 4; i++) {
@@ -118,6 +120,7 @@ public class CrystalPulverizerRecipeCategory extends BasicEmiRecipe {
         }
         if (!fluidOutput.isEmpty()) {
             widgets.addTank(fluidOutput, 143, 1, 18, 60, 16_000).recipeContext(this).drawBack(false);
+            widgets.addTexture(AECSBlitter.STATES_TEXTURE, 143, 1, 18, 60, 0, 196, 18, 60, 256, 256);
         }
 
         widgets.addDrawable(0, 0, 0, 0, energyRateBar::renderWidget);

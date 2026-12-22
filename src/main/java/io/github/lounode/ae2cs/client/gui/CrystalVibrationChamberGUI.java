@@ -1,5 +1,6 @@
 package io.github.lounode.ae2cs.client.gui;
 
+import io.github.lounode.ae2cs.client.gui.icon.AECSBlitter;
 import io.github.lounode.ae2cs.client.gui.subGUI.SideConfigGUI;
 import io.github.lounode.ae2cs.client.gui.widgets.AdvancedProgressBar;
 import io.github.lounode.ae2cs.common.location.SimpleComponents;
@@ -27,7 +28,7 @@ public class CrystalVibrationChamberGUI extends UpgradeableScreen<CrystalVibrati
         super(menu, inv, title, StyleManager.loadStyleDoc("/screens/crystal_vibration_chamber_menu.json"));
 
         this.generationRateBar = new AdvancedProgressBar(new EnergyProgress(this.getMenu()),
-                style.getImage("generationRateBar"), AdvancedProgressBar.FillMode.BOTTOM_TO_TOP);
+                AECSBlitter.energyBarBase, AECSBlitter.energyBarOverlay, AdvancedProgressBar.FillMode.BOTTOM_TO_TOP);
         widgets.add("generationRateBar", this.generationRateBar);
 
         this.burnProgressBar = new AdvancedProgressBar(new BurnProgress(this.getMenu()),

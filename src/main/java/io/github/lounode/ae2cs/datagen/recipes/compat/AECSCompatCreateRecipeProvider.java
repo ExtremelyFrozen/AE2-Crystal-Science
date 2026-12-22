@@ -6,6 +6,7 @@ import io.github.lounode.ae2cs.common.init.AECSBlocks;
 import io.github.lounode.ae2cs.common.init.AECSItems;
 import io.github.lounode.ae2cs.common.init.AECSTags;
 import io.github.lounode.ae2cs.datagen.AECSRecipeProvider;
+import io.github.lounode.ae2cs.datagen.builder.recipe.PulseCentrifugeRecipeBuilder;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -45,6 +46,10 @@ public class AECSCompatCreateRecipeProvider extends AECSRecipeProvider {
         // 高纯玫瑰水晶的唯一用处
         var polishedRoseQuartz = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("create", "polished_rose_quartz"));
         stonecutterResultFromTag(compatOut, RecipeCategory.MISC, polishedRoseQuartz, AECSTags.Items.PURE_ROSE_QUARTZ, 2);
+
+        PulseCentrifugeRecipeBuilder.separating(polishedRoseQuartz, 2, 8000)
+                .require(AECSItems.PURE_ROSE_QUARTZ, 1)
+                .save(compatOut, "pulse_centrifuge/polished_rose_quartz");
 
         StandardProcessingRecipe.Serializer<CuttingRecipe> cuttingSerializer = AllRecipeTypes.CUTTING.getSerializer();
         new StandardProcessingRecipe.Builder<>(cuttingSerializer.factory(),

@@ -392,13 +392,6 @@ public class AECSAggregatorRecipeProvider extends AECSRecipeProvider {
                 .require(AEItems.CAPACITY_CARD, 3)
                 .save(recipeOutput);
 
-        // ME量子接口
-        CrystalAggregatorRecipeBuilder.aggregating(AECSBlocks.QUANTUM_INTERFACE_BLOCK.toStack(), 16000)
-                .require(AECSItems.RESONATING_PROCESSOR, 1)
-                .require(AECSBlocks.PURE_QUANTUM_CRYSTAL_BLOCK, 1)
-                .require(AECSBlocks.EX_INTEGRATED_INTERFACE_BLOCK, 1)
-                .save(recipeOutput);
-
         // 处理器聚合配方
         CrystalAggregatorRecipeBuilder.aggregating(AECSItems.RESONATING_PROCESSOR, 32, 51200)
                 .require(AECSItems.RESONATING_CIRCUIT_PRINT, 32)

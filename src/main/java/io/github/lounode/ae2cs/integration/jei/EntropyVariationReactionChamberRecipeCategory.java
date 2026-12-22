@@ -49,6 +49,8 @@ public class EntropyVariationReactionChamberRecipeCategory implements IRecipeCat
 
     private final IDrawableStatic background;
     private final IDrawable icon;
+    private final IDrawable fluidCellOverlay;
+    private final AdvancedProgressBar energyRateBar;
     private final AdvancedProgressBar workingProgressBar;
 
     private static final int ANIM_DURATION_MS = 3_000;
@@ -56,13 +58,17 @@ public class EntropyVariationReactionChamberRecipeCategory implements IRecipeCat
 
     public EntropyVariationReactionChamberRecipeCategory(IJeiHelpers jeiHelper) {
         var guiHelper = jeiHelper.getGuiHelper();
-        this.background = guiHelper.drawableBuilder(AE2CrystalScience.makeId(
-                "textures/gui/recipe/entropy_variation_reaction_chamber.png"), 0, 0, 162, 62)
-                .setTextureSize(162, 62)
+        this.background = guiHelper.drawableBuilder(
+                AE2CrystalScience.makeId("textures/gui/entropy_variation_reaction_chamber_menu.png"),
+                7, 19, 162, 62)
+                .setTextureSize(256, 256)
                 .build();
         this.icon = guiHelper.createDrawableItemLike(AECSBlocks.ENTROPY_VARIATION_REACTION_CHAMBER_BLOCK);
+        this.fluidCellOverlay = guiHelper.drawableBuilder(AECSBlitter.STATES_TEXTURE, 0, 196, 18, 60)
+                .setTextureSize(256, 256)
+                .build();
 
-        workingProgressBar = new AdvancedProgressBar(new IProgressProvider() {
+        IProgressProvider animation = new IProgressProvider() {
 
             @Override
             public int getCurrentProgress() {
@@ -73,9 +79,16 @@ public class EntropyVariationReactionChamberRecipeCategory implements IRecipeCat
             public int getMaxProgress() {
                 return ANIM_DURATION_MS;
             }
-        }, AECSBlitter.entropyVariationProgress, AdvancedProgressBar.FillMode.LEFT_TO_RIGHT);
-        workingProgressBar.setX(68);
-        workingProgressBar.setY(24);
+        };
+        energyRateBar = new AdvancedProgressBar(animation, AECSBlitter.energyBarBase, AECSBlitter.energyBarOverlay,
+                AdvancedProgressBar.FillMode.BOTTOM_TO_TOP);
+        energyRateBar.setX(128);
+        energyRateBar.setY(21);
+        workingProgressBar = new AdvancedProgressBar(animation,
+                AECSBlitter.entropyVariationProgressBase, AECSBlitter.entropyVariationProgress,
+                AdvancedProgressBar.FillMode.LEFT_TO_RIGHT);
+        workingProgressBar.setX(65);
+        workingProgressBar.setY(22);
     }
 
     @Override
@@ -97,6 +110,7 @@ public class EntropyVariationReactionChamberRecipeCategory implements IRecipeCat
     public void draw(@NotNull RecipeHolder<EntropyRecipe> recipe, @NotNull IRecipeSlotsView recipeSlotsView,
                      @NotNull GuiGraphics guiGraphics, double mouseX, double mouseY) {
         background.draw(guiGraphics);
+        energyRateBar.renderWidget(guiGraphics, (int) mouseX, (int) mouseY, 0.0f);
         workingProgressBar.renderWidget(guiGraphics, (int) mouseX, (int) mouseY, 0.0f);
         drawModeText(guiGraphics, recipe.value().getMode());
     }
@@ -116,7 +130,7 @@ public class EntropyVariationReactionChamberRecipeCategory implements IRecipeCat
                           @NotNull IFocusGroup focuses) {
         var recipe = holder.value();
         recipe.getInput().fluid().map(EntropyRecipe.FluidInput::fluid).filter(fluid -> fluid != Fluids.EMPTY)
-                .ifPresent(fluid -> addFluidSlot(builder.addInputSlot(1, 1), fluid, getFluidInputAmount(recipe)));
+                .ifPresent(fluid -> addFluidSlot(builder.addInputSlot(2, 2), fluid, getFluidInputAmount(recipe)));
         recipe.getInput().block().ifPresent(block -> builder.addInputSlot(39, 22)
                 .addItemStack(block.block().asItem().getDefaultInstance()));
 
@@ -126,7 +140,7 @@ public class EntropyVariationReactionChamberRecipeCategory implements IRecipeCat
         recipe.getDrops().stream().limit(4 - itemOutputs.size()).forEach(itemOutputs::add);
 
         recipe.getOutput().fluid().map(EntropyRecipe.FluidOutput::fluid).filter(fluid -> fluid != Fluids.EMPTY)
-                .ifPresent(fluid -> addFluidSlot(builder.addOutputSlot(143, 1), fluid, 1000));
+                .ifPresent(fluid -> addFluidSlot(builder.addOutputSlot(144, 2), fluid, 1000));
 
         int outputIndex = 0;
         for (int i = 0; i < 4; i++) {
@@ -137,10 +151,12 @@ public class EntropyVariationReactionChamberRecipeCategory implements IRecipeCat
         }
     }
 
-    private static void addFluidSlot(IRecipeSlotBuilder slot, Fluid fluid, long amount) {
+    private void addFluidSlot(IRecipeSlotBuilder slot, Fluid fluid, long amount) {
         // JEI indexes source fluids; the machine selects flowing state through its fluid mode.
         Fluid displayFluid = fluid instanceof FlowingFluid flowingFluid ? flowingFluid.getSource() : fluid;
-        slot.setFluidRenderer(16_000, true, 18, 60).addFluidStack(displayFluid, amount);
+        slot.setFluidRenderer(16_000, true, 16, 58)
+                .setOverlay(fluidCellOverlay, -1, -1)
+                .addFluidStack(displayFluid, amount);
         if (fluid != displayFluid) {
             slot.addRichTooltipCallback((view, tooltip) -> tooltip.add(Component.translatable("ae2cs.tooltip.fluid_flowing")));
         }

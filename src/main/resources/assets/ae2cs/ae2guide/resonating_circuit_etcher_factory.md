@@ -21,7 +21,7 @@ The **Resonating Circuit Etcher Factory** is the expanded-inventory variant of t
 - **9 input slots** arranged in a 3×3 grid and **3 output slots**.
 - Recipe ingredients may occupy any matching input slots; they do not have to be in the first three slots.
 - Output slots accept machine results only.
-- With 0 to 4 Meteorite Overclock Cards, each batch can process up to **8, 16, 64, 128 or 256** recipes. Each craft pays the full material and energy cost.
+- With 0 to 4 Meteorite Overclock Cards, each batch can process up to **8, 16, 64, 128 or 256** recipes. Each craft pays the full material cost; batch energy includes the parallel and overclock multipliers, as described in [Machine Energy Formulas](energy_formula.md).
 - Click the progress arrow to view circuit-etching recipes.
 
 Resonating Stacking Cards increase the storage limit of both input and output slots.

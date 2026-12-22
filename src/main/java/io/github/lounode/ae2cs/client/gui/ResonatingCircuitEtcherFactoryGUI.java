@@ -1,5 +1,9 @@
 package io.github.lounode.ae2cs.client.gui;
 
+import io.github.lounode.ae2cs.client.gui.icon.AECSIcon;
+import io.github.lounode.ae2cs.client.gui.subGUI.SideConfigGUI;
+import io.github.lounode.ae2cs.client.gui.widgets.AECSAutoModeToggleButton;
+import io.github.lounode.ae2cs.client.gui.widgets.AECSBackgroundToggleButton;
 import io.github.lounode.ae2cs.common.menu.CircuitEtcherMenu;
 
 import appeng.client.gui.style.StyleManager;
@@ -10,8 +14,25 @@ import net.minecraft.world.entity.player.Inventory;
 
 public class ResonatingCircuitEtcherFactoryGUI extends CircuitEtcherGUI {
 
+    private final AECSAutoModeToggleButton organizeButton;
+
     public ResonatingCircuitEtcherFactoryGUI(CircuitEtcherMenu menu, Inventory playerInventory, Component title) {
-        super(menu, playerInventory, title, StyleManager.loadStyleDoc("/screens/resonating_circuit_etcher_factory_menu.json"));
+        super(menu, playerInventory, title, StyleManager.loadStyleDoc("/screens/resonating_circuit_etcher_factory_menu.json"),
+                false);
+        this.organizeButton = new AECSAutoModeToggleButton(false,
+                Component.translatable("ae2cs.menu.organize_input"),
+                enabled -> getMenu().sendOrganizeInputAction());
+        this.organizeButton.mapBackgroundAll(AECSBackgroundToggleButton.BackgroundSet.toolbar());
+        this.organizeButton.mapIcon(AECSAutoModeToggleButton.State.DISABLED, AECSIcon.ORGANIZE_DISABLED);
+        this.organizeButton.mapIcon(AECSAutoModeToggleButton.State.ENABLED, AECSIcon.ORGANIZE);
+        addToLeftToolbar(this.organizeButton);
+        addToLeftToolbar(SideConfigGUI.iconButton());
+    }
+
+    @Override
+    protected void updateBeforeRender() {
+        super.updateBeforeRender();
+        this.organizeButton.setBoolean(getMenu().organizeInputEnabled);
     }
 
     @Override

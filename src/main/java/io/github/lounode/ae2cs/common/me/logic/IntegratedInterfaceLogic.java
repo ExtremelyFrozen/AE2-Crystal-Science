@@ -111,7 +111,7 @@ public class IntegratedInterfaceLogic implements IConfigurableObject, IUpgradeab
     /**
      * 升级槽 - 允许UI以及右键机器
      */
-    private final IUpgradeInventory upgrades = UpgradeInventories.forMachine(AECSBlocks.INTEGRATED_INTERFACE_BLOCK, 1, this::onUpgradesChanged);
+    private final IUpgradeInventory upgrades = UpgradeInventories.forMachine(AECSBlocks.INTEGRATED_INTERFACE_BLOCK, 3, this::onUpgradesChanged);
 
     /**
      * 包含了所有样板输入项的集合，用来给阻塞模式快速判断

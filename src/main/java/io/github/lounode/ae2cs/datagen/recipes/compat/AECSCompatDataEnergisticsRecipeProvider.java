@@ -7,6 +7,7 @@ import io.github.lounode.ae2cs.datagen.AECSRecipeProvider;
 import io.github.lounode.ae2cs.datagen.builder.recipe.CircuitEtcherRecipeBuilder;
 import io.github.lounode.ae2cs.datagen.builder.recipe.CrystalAggregatorRecipeBuilder;
 import io.github.lounode.ae2cs.datagen.builder.recipe.CrystalPulverizerRecipeBuilder;
+import io.github.lounode.ae2cs.datagen.builder.recipe.PulseCentrifugeRecipeBuilder;
 
 import appeng.core.definitions.AEItems;
 
@@ -87,6 +88,10 @@ public class AECSCompatDataEnergisticsRecipeProvider extends AECSRecipeProvider 
         CrystalPulverizerRecipeBuilder.pulverizing(dataDust, 1, 8000)
                 .require(AECSTags.Items.GEM_DATA_CRYSTAL, 1)
                 .save(compatOut, "pulverizer/data_dust_from_data_crystal");
+
+        PulseCentrifugeRecipeBuilder.separating(externalItem("data_crystal"), 2, 8000)
+                .require(AECSItems.PURE_DATA_CRYSTAL, 1)
+                .save(compatOut, "pulse_centrifuge/data_crystal");
     }
 
     private static Item externalItem(String path) {

@@ -6,6 +6,7 @@ import io.github.lounode.ae2cs.common.init.AECSTags;
 import io.github.lounode.ae2cs.datagen.AECSRecipeProvider;
 import io.github.lounode.ae2cs.datagen.builder.recipe.CrystalAggregatorRecipeBuilder;
 import io.github.lounode.ae2cs.datagen.builder.recipe.CrystalPulverizerRecipeBuilder;
+import io.github.lounode.ae2cs.datagen.builder.recipe.PulseCentrifugeRecipeBuilder;
 
 import appeng.core.definitions.AEItems;
 
@@ -53,6 +54,10 @@ public class AECSCompatEAEPRecipeProvider extends AECSRecipeProvider {
         CrystalPulverizerRecipeBuilder.pulverizing(lattraDust, 1, 8000)
                 .require(AECSTags.Items.GEM_LATTRA_CRYSTAL, 1)
                 .save(compatOut, "pulverizer/lattra_dust_from_crystal");
+
+        PulseCentrifugeRecipeBuilder.separating(lattraCrystal, 2, 8000)
+                .require(AECSItems.PURE_LATTRA_CRYSTAL, 1)
+                .save(compatOut, "pulse_centrifuge/lattra_crystal");
     }
 
     private static Item externalItem(String path) {

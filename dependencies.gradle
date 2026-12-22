@@ -19,7 +19,9 @@ dependencies {
 
     // AE2 addons
     compileOnly(forge.ae2ji)
-    compileOnly(forge.de)
+    if (!disableDataEnergistics) {
+        compileOnly(forge.de)
+    }
     compileOnly(forge.eae)
     compileOnly(forge.aelt)
     compileOnly(forge.eco)
@@ -114,6 +116,7 @@ dependencies {
         localRuntime(forge.emi)
     }
     // Client-only runtime mods
+    clientLocalRuntime(forge.reliable.recount)
     clientLocalRuntime(forge.imblocker)
     clientLocalRuntime(forge.jech)
     clientLocalRuntime(forge.ctm)

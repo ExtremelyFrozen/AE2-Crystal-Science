@@ -8,7 +8,6 @@ import io.github.lounode.ae2cs.common.init.AECSMenus;
 import io.github.lounode.ae2cs.common.menu.*;
 import io.github.lounode.ae2cs.common.menu.submenu.SideConfigMenu;
 
-import appeng.client.gui.implementations.PatternProviderScreen;
 import appeng.client.gui.style.StyleManager;
 import appeng.menu.implementations.PatternProviderMenu;
 
@@ -44,8 +43,8 @@ public class AECSScreens {
         event.register(AECSMenus.PULSE_CENTRIFUGE_MENU.get(), PulseCentrifugeGUI::new);
         event.<MeteoritePatternProviderMenu, MeteoritePatternProviderGUI>register(AECSMenus.METEORITE_PATTERN_PROVIDER_MENU.get(),
                 (menu, id, inv) -> new MeteoritePatternProviderGUI(menu, id, inv, StyleManager.loadStyleDoc("/screens/meteorite_pattern_provider_menu.json")));
-        event.<PatternProviderMenu, PatternProviderScreen<PatternProviderMenu>>register(AECSMenus.SIMPLE_PATTERN_PROVIDER_MENU.get(),
-                (menu, id, inv) -> new PatternProviderScreen<>(menu, id, inv, StyleManager.loadStyleDoc("/screens/simple_pattern_provider_menu.json")));
+        event.<PatternProviderMenu, SimplePatternProviderScreen>register(AECSMenus.SIMPLE_PATTERN_PROVIDER_MENU.get(),
+                (menu, id, inv) -> new SimplePatternProviderScreen(menu, id, inv, StyleManager.loadStyleDoc("/screens/simple_pattern_provider_menu.json")));
         event.register(AECSMenus.ENDER_BROADCASTER_MENU.get(), EnderBroadcasterGUI::new);
         event.register(AECSMenus.FREQUENCY_BAND_MENU.get(), FrequencyBandGUI::new);
         event.register(AECSMenus.FREQUENCY_BAND_LINK_MENU.get(), FrequencyBandLinkGUI::new);
@@ -64,6 +63,13 @@ public class AECSScreens {
                         menu.extended ?
                                 StyleManager.loadStyleDoc("/screens/extended_ender_interface_menu.json") :
                                 StyleManager.loadStyleDoc("/screens/ender_interface_menu.json")));
+
+        event.<QuantumInterfaceMenu, QuantumInterfaceScreen>register(AECSMenus.QUANTUM_INTERFACE_MENU.get(),
+                (menu, inv, title) -> new QuantumInterfaceScreen(menu, inv, title,
+                        StyleManager.loadStyleDoc("/screens/quantum_interface_menu.json")));
+
+        event.<QuantumInterfaceSetStockAmountMenu, QuantumInterfaceSetStockAmountGUI>register(AECSMenus.QUANTUM_INTERFACE_SET_STOCK_AMOUNT_MENU.get(),
+                QuantumInterfaceSetStockAmountGUI::new);
 
         event.<ResonatingPatternProviderMenu, ResonatingPatternProviderGUI>register(AECSMenus.RESONATING_PATTERN_PROVIDER_MENU.get(),
                 (menu, inv, title) -> new ResonatingPatternProviderGUI(menu, inv, title,

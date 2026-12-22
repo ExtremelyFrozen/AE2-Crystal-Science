@@ -35,7 +35,7 @@ public class CircuitEtcherRecipeCategory implements IRecipeCategory<RecipeHolder
 
     public static RecipeType<RecipeHolder<CircuitEtcherRecipe>> RECIPE_TYPE = RecipeType.createRecipeHolderType(AE2CrystalScience.makeId("circuit_etcher"));
 
-    private static final Rect2i energyTooltipArea = new Rect2i(109, 21, 6, 18);
+    private static final Rect2i energyTooltipArea = new Rect2i(125, 23, 6, 18);
 
     private final IDrawableStatic background;
     private final IDrawable icon;
@@ -48,7 +48,11 @@ public class CircuitEtcherRecipeCategory implements IRecipeCategory<RecipeHolder
 
     public CircuitEtcherRecipeCategory(IJeiHelpers jeiHelper) {
         var guiHelper = jeiHelper.getGuiHelper();
-        this.background = guiHelper.createDrawable(AE2CrystalScience.makeId("textures/gui/recipe/circuit_etcher.png"), 0, 0, 135, 58);
+        this.background = guiHelper.drawableBuilder(
+                AE2CrystalScience.makeId("textures/gui/circuit_etcher_menu.png"),
+                7, 19, 162, 62)
+                .setTextureSize(256, 256)
+                .build();
         this.icon = guiHelper.createDrawableItemLike(AECSBlocks.CIRCUIT_ETCHER_BLOCK);
 
         energyRateBar = new AdvancedProgressBar(new IProgressProvider() {
@@ -62,9 +66,9 @@ public class CircuitEtcherRecipeCategory implements IRecipeCategory<RecipeHolder
             public int getMaxProgress() {
                 return ANIM_DURATION_MS;
             }
-        }, AECSBlitter.energyProgress, AdvancedProgressBar.FillMode.BOTTOM_TO_TOP);
-        energyRateBar.setX(109);
-        energyRateBar.setY(21);
+        }, AECSBlitter.energyBarBase, AECSBlitter.energyBarOverlay, AdvancedProgressBar.FillMode.BOTTOM_TO_TOP);
+        energyRateBar.setX(125);
+        energyRateBar.setY(23);
 
         workingProgressBar = new AdvancedProgressBar(new IProgressProvider() {
 
@@ -77,9 +81,10 @@ public class CircuitEtcherRecipeCategory implements IRecipeCategory<RecipeHolder
             public int getMaxProgress() {
                 return ANIM_DURATION_MS;
             }
-        }, AECSBlitter.circuitEtcherProgress, AdvancedProgressBar.FillMode.TOP_BOTTOM_TO_CENTER);
-        workingProgressBar.setX(54);
-        workingProgressBar.setY(15);
+        }, AECSBlitter.circuitEtcherProgressBase, AECSBlitter.circuitEtcherProgress,
+                AdvancedProgressBar.FillMode.TOP_BOTTOM_TO_CENTER);
+        workingProgressBar.setX(70);
+        workingProgressBar.setY(17);
     }
 
     @Override
@@ -127,8 +132,8 @@ public class CircuitEtcherRecipeCategory implements IRecipeCategory<RecipeHolder
 
     @Override
     public void setRecipe(@NotNull IRecipeLayoutBuilder builder, @NotNull RecipeHolder<CircuitEtcherRecipe> recipe, @NotNull IFocusGroup focuses) {
-        int xIn = 30;
-        int y0 = 3;
+        int xIn = 46;
+        int y0 = 5;
         int dy = 18;
 
         List<SizedIngredient> ingredients = recipe.value().required();
@@ -139,7 +144,7 @@ public class CircuitEtcherRecipeCategory implements IRecipeCategory<RecipeHolder
             }
         }
 
-        int xOut = 86;
+        int xOut = 102;
         int yOut = y0 + dy + 1;
         builder.addOutputSlot(xOut, yOut).addItemStack(recipe.value().result().copy());
     }

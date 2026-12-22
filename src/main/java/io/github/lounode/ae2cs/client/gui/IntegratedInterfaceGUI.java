@@ -38,6 +38,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import org.jetbrains.annotations.NotNull;
@@ -120,6 +121,24 @@ public class IntegratedInterfaceGUI extends UpgradeableScreen<IntegratedInterfac
     }
 
     @Override
+    protected void renderSlotContents(GuiGraphics graphics, ItemStack stack, Slot slot, String countString) {
+        if (EnhancedSlotRenderer.renderWrappedStack(graphics, font, slot, stack)) {
+            return;
+        }
+        super.renderSlotContents(graphics, stack, slot, countString);
+    }
+
+    @Override
+    public void drawFG(GuiGraphics graphics, int offsetX, int offsetY, int mouseX, int mouseY) {
+        super.drawFG(graphics, offsetX, offsetY, mouseX, mouseY);
+        if (menu.pageSize > 1) {
+            Component pageText = Component.translatable("gui.ae2cs.page_indicator",
+                    menu.pageIndex + 1, menu.pageSize);
+            graphics.drawString(font, pageText, 8, 17, 4210752, false);
+        }
+    }
+
+    @Override
     protected void updateBeforeRender() {
         super.updateBeforeRender();
 
@@ -135,15 +154,11 @@ public class IntegratedInterfaceGUI extends UpgradeableScreen<IntegratedInterfac
 
         int activeStart = menu.pageIndex * 9;
         int activeEnd = activeStart + 9;
-        for (int i = 0; i < amountButtons.size(); i++) {
-            var button = amountButtons.get(i);
-            button.visible = i >= activeStart && i < activeEnd;
-        }
         var configSlots = menu.getSlots(SlotSemantics.CONFIG);
         for (int i = 0; i < amountButtons.size(); i++) {
             var button = amountButtons.get(i);
             var item = configSlots.get(i).getItem();
-            button.visible = !item.isEmpty();
+            button.visible = i >= activeStart && i < activeEnd && !item.isEmpty();
         }
     }
 

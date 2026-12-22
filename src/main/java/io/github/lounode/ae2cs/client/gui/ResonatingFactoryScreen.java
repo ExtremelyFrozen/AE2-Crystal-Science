@@ -1,11 +1,12 @@
 package io.github.lounode.ae2cs.client.gui;
 
+import io.github.lounode.ae2cs.client.compat.ReliableRecountCompat;
 import io.github.lounode.ae2cs.common.menu.ResonatingFactoryMenu;
 import io.github.lounode.ae2cs.common.menu.slot.ResonatingStackingSlot;
+import io.github.lounode.ae2cs.util.LargeNumberFormat;
 
 import appeng.client.gui.implementations.UpgradeableScreen;
 import appeng.client.gui.style.ScreenStyle;
-import appeng.util.ReadableNumberConverter;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
@@ -31,15 +32,15 @@ public class ResonatingFactoryScreen<T extends ResonatingFactoryMenu<?>> extends
             return;
         }
 
-        String label = ReadableNumberConverter.format(stack.getCount(), 3).replace('K', 'k');
+        String label = LargeNumberFormat.formatStackAmount(stack.getCount());
+        Component labelText = ReliableRecountCompat.styleAmount(label);
         super.renderSlotContents(graphics, stack, slot, "");
-        int width = font.width(label);
-        float scale = Math.min(1f, 15f / (width + 1));
+        int width = font.width(labelText);
+        int lineHeight = ReliableRecountCompat.countLineHeight(font.lineHeight);
         var pose = graphics.pose();
         pose.pushPose();
-        pose.translate(slot.x + 16 - width * scale, slot.y + 16 - font.lineHeight * scale, 200);
-        pose.scale(scale, scale, 1);
-        graphics.drawString(font, label, 0, 0, 0xFFFFFF, true);
+        pose.translate(slot.x + 16 - width, slot.y + 16 - lineHeight, 200);
+        graphics.drawString(font, labelText, 0, 0, 0xFFFFFF, true);
         pose.popPose();
     }
 

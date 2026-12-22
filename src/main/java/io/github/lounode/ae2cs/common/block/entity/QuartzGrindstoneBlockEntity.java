@@ -72,7 +72,7 @@ public class QuartzGrindstoneBlockEntity extends AENetworkedSelfPoweredBlockEnti
 
     public QuartzGrindstoneBlockEntity(BlockPos pos, BlockState blockState) {
         super(AECSBlockEntities.QUARTZ_GRINDSTONE_BLOCK_ENTITY.get(), pos, blockState,
-                10000, false, AccessRestriction.WRITE);
+                12000, false, AccessRestriction.WRITE);
 
         getMainNode().setIdlePowerUsage(0);
 

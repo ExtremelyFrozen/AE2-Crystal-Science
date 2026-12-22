@@ -68,6 +68,7 @@ navigation:
 <Row gap="16">
   <BlockImage id="ae2cs:quartz_grindstone" scale="2" />
   <BlockImage id="ae2cs:crystal_pulverizer" scale="2" />
+  <BlockImage id="ae2cs:crystal_infuser" scale="2" />
   <BlockImage id="ae2cs:crystal_aggregator" scale="2" />
   <BlockImage id="ae2cs:pulse_centrifuge" scale="2" />
 </Row>
@@ -77,6 +78,9 @@ navigation:
 
 - **<ItemLink id="ae2cs:crystal_pulverizer" />**  
   速度カードをサポートし、大規模な粉砕に設計された中盤用の高速粉砕機。
+
+- **<ItemLink id="ae2cs:crystal_infuser" />**  
+  水晶注入レシピを実行し、AE2の充電器レシピを自動的に継承します。
 
 - **<ItemLink id="ae2cs:crystal_aggregator" />**  
   水晶の種の収量拡大と多様な高度レシピに使用される、AECSの中核クラフト機械。
@@ -105,10 +109,14 @@ navigation:
 
 <Row gap="16">
   <BlockImage id="ae2cs:crystal_vibration_chamber" scale="2" />
+  <BlockImage id="ae2cs:charged_resonating_generator" scale="2" />
 </Row>
 
 精製水晶は**エネルギー密度**と**燃焼時間**の属性を持ち、燃料として使用できます。
 **<ItemLink id="ae2cs:crystal_vibration_chamber" />**は水晶のエネルギーをAEネットワークで使用可能な電力に変換、またはFEエネルギーとして出力します。
+**<ItemLink id="ae2cs:charged_resonating_generator" />**は燃料なしで5000 AE/tを発電します。1ネットワークにつき1台のみ有効で、背面のみネットワークに接続できます。
+
+加工時のエネルギー、アップグレードカードの時間・エネルギー倍率、AE バッファ規則は[機械のエネルギー式](energy_formula.md)を参照してください。
 
 ---
 
@@ -137,6 +145,7 @@ AECSはAEのパターンプロバイダーエコシステムに対し、多階�
 
 <Row gap="16">
   <BlockImage id="ae2cs:ender_interface" scale="2" />
+  <BlockImage id="ae2cs:quantum_interface" scale="2" />
   <GameScene zoom="1.7">
     <IsometricCamera yaw="-135" pitch="35" roll="0" />
     <Block id="ae2cs:ender_emitter" x="0" y="0" z="0" p:half="lower" />
@@ -147,6 +156,9 @@ AECSはAEのパターンプロバイダーエコシステムに対し、多階�
 
 - **<ItemLink id="ae2cs:ender_interface" />**  
   標準的なインターフェース機能に加え、範囲指定のドロップアイテム回収を追加。
+
+- **<ItemLink id="ae2cs:quantum_interface" />**  
+  在庫数と保管容量を64ビット整数に拡張し、大きな数を文字接尾辞で表示します。
 
 - **<ItemLink id="ae2cs:ender_emitter" />**  
   近距離自動無線リンクに使用。

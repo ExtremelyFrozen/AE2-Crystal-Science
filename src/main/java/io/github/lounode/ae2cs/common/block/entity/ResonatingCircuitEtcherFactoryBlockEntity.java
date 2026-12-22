@@ -4,10 +4,17 @@ import io.github.lounode.ae2cs.common.init.AECSBlockEntities;
 import io.github.lounode.ae2cs.common.init.AECSBlocks;
 import io.github.lounode.ae2cs.common.init.AECSItems;
 import io.github.lounode.ae2cs.common.init.AECSRecipeTypes;
+import io.github.lounode.ae2cs.common.init.AECSTags;
+import io.github.lounode.ae2cs.common.inventory.ResonatingStackingInventory;
 import io.github.lounode.ae2cs.common.machine.ResonatingFactoryParallelism;
+import io.github.lounode.ae2cs.common.machine.ResonatingInputOrganizer;
 import io.github.lounode.ae2cs.common.recipe.circuit_etcher.CircuitEtcherRecipe;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
@@ -26,9 +33,76 @@ import java.util.Optional;
  */
 public class ResonatingCircuitEtcherFactoryBlockEntity extends CircuitEtcherBlockEntity {
 
+    private boolean organizeInputEnabled;
+    private int organizeTickCounter;
+
     public ResonatingCircuitEtcherFactoryBlockEntity(BlockPos pos, BlockState blockState) {
         super(AECSBlockEntities.RESONATING_CIRCUIT_ETCHER_FACTORY_BLOCK_ENTITY.get(), pos, blockState,
                 AECSBlocks.RESONATING_CIRCUIT_ETCHER_FACTORY_BLOCK, 9, 3);
+    }
+
+    public boolean isOrganizeInputEnabled() {
+        return organizeInputEnabled;
+    }
+
+    public void setOrganizeInputEnabled(boolean enabled) {
+        if (organizeInputEnabled == enabled) return;
+        organizeInputEnabled = enabled;
+        organizeTickCounter = 0;
+        if (enabled) organizeInput();
+        setChanged();
+    }
+
+    private void organizeInput() {
+        if (getInputInv() instanceof ResonatingStackingInventory stackingInput) {
+            // 三行分别对应 slot_1/2/3，整理时只在各自行内前移，避免跨行破坏槽位标签限制。
+            ResonatingInputOrganizer.organize(stackingInput, 3);
+        }
+    }
+
+    @Override
+    protected void beforeRecipeTick() {
+        if (!organizeInputEnabled) return;
+        if (++organizeTickCounter < 20) return;
+        organizeTickCounter = 0;
+        organizeInput();
+    }
+
+    @Override
+    public void saveAdditional(CompoundTag data, HolderLookup.Provider registries) {
+        super.saveAdditional(data, registries);
+        data.putBoolean("organize_input_enabled", organizeInputEnabled);
+    }
+
+    @Override
+    public void loadTag(CompoundTag data, HolderLookup.Provider registries) {
+        super.loadTag(data, registries);
+        organizeInputEnabled = data.getBoolean("organize_input_enabled");
+    }
+
+    @Override
+    protected TagKey<Item> getInputSlotTag(int slot) {
+        return switch (slot / 3) {
+            case 0 -> AECSTags.Items.CIRCUIT_ETCHER_SLOT_1;
+            case 1 -> AECSTags.Items.CIRCUIT_ETCHER_SLOT_2;
+            default -> AECSTags.Items.CIRCUIT_ETCHER_SLOT_3;
+        };
+    }
+
+    @Override
+    public boolean isValidInputSlot(int slot, ItemStack stack) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        boolean hasSlotTag = stack.is(AECSTags.Items.CIRCUIT_ETCHER_SLOT_1) ||
+                stack.is(AECSTags.Items.CIRCUIT_ETCHER_SLOT_2) ||
+                stack.is(AECSTags.Items.CIRCUIT_ETCHER_SLOT_3);
+        return !hasSlotTag || stack.is(getInputSlotTag(slot));
+    }
+
+    @Override
+    protected boolean isResonatingFactory() {
+        return true;
     }
 
     @Override

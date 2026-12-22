@@ -9,12 +9,14 @@ import io.github.lounode.ae2cs.datagen.AECSRecipeProvider;
 import io.github.lounode.ae2cs.datagen.builder.recipe.CircuitEtcherRecipeBuilder;
 import io.github.lounode.ae2cs.datagen.builder.recipe.CrystalAggregatorRecipeBuilder;
 import io.github.lounode.ae2cs.datagen.builder.recipe.CrystalPulverizerRecipeBuilder;
+import io.github.lounode.ae2cs.datagen.builder.recipe.PulseCentrifugeRecipeBuilder;
 
 import appeng.core.definitions.AEBlocks;
 import appeng.core.definitions.AEItems;
 import appeng.datagen.providers.tags.ConventionTags;
 
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -78,6 +80,11 @@ public class AECSCompatEAERecipeProvider extends AECSRecipeProvider {
         CrystalPulverizerRecipeBuilder.pulverizing(EAESingletons.ENTRO_DUST, 1, 8000)
                 .require(EAETags.ENTRO_CRYSTAL, 1)
                 .save(compatOut);
+
+        PulseCentrifugeRecipeBuilder.separating(
+                BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(AECSConstants.EAE_ID, "entro_crystal")), 2, 8000)
+                .require(AECSItems.PURE_ENTRO_CRYSTAL, 1)
+                .save(compatOut, "pulse_centrifuge/entro_crystal");
 
         CrystalAggregatorRecipeBuilder.aggregating(AECSItems.ENTRO_CRYSTAL_SEED, 32, 51200)
                 .require(EAETags.ENTRO_DUST, 8)

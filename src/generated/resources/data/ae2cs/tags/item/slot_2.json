@@ -1,0 +1,10 @@
+{
+  "values": [
+    "#c:storage_blocks/pure_crystal/meteor_crystal_block",
+    "#c:storage_blocks/redstone",
+    "ae2:fluix_block",
+    "ae2:quantum_entangled_singularity",
+    "ae2cs:crystal_grid_block",
+    "ae2omnicells:singularity_block"
+  ]
+}
