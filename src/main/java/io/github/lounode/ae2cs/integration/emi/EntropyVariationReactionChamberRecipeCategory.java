@@ -117,7 +117,7 @@ public class EntropyVariationReactionChamberRecipeCategory extends BasicEmiRecip
                 return ANIM_DURATION_MS;
             }
         };
-        energyRateBar = new AdvancedProgressBar(animation, AECSBlitter.entropyVariationEnergy,
+        energyRateBar = new AdvancedProgressBar(animation, AECSBlitter.energyBarBase, AECSBlitter.energyBarOverlay,
                 AdvancedProgressBar.FillMode.BOTTOM_TO_TOP);
         energyRateBar.setX(128);
         energyRateBar.setY(21);
@@ -134,6 +134,8 @@ public class EntropyVariationReactionChamberRecipeCategory extends BasicEmiRecip
         if (!inputFluid.isEmpty()) {
             widgets.addTank(inputFluid, FLUID_INPUT_X, FLUID_INPUT_Y, FLUID_INPUT_WIDTH, FLUID_INPUT_HEIGHT, 16_000)
                     .drawBack(false);
+            widgets.addTexture(AECSBlitter.STATES_TEXTURE, FLUID_INPUT_X, FLUID_INPUT_Y, FLUID_INPUT_WIDTH,
+                    FLUID_INPUT_HEIGHT, 0, 196, 18, 60, 256, 256);
         }
         widgets.addSlot(inputBlock, BLOCK_INPUT_X, BLOCK_INPUT_Y).drawBack(false);
         for (int i = 0; i < 4; i++) {
@@ -145,6 +147,8 @@ public class EntropyVariationReactionChamberRecipeCategory extends BasicEmiRecip
         if (!outputFluid.isEmpty()) {
             widgets.addTank(outputFluid, FLUID_OUTPUT_X, FLUID_OUTPUT_Y, FLUID_INPUT_WIDTH, FLUID_INPUT_HEIGHT, 16_000)
                     .recipeContext(this).drawBack(false);
+            widgets.addTexture(AECSBlitter.STATES_TEXTURE, FLUID_OUTPUT_X, FLUID_OUTPUT_Y, FLUID_INPUT_WIDTH,
+                    FLUID_INPUT_HEIGHT, 0, 196, 18, 60, 256, 256);
         }
         widgets.addDrawable(0, 0, 0, 0, energyRateBar::renderWidget);
         widgets.addDrawable(0, 0, 0, 0, workingProgressBar::renderWidget);

@@ -1,5 +1,6 @@
 package io.github.lounode.ae2cs.client.gui;
 
+import io.github.lounode.ae2cs.client.gui.icon.AECSBlitter;
 import io.github.lounode.ae2cs.client.gui.subGUI.SideConfigGUI;
 import io.github.lounode.ae2cs.client.gui.widgets.AdvancedProgressBar;
 import io.github.lounode.ae2cs.client.gui.widgets.FluidTankWidget;
@@ -36,7 +37,7 @@ public class CrystalPulverizerGUI extends UpgradeableScreen<CrystalPulverizerMen
             public int getMaxProgress() {
                 return (int) Math.ceil(getMenu().maxEnergy);
             }
-        }, style.getImage("energyRateBar"), AdvancedProgressBar.FillMode.BOTTOM_TO_TOP, SimpleComponents.ENERGY_PROGRESS_BAR);
+        }, AECSBlitter.energyBarBase, AECSBlitter.energyBarOverlay, AdvancedProgressBar.FillMode.BOTTOM_TO_TOP, SimpleComponents.ENERGY_PROGRESS_BAR);
         widgets.add("energyRateBar", this.energyRateBar);
 
         this.workingProgressBar = new AdvancedProgressBar(new IProgressProvider() {

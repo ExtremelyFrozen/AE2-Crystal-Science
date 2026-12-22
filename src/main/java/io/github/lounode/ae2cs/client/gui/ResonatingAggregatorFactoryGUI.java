@@ -1,5 +1,6 @@
 package io.github.lounode.ae2cs.client.gui;
 
+import io.github.lounode.ae2cs.client.gui.icon.AECSBlitter;
 import io.github.lounode.ae2cs.client.gui.icon.AECSIcon;
 import io.github.lounode.ae2cs.client.gui.subGUI.SideConfigGUI;
 import io.github.lounode.ae2cs.client.gui.widgets.AECSAutoModeToggleButton;
@@ -34,7 +35,7 @@ public class ResonatingAggregatorFactoryGUI extends ResonatingFactoryScreen<Reso
             public int getMaxProgress() {
                 return (int) Math.ceil(getMenu().maxEnergy);
             }
-        }, style.getImage("energyRateBar"), AdvancedProgressBar.FillMode.BOTTOM_TO_TOP, SimpleComponents.ENERGY_PROGRESS_BAR));
+        }, AECSBlitter.energyBarBase, AECSBlitter.energyBarOverlay, AdvancedProgressBar.FillMode.BOTTOM_TO_TOP, SimpleComponents.ENERGY_PROGRESS_BAR));
 
         var workingProgressBar = new AdvancedProgressBar(new IProgressProvider() {
 

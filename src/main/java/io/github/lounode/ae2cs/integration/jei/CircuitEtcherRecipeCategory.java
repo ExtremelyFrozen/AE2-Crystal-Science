@@ -66,7 +66,7 @@ public class CircuitEtcherRecipeCategory implements IRecipeCategory<RecipeHolder
             public int getMaxProgress() {
                 return ANIM_DURATION_MS;
             }
-        }, AECSBlitter.energyProgress, AdvancedProgressBar.FillMode.BOTTOM_TO_TOP);
+        }, AECSBlitter.energyBarBase, AECSBlitter.energyBarOverlay, AdvancedProgressBar.FillMode.BOTTOM_TO_TOP);
         energyRateBar.setX(125);
         energyRateBar.setY(23);
 

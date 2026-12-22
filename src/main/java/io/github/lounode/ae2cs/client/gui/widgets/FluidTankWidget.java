@@ -1,6 +1,7 @@
 package io.github.lounode.ae2cs.client.gui.widgets;
 
 import io.github.lounode.ae2cs.api.networking.FluidTankState;
+import io.github.lounode.ae2cs.client.gui.icon.AECSBlitter;
 
 import appeng.client.gui.widgets.ITooltip;
 
@@ -55,25 +56,26 @@ public class FluidTankWidget extends AbstractWidget implements ITooltip {
     protected void renderWidget(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         FluidTankState tank = state.get();
         FluidStack fluid = tank.fluid();
-        if (fluid.isEmpty() || tank.capacity() <= 0) return;
+        if (!fluid.isEmpty() && tank.capacity() > 0) {
+            int fillHeight = Math.max(1, Math.min(height - 2, fluid.getAmount() * (height - 2) / tank.capacity()));
+            int tint = IClientFluidTypeExtensions.of(fluid.getFluid()).getTintColor(fluid);
+            TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
+                    .apply(IClientFluidTypeExtensions.of(fluid.getFluid()).getStillTexture(fluid));
+            int x = getX() + 1;
+            int y = getY() + height - 1 - fillHeight;
+            int remaining = fillHeight;
 
-        int fillHeight = Math.max(1, Math.min(height - 2, fluid.getAmount() * (height - 2) / tank.capacity()));
-        int tint = IClientFluidTypeExtensions.of(fluid.getFluid()).getTintColor(fluid);
-        TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
-                .apply(IClientFluidTypeExtensions.of(fluid.getFluid()).getStillTexture(fluid));
-        int x = getX() + 1;
-        int y = getY() + height - 1 - fillHeight;
-        int remaining = fillHeight;
-
-        RenderSystem.setShaderColor(((tint >> 16) & 0xFF) / 255.0F, ((tint >> 8) & 0xFF) / 255.0F,
-                (tint & 0xFF) / 255.0F, 1.0F);
-        while (remaining > 0) {
-            int tileHeight = Math.min(16, remaining);
-            graphics.blit(x, y, 0, width - 2, tileHeight, sprite);
-            y += tileHeight;
-            remaining -= tileHeight;
+            RenderSystem.setShaderColor(((tint >> 16) & 0xFF) / 255.0F, ((tint >> 8) & 0xFF) / 255.0F,
+                    (tint & 0xFF) / 255.0F, 1.0F);
+            while (remaining > 0) {
+                int tileHeight = Math.min(16, remaining);
+                graphics.blit(x, y, 0, width - 2, tileHeight, sprite);
+                y += tileHeight;
+                remaining -= tileHeight;
+            }
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         }
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        AECSBlitter.fluidCellOverlay.copy().dest(getX(), getY()).blit(graphics);
     }
 
     @Override

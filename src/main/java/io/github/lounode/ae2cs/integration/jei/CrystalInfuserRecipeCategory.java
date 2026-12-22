@@ -42,6 +42,7 @@ public class CrystalInfuserRecipeCategory implements IRecipeCategory<RecipeHolde
 
     private final IDrawableStatic background;
     private final IDrawable icon;
+    private final IDrawable fluidCellOverlay;
     private final AdvancedProgressBar energyRateBar;
     private final AdvancedProgressBar workingProgressBar;
     private long animStartMs = -1L;
@@ -54,6 +55,9 @@ public class CrystalInfuserRecipeCategory implements IRecipeCategory<RecipeHolde
                 .setTextureSize(256, 256)
                 .build();
         icon = guiHelper.createDrawableItemLike(AECSBlocks.CRYSTAL_INFUSER_BLOCK);
+        fluidCellOverlay = guiHelper.drawableBuilder(AECSBlitter.STATES_TEXTURE, 0, 196, 18, 60)
+                .setTextureSize(256, 256)
+                .build();
 
         IProgressProvider animation = new IProgressProvider() {
 
@@ -67,7 +71,7 @@ public class CrystalInfuserRecipeCategory implements IRecipeCategory<RecipeHolde
                 return ANIM_DURATION_MS;
             }
         };
-        energyRateBar = new AdvancedProgressBar(animation, AECSBlitter.crystalInfuserEnergy,
+        energyRateBar = new AdvancedProgressBar(animation, AECSBlitter.energyBarBase, AECSBlitter.energyBarOverlay,
                 AdvancedProgressBar.FillMode.BOTTOM_TO_TOP);
         energyRateBar.setX(128);
         energyRateBar.setY(21);
@@ -125,7 +129,8 @@ public class CrystalInfuserRecipeCategory implements IRecipeCategory<RecipeHolde
     @Override
     public void setRecipe(@NotNull IRecipeLayoutBuilder builder, @NotNull RecipeHolder<CrystalInfuserRecipe> recipe,
                           @NotNull IFocusGroup focuses) {
-        builder.addInputSlot(1, 1).setFluidRenderer(WATER_TANK_CAPACITY, true, 18, 60)
+        builder.addInputSlot(2, 2).setFluidRenderer(WATER_TANK_CAPACITY, true, 16, 58)
+                .setOverlay(fluidCellOverlay, -1, -1)
                 .addFluidStack(Fluids.WATER, WATER_PER_OPERATION);
         builder.addInputSlot(39, 22)
                 .addItemStacks(List.of(recipe.value().input().getItems()));
@@ -136,7 +141,8 @@ public class CrystalInfuserRecipeCategory implements IRecipeCategory<RecipeHolde
         }
         FluidStack fluidOutput = recipe.value().fluidOutput();
         if (!fluidOutput.isEmpty()) {
-            builder.addOutputSlot(143, 1).setFluidRenderer(WATER_TANK_CAPACITY, true, 18, 60)
+            builder.addOutputSlot(144, 2).setFluidRenderer(WATER_TANK_CAPACITY, true, 16, 58)
+                    .setOverlay(fluidCellOverlay, -1, -1)
                     .addFluidStack(fluidOutput.getFluid(), fluidOutput.getAmount());
         }
     }

@@ -29,7 +29,7 @@ public final class EnhancedSlotRenderer {
 
         AEKeyRendering.drawInGui(Minecraft.getInstance(), graphics, slot.x, slot.y, genericStack.what());
         if (genericStack.amount() > 0) {
-            drawAmount(graphics, font, slot, LargeNumberFormat.format(genericStack.amount()));
+            drawAmount(graphics, font, slot, LargeNumberFormat.formatStackAmount(genericStack.amount()));
         }
         return true;
     }

@@ -39,11 +39,12 @@ public class PulseCentrifugeRecipeCategory implements IRecipeCategory<RecipeHold
     private static final Rect2i ENERGY_TOOLTIP_AREA = new Rect2i(128, 21, 6, 18);
     private static final int ANIMATION_DURATION_MS = 3_000;
     private static final int FLUID_PER_OPERATION = 1_000;
-    private static final int FLUID_DISPLAY_CAPACITY = 1_000;
+    private static final int FLUID_DISPLAY_CAPACITY = 16_000;
     private static final int[][] OUTPUT_POSITIONS = { { 91, 13 }, { 109, 13 }, { 91, 31 }, { 109, 31 } };
 
     private final IDrawableStatic background;
     private final IDrawable icon;
+    private final IDrawable fluidCellOverlay;
     private final AdvancedProgressBar energyRateBar;
     private final AdvancedProgressBar workingProgressBar;
     private long animationStart = -1;
@@ -56,6 +57,9 @@ public class PulseCentrifugeRecipeCategory implements IRecipeCategory<RecipeHold
                 .setTextureSize(256, 256)
                 .build();
         icon = guiHelper.createDrawableItemLike(AECSBlocks.PULSE_CENTRIFUGE_BLOCK);
+        fluidCellOverlay = guiHelper.drawableBuilder(AECSBlitter.STATES_TEXTURE, 0, 196, 18, 60)
+                .setTextureSize(256, 256)
+                .build();
         IProgressProvider animation = new IProgressProvider() {
 
             @Override
@@ -68,7 +72,7 @@ public class PulseCentrifugeRecipeCategory implements IRecipeCategory<RecipeHold
                 return ANIMATION_DURATION_MS;
             }
         };
-        energyRateBar = new AdvancedProgressBar(animation, AECSBlitter.pulseCentrifugeEnergy,
+        energyRateBar = new AdvancedProgressBar(animation, AECSBlitter.energyBarBase, AECSBlitter.energyBarOverlay,
                 AdvancedProgressBar.FillMode.BOTTOM_TO_TOP);
         energyRateBar.setX(128);
         energyRateBar.setY(21);
@@ -128,7 +132,8 @@ public class PulseCentrifugeRecipeCategory implements IRecipeCategory<RecipeHold
                           @NotNull RecipeHolder<PulseCentrifugeRecipe> holder,
                           @NotNull IFocusGroup focuses) {
         PulseCentrifugeRecipe recipe = holder.value();
-        builder.addInputSlot(1, 1).setFluidRenderer(FLUID_DISPLAY_CAPACITY, true, 18, 60)
+        builder.addInputSlot(2, 2).setFluidRenderer(FLUID_DISPLAY_CAPACITY, true, 16, 58)
+                .setOverlay(fluidCellOverlay, -1, -1)
                 .addFluidStack(Fluids.WATER, FLUID_PER_OPERATION);
         builder.addInputSlot(39, 22).addItemStacks(Arrays.asList(recipe.input().getItems()));
         List<ItemStack> results = recipe.results();
@@ -138,7 +143,8 @@ public class PulseCentrifugeRecipeCategory implements IRecipeCategory<RecipeHold
         }
         FluidStack fluidOutput = recipe.fluidOutput();
         if (!fluidOutput.isEmpty()) {
-            builder.addOutputSlot(143, 1).setFluidRenderer(FLUID_DISPLAY_CAPACITY, true, 18, 60)
+            builder.addOutputSlot(144, 2).setFluidRenderer(FLUID_DISPLAY_CAPACITY, true, 16, 58)
+                    .setOverlay(fluidCellOverlay, -1, -1)
                     .addFluidStack(fluidOutput.getFluid(), fluidOutput.getAmount());
         }
     }

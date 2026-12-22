@@ -4,9 +4,22 @@ import io.github.lounode.ae2cs.AE2CrystalScience;
 
 import appeng.client.gui.style.Blitter;
 
+import net.minecraft.resources.ResourceLocation;
+
 public final class AECSBlitter {
 
     private AECSBlitter() {}
+
+    public static final ResourceLocation STATES_TEXTURE = AE2CrystalScience.makeId("textures/gui/states.png");
+
+    public static final Blitter energyBarBase = Blitter.texture(STATES_TEXTURE)
+            .src(244, 192, 6, 18);
+
+    public static final Blitter energyBarOverlay = Blitter.texture(STATES_TEXTURE)
+            .src(250, 192, 6, 18);
+
+    public static final Blitter fluidCellOverlay = Blitter.texture(STATES_TEXTURE)
+            .src(0, 196, 18, 60);
 
     public static final Blitter energyProgress = Blitter.texture(AE2CrystalScience.makeId("textures/gui/circuit_etcher_menu.png"))
             .src(176, 34, 6, 18);

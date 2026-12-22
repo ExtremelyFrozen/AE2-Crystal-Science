@@ -40,7 +40,7 @@ public class PulseCentrifugeRecipeCategory extends BasicEmiRecipe {
     private static final Rect2i ENERGY_TOOLTIP_AREA = new Rect2i(128, 21, 6, 18);
     private static final int ANIMATION_DURATION_MS = 3_000;
     private static final int FLUID_PER_OPERATION = 1_000;
-    private static final int FLUID_DISPLAY_CAPACITY = 1_000;
+    private static final int FLUID_DISPLAY_CAPACITY = 16_000;
     private static final int[][] OUTPUT_POSITIONS = { { 91, 13 }, { 109, 13 }, { 91, 31 }, { 109, 31 } };
 
     private final PulseCentrifugeRecipe recipe;
@@ -71,7 +71,7 @@ public class PulseCentrifugeRecipeCategory extends BasicEmiRecipe {
                 return ANIMATION_DURATION_MS;
             }
         };
-        energyRateBar = new AdvancedProgressBar(animation, AECSBlitter.pulseCentrifugeEnergy,
+        energyRateBar = new AdvancedProgressBar(animation, AECSBlitter.energyBarBase, AECSBlitter.energyBarOverlay,
                 AdvancedProgressBar.FillMode.BOTTOM_TO_TOP);
         energyRateBar.setX(128);
         energyRateBar.setY(21);
@@ -86,6 +86,7 @@ public class PulseCentrifugeRecipeCategory extends BasicEmiRecipe {
     public void addWidgets(WidgetHolder widgets) {
         widgets.addTexture(MENU_TEXTURE, 0, 0, 162, 62, 7, 19, 162, 62, 256, 256);
         widgets.addTank(waterInput, 1, 1, 18, 60, FLUID_DISPLAY_CAPACITY).drawBack(false);
+        widgets.addTexture(AECSBlitter.STATES_TEXTURE, 1, 1, 18, 60, 0, 196, 18, 60, 256, 256);
         widgets.addSlot(inputs.getFirst(), 39, 22).drawBack(false);
         for (int i = 0; i < outputs.size(); i++) {
             widgets.addSlot(outputs.get(i), OUTPUT_POSITIONS[i][0] - 1, OUTPUT_POSITIONS[i][1] - 1)
@@ -94,6 +95,7 @@ public class PulseCentrifugeRecipeCategory extends BasicEmiRecipe {
         }
         if (!fluidOutput.isEmpty()) {
             widgets.addTank(fluidOutput, 143, 1, 18, 60, FLUID_DISPLAY_CAPACITY).recipeContext(this).drawBack(false);
+            widgets.addTexture(AECSBlitter.STATES_TEXTURE, 143, 1, 18, 60, 0, 196, 18, 60, 256, 256);
         }
         widgets.addDrawable(0, 0, 0, 0, energyRateBar::renderWidget);
         widgets.addDrawable(0, 0, 0, 0, workingProgressBar::renderWidget);

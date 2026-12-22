@@ -68,7 +68,7 @@ public class CrystalInfuserRecipeCategory extends BasicEmiRecipe {
                 return ANIM_DURATION_MS;
             }
         };
-        energyRateBar = new AdvancedProgressBar(animation, AECSBlitter.crystalInfuserEnergy,
+        energyRateBar = new AdvancedProgressBar(animation, AECSBlitter.energyBarBase, AECSBlitter.energyBarOverlay,
                 AdvancedProgressBar.FillMode.BOTTOM_TO_TOP);
         energyRateBar.setX(128);
         energyRateBar.setY(21);
@@ -83,6 +83,7 @@ public class CrystalInfuserRecipeCategory extends BasicEmiRecipe {
     public void addWidgets(WidgetHolder widgets) {
         widgets.addTexture(BG, 0, 0, 162, 62, 7, 19, 162, 62, 256, 256);
         widgets.addTank(waterInput, 1, 1, 18, 60, WATER_TANK_CAPACITY).drawBack(false);
+        widgets.addTexture(AECSBlitter.STATES_TEXTURE, 1, 1, 18, 60, 0, 196, 18, 60, 256, 256);
         widgets.addSlot(inputs.getFirst(), 34, 17).large(true).drawBack(false);
         int[][] positions = { { 90, 12 }, { 108, 12 }, { 90, 30 }, { 108, 30 } };
         for (int i = 0; i < outputs.size(); i++) {
@@ -90,6 +91,7 @@ public class CrystalInfuserRecipeCategory extends BasicEmiRecipe {
         }
         if (!fluidOutput.isEmpty()) {
             widgets.addTank(fluidOutput, 143, 1, 18, 60, WATER_TANK_CAPACITY).recipeContext(this).drawBack(false);
+            widgets.addTexture(AECSBlitter.STATES_TEXTURE, 143, 1, 18, 60, 0, 196, 18, 60, 256, 256);
         }
         widgets.addDrawable(0, 0, 0, 0, energyRateBar::renderWidget);
         widgets.addDrawable(0, 0, 0, 0, workingProgressBar::renderWidget);

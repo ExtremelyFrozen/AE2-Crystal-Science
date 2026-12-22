@@ -87,7 +87,7 @@ public class ResonatingAggregatorFactoryRecipeCategory extends BasicEmiRecipe {
                 return ANIM_DURATION_MS;
             }
         };
-        energyRateBar = new AdvancedProgressBar(animation, AECSBlitter.resonatingAggregatorFactoryEnergy,
+        energyRateBar = new AdvancedProgressBar(animation, AECSBlitter.energyBarBase, AECSBlitter.energyBarOverlay,
                 AdvancedProgressBar.FillMode.BOTTOM_TO_TOP);
         energyRateBar.setX(132);
         energyRateBar.setY(22);
@@ -115,8 +115,14 @@ public class ResonatingAggregatorFactoryRecipeCategory extends BasicEmiRecipe {
         widgets.addDrawable(0, 0, 0, 0, workingProgressBar::renderWidget);
         widgets.addTooltipText(List.of(Component.translatable("ae2cs.integration.jei.recipe_category.energy_cost.tooltip", energyCost)),
                 132, 22, 6, 18);
-        if (!fluidInput.isEmpty()) widgets.addTank(fluidInput, 1, 1, 18, 60, 16_000).drawBack(false);
-        if (!fluidOutput.isEmpty()) widgets.addTank(fluidOutput, 143, 1, 18, 60, 16_000).recipeContext(this).drawBack(false);
+        if (!fluidInput.isEmpty()) {
+            widgets.addTank(fluidInput, 1, 1, 18, 60, 16_000).drawBack(false);
+            widgets.addTexture(AECSBlitter.STATES_TEXTURE, 1, 1, 18, 60, 0, 196, 18, 60, 256, 256);
+        }
+        if (!fluidOutput.isEmpty()) {
+            widgets.addTank(fluidOutput, 143, 1, 18, 60, 16_000).recipeContext(this).drawBack(false);
+            widgets.addTexture(AECSBlitter.STATES_TEXTURE, 143, 1, 18, 60, 0, 196, 18, 60, 256, 256);
+        }
     }
 
     private int getAnimMsInCycle() {

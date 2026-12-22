@@ -37,6 +37,7 @@ public class CrystalPulverizerRecipeCategory implements IRecipeCategory<RecipeHo
 
     private final IDrawableStatic background;
     private final IDrawable icon;
+    private final IDrawable fluidCellOverlay;
 
     private final AdvancedProgressBar energyRateBar;
     private final AdvancedProgressBar workingProgressBar;
@@ -52,6 +53,9 @@ public class CrystalPulverizerRecipeCategory implements IRecipeCategory<RecipeHo
                 .setTextureSize(256, 256)
                 .build();
         this.icon = guiHelper.createDrawableItemLike(AECSBlocks.CRYSTAL_PULVERIZER_BLOCK);
+        this.fluidCellOverlay = guiHelper.drawableBuilder(AECSBlitter.STATES_TEXTURE, 0, 196, 18, 60)
+                .setTextureSize(256, 256)
+                .build();
 
         energyRateBar = new AdvancedProgressBar(new IProgressProvider() {
 
@@ -64,7 +68,7 @@ public class CrystalPulverizerRecipeCategory implements IRecipeCategory<RecipeHo
             public int getMaxProgress() {
                 return ANIM_DURATION_MS;
             }
-        }, AECSBlitter.crystalPulverizerEnergy, AdvancedProgressBar.FillMode.BOTTOM_TO_TOP);
+        }, AECSBlitter.energyBarBase, AECSBlitter.energyBarOverlay, AdvancedProgressBar.FillMode.BOTTOM_TO_TOP);
         energyRateBar.setX(128);
         energyRateBar.setY(21);
 
@@ -136,7 +140,8 @@ public class CrystalPulverizerRecipeCategory implements IRecipeCategory<RecipeHo
         if (recipe.value().fluidInput() != null) {
             FluidStack[] fluids = recipe.value().fluidInput().getFluids();
             if (fluids.length > 0) {
-                builder.addInputSlot(1, 1).setFluidRenderer(16_000, true, 18, 60)
+                builder.addInputSlot(2, 2).setFluidRenderer(16_000, true, 16, 58)
+                        .setOverlay(fluidCellOverlay, -1, -1)
                         .addFluidStack(fluids[0].getFluid(), fluids[0].getAmount());
             }
         }
@@ -151,7 +156,8 @@ public class CrystalPulverizerRecipeCategory implements IRecipeCategory<RecipeHo
         }
         FluidStack fluidOutput = recipe.value().fluidOutput();
         if (!fluidOutput.isEmpty()) {
-            builder.addOutputSlot(143, 1).setFluidRenderer(16_000, true, 18, 60)
+            builder.addOutputSlot(144, 2).setFluidRenderer(16_000, true, 16, 58)
+                    .setOverlay(fluidCellOverlay, -1, -1)
                     .addFluidStack(fluidOutput.getFluid(), fluidOutput.getAmount());
         }
     }

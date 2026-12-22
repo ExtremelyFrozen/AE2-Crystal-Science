@@ -36,7 +36,7 @@ public class CrystalInfuserGUI extends UpgradeableScreen<CrystalInfuserMenu> {
             public int getMaxProgress() {
                 return (int) Math.ceil(getMenu().maxEnergy);
             }
-        }, AECSBlitter.crystalInfuserEnergy, AdvancedProgressBar.FillMode.BOTTOM_TO_TOP,
+        }, AECSBlitter.energyBarBase, AECSBlitter.energyBarOverlay, AdvancedProgressBar.FillMode.BOTTOM_TO_TOP,
                 SimpleComponents.ENERGY_PROGRESS_BAR);
 
         inputFluidTank = new FluidTankWidget(8, 20, 18, 60, () -> getMenu().inputFluid,

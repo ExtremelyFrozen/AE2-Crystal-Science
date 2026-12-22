@@ -5,6 +5,7 @@ import io.github.lounode.ae2cs.client.gui.icon.AECSIcon;
 import io.github.lounode.ae2cs.common.init.client.AECSKeyMappings;
 import io.github.lounode.ae2cs.common.menu.ResonantTemplateCodingTermMenu;
 import io.github.lounode.ae2cs.common.menu.ResonantTemplateCodingTermMenu.ProcessingIngredientTransferMode;
+import io.github.lounode.ae2cs.util.LargeNumberFormat;
 
 import appeng.api.config.ActionItems;
 import appeng.api.stacks.AEItemKey;
@@ -36,7 +37,6 @@ import appeng.menu.me.common.GridInventoryEntry;
 import appeng.menu.slot.AppEngSlot;
 import appeng.menu.slot.FakeSlot;
 import appeng.parts.encoding.EncodingMode;
-import appeng.util.ReadableNumberConverter;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -356,7 +356,7 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
     }
 
     private void renderStackCount(GuiGraphics guiGraphics, Slot slot, int count) {
-        String text = ReadableNumberConverter.format(count, 4);
+        String text = LargeNumberFormat.formatStackAmount(count);
         Component displayText = ReliableRecountCompat.styleAmount(text);
         int width = this.font.width(displayText);
         int lineHeight = ReliableRecountCompat.countLineHeight(this.font.lineHeight);

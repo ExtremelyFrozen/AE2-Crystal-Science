@@ -83,7 +83,7 @@ public class CrystalAggregatorRecipeCategory extends BasicEmiRecipe {
             public int getMaxProgress() {
                 return ANIM_DURATION_MS;
             }
-        }, AECSBlitter.crystalAggregatorEnergy, AdvancedProgressBar.FillMode.BOTTOM_TO_TOP);
+        }, AECSBlitter.energyBarBase, AECSBlitter.energyBarOverlay, AdvancedProgressBar.FillMode.BOTTOM_TO_TOP);
         energyRateBar.setX(125);
         energyRateBar.setY(23);
 
@@ -116,6 +116,7 @@ public class CrystalAggregatorRecipeCategory extends BasicEmiRecipe {
         }
         if (!fluidInput.isEmpty()) {
             widgets.addTank(fluidInput, 1, 1, 18, 60, 16_000).drawBack(false);
+            widgets.addTexture(AECSBlitter.STATES_TEXTURE, 1, 1, 18, 60, 0, 196, 18, 60, 256, 256);
         }
 
         int xOut = 101;
@@ -123,6 +124,7 @@ public class CrystalAggregatorRecipeCategory extends BasicEmiRecipe {
         widgets.addSlot(this.outputs.getFirst(), xOut, yOut).recipeContext(this).drawBack(false);
         if (!fluidOutput.isEmpty()) {
             widgets.addTank(fluidOutput, 143, 1, 18, 60, 16_000).recipeContext(this).drawBack(false);
+            widgets.addTexture(AECSBlitter.STATES_TEXTURE, 143, 1, 18, 60, 0, 196, 18, 60, 256, 256);
         }
 
         widgets.addDrawable(0, 0, 0, 0, energyRateBar::renderWidget);

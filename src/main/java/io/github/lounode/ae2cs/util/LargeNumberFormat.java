@@ -11,7 +11,7 @@ import java.util.OptionalLong;
  */
 public final class LargeNumberFormat {
 
-    private static final String[] SUFFIXES = { "", "K", "M", "G", "T", "P", "E" };
+    private static final String[] SUFFIXES = { "", "k", "M", "G", "T", "P", "E" };
     private static final BigDecimal THOUSAND = BigDecimal.valueOf(1000);
     private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
     private static final BigInteger TEN = BigInteger.TEN;
@@ -83,7 +83,22 @@ public final class LargeNumberFormat {
         return value.compareTo(MAX_LONG) > 0 ? Long.MAX_VALUE : value.longValue();
     }
 
+    /**
+     * 通用大数格式，例如 100000 显示为 100k。
+     */
     public static String format(long amount) {
+        return format(amount, false);
+    }
+
+    /**
+     * 物品堆叠数量专用格式，适配 Reliable Recount 的窄字宽：数值达到 100 后提前进一位，
+     * 并避免 11.9E 这类超宽文本触发缩放。
+     */
+    public static String formatStackAmount(long amount) {
+        return format(amount, true);
+    }
+
+    private static String format(long amount, boolean stackAmount) {
         if (amount == 0) {
             return "0";
         }
@@ -103,7 +118,7 @@ public final class LargeNumberFormat {
         if (tier == 0) {
             text = value.toBigInteger().toString();
         } else {
-            if (tier < SUFFIXES.length - 1 && value.compareTo(HUNDRED) >= 0) {
+            if (stackAmount && tier < SUFFIXES.length - 1 && value.compareTo(HUNDRED) >= 0) {
                 value = value.divide(THOUSAND);
                 tier++;
             }

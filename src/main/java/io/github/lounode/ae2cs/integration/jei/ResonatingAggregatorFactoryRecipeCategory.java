@@ -36,6 +36,7 @@ public class ResonatingAggregatorFactoryRecipeCategory implements IRecipeCategor
 
     private final IDrawableStatic background;
     private final IDrawable icon;
+    private final IDrawable fluidCellOverlay;
     private final AdvancedProgressBar energyRateBar;
     private final AdvancedProgressBar workingProgressBar;
     private long animStartMs = -1L;
@@ -48,6 +49,9 @@ public class ResonatingAggregatorFactoryRecipeCategory implements IRecipeCategor
                 .setTextureSize(256, 256)
                 .build();
         icon = gui.createDrawableItemLike(AECSBlocks.RESONATING_AGGREGATOR_FACTORY_BLOCK);
+        fluidCellOverlay = gui.drawableBuilder(AECSBlitter.STATES_TEXTURE, 0, 196, 18, 60)
+                .setTextureSize(256, 256)
+                .build();
 
         IProgressProvider animation = new IProgressProvider() {
 
@@ -61,7 +65,7 @@ public class ResonatingAggregatorFactoryRecipeCategory implements IRecipeCategor
                 return ANIM_DURATION_MS;
             }
         };
-        energyRateBar = new AdvancedProgressBar(animation, AECSBlitter.resonatingAggregatorFactoryEnergy,
+        energyRateBar = new AdvancedProgressBar(animation, AECSBlitter.energyBarBase, AECSBlitter.energyBarOverlay,
                 AdvancedProgressBar.FillMode.BOTTOM_TO_TOP);
         energyRateBar.setX(132);
         energyRateBar.setY(22);
@@ -122,14 +126,16 @@ public class ResonatingAggregatorFactoryRecipeCategory implements IRecipeCategor
         builder.addOutputSlot(113, 5).addItemStack(recipe.result().copy());
 
         if (recipe.fluidInput() != null) {
-            var input = builder.addInputSlot(1, 1).setFluidRenderer(16_000, true, 18, 60);
+            var input = builder.addInputSlot(2, 2).setFluidRenderer(16_000, true, 16, 58)
+                    .setOverlay(fluidCellOverlay, -1, -1);
             for (var fluid : recipe.fluidInput().getFluids()) {
                 input.addFluidStack(fluid.getFluid(), fluid.getAmount());
             }
         }
         var fluidOutput = recipe.fluidOutput();
         if (!fluidOutput.isEmpty()) {
-            builder.addOutputSlot(143, 1).setFluidRenderer(16_000, true, 18, 60)
+            builder.addOutputSlot(144, 2).setFluidRenderer(16_000, true, 16, 58)
+                    .setOverlay(fluidCellOverlay, -1, -1)
                     .addFluidStack(fluidOutput.getFluid(), fluidOutput.getAmount());
         }
     }

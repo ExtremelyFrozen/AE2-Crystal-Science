@@ -3,10 +3,10 @@ package io.github.lounode.ae2cs.client.gui;
 import io.github.lounode.ae2cs.client.compat.ReliableRecountCompat;
 import io.github.lounode.ae2cs.common.menu.ResonatingFactoryMenu;
 import io.github.lounode.ae2cs.common.menu.slot.ResonatingStackingSlot;
+import io.github.lounode.ae2cs.util.LargeNumberFormat;
 
 import appeng.client.gui.implementations.UpgradeableScreen;
 import appeng.client.gui.style.ScreenStyle;
-import appeng.util.ReadableNumberConverter;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
@@ -32,7 +32,7 @@ public class ResonatingFactoryScreen<T extends ResonatingFactoryMenu<?>> extends
             return;
         }
 
-        String label = ReadableNumberConverter.format(stack.getCount(), 3).replace('K', 'k');
+        String label = LargeNumberFormat.formatStackAmount(stack.getCount());
         Component labelText = ReliableRecountCompat.styleAmount(label);
         super.renderSlotContents(graphics, stack, slot, "");
         int width = font.width(labelText);
