@@ -31,6 +31,10 @@ public class AENetworkedSelfPoweredBlockEntity extends AENetworkedComponentBlock
         getMachineComponents().add(component);
     }
 
+    protected void setMaxEnergy(double maxEnergy) {
+        getMachineComponents().getService(EnergyComponent.class).setMaximum(maxEnergy);
+    }
+
     // IAEPowerStorage---------
     @Override
     public double injectAEPower(double amt, Actionable mode) {

@@ -7,6 +7,7 @@ import io.github.lounode.ae2cs.common.init.AECSBlockProperties;
 import io.github.lounode.ae2cs.common.init.AECSBlocks;
 import io.github.lounode.ae2cs.common.init.AECSItems;
 import io.github.lounode.ae2cs.common.init.AECSRecipeTypes;
+import io.github.lounode.ae2cs.common.machine.MachineEnergyModel;
 import io.github.lounode.ae2cs.common.machine.MachineFluidHost;
 import io.github.lounode.ae2cs.common.machine.MachineFluidTanks;
 import io.github.lounode.ae2cs.common.machine.component.AppEngInvComponent;
@@ -63,7 +64,7 @@ public class CrystalInfuserBlockEntity extends AENetworkedSelfPoweredBlockEntity
                 setChanged();
             }, this::setChanged);
 
-    private int speedMultiplier = 1;
+    private int speedCards = 0;
     private int overclockCards;
 
     @Nullable
@@ -129,7 +130,7 @@ public class CrystalInfuserBlockEntity extends AENetworkedSelfPoweredBlockEntity
     }
 
     public int getActiveRecipeEnergyCost() {
-        return activeRecipeEnergyCost;
+        return activeRecipe == null ? 0 : (int) MachineEnergyModel.ordinaryTotalEnergy(activeRecipeEnergyCost, speedCards, overclockCards);
     }
 
     public void checkActive(boolean active) {
@@ -147,7 +148,7 @@ public class CrystalInfuserBlockEntity extends AENetworkedSelfPoweredBlockEntity
 
     private void onUpgradesChanged() {
         overclockCards = Math.min(2, upgrades.getInstalledUpgrades(AECSItems.OVERLOAD_CARD));
-        speedMultiplier = overclockCards > 0 ? 1 : 1 << Math.min(4, upgrades.getInstalledUpgrades(AEItems.SPEED_CARD));
+        speedCards = overclockCards > 0 ? 0 : Math.min(4, upgrades.getInstalledUpgrades(AEItems.SPEED_CARD));
         saveChanges();
     }
 
@@ -170,16 +171,17 @@ public class CrystalInfuserBlockEntity extends AENetworkedSelfPoweredBlockEntity
         ActiveRecipe recipe = activeRecipe;
         List<ItemStack> outputPlan = planOutputInsertion(recipe.results());
         if (outputPlan == null) return;
-        if (recipeProgress < activeRecipeEnergyCost) {
+        int requiredEnergy = getActiveRecipeEnergyCost();
+        if (recipeProgress < requiredEnergy) {
             if (getAECurrentPower() <= 0 || !fluidTanks.input().getFluid().is(net.minecraft.world.level.material.Fluids.WATER) || fluidTanks.input().getFluidAmount() < FLUID_PER_OPERATION) return;
 
-            double neededEnergy = Math.min(getEnergyPerTick(), activeRecipeEnergyCost - recipeProgress);
+            double neededEnergy = Math.min(Math.ceil(getEnergyPerTick()), requiredEnergy - recipeProgress);
             double actualCost = extractAEPower(neededEnergy, Actionable.MODULATE);
-            recipeProgress = Math.min(recipeProgress + (int) actualCost, activeRecipeEnergyCost);
+            recipeProgress = Math.min(recipeProgress + (int) actualCost, requiredEnergy);
             setChanged();
         }
 
-        if (recipeProgress >= activeRecipeEnergyCost) {
+        if (recipeProgress >= requiredEnergy) {
             FluidStack fluidResult = recipe.fluidOutput();
             if (!fluidResult.isEmpty() && fluidTanks.output().fill(fluidResult, IFluidHandler.FluidAction.SIMULATE) < fluidResult.getAmount()) return;
             if (!consumeInput(recipe)) {
@@ -198,11 +200,7 @@ public class CrystalInfuserBlockEntity extends AENetworkedSelfPoweredBlockEntity
     }
 
     private double getEnergyPerTick() {
-        double normalEnergy = BASIC_ENERGY_COST_PER_TICK * speedMultiplier;
-        if (overclockCards == 0 || activeRecipeEnergyCost <= 0) return normalEnergy;
-
-        int targetTicks = overclockCards == 1 ? 4 : 1;
-        return Math.max(normalEnergy, Math.ceil((double) activeRecipeEnergyCost / targetTicks));
+        return MachineEnergyModel.ordinaryEnergyPerTick(activeRecipeEnergyCost, speedCards, overclockCards);
     }
 
     private void updateActiveRecipe() {

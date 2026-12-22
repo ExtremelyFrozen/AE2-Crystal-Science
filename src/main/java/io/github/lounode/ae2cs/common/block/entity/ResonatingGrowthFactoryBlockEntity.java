@@ -8,6 +8,7 @@ import io.github.lounode.ae2cs.common.init.AECSBlocks;
 import io.github.lounode.ae2cs.common.init.AECSItems;
 import io.github.lounode.ae2cs.common.inventory.ResonatingFactoryUpgradeInventory;
 import io.github.lounode.ae2cs.common.inventory.ResonatingStackingInventory;
+import io.github.lounode.ae2cs.common.machine.MachineEnergyModel;
 import io.github.lounode.ae2cs.common.machine.ResonatingFactoryParallelism;
 import io.github.lounode.ae2cs.common.machine.component.AppEngInvComponent;
 import io.github.lounode.ae2cs.common.machine.component.InvPort;
@@ -40,12 +41,12 @@ public class ResonatingGrowthFactoryBlockEntity extends AENetworkedSelfPoweredBl
     public static final int DUST_TARGET = 4;
     public static final int CRYSTAL_TARGET = 5;
     private static final int[] INPUT_CAPACITY = { 1, 32, 64 };
-    private static final int[] CYCLE_TICKS = { 80, 60, 40, 20, 4 };
+    private static final int[] CYCLE_TICKS = { 80, 20, 10, 4, 1 };
     private static final int[] YIELD_PER_ROCK = { 1, 2, 3, 4, 6 };
     private static final int ENERGY_PER_ROCK = 100;
 
     private final IUpgradeInventory upgrades = new ResonatingFactoryUpgradeInventory(
-            AECSBlocks.RESONATING_GROWTH_FACTORY_BLOCK, this::saveChanges,
+            AECSBlocks.RESONATING_GROWTH_FACTORY_BLOCK, this::onUpgradesChanged,
             this::canReduceCapacity);
     private final ResonatingStackingInventory input = new ResonatingStackingInventory(
             PAIR_COUNT, this::getStackCapacity, this::saveChanges) {
@@ -71,7 +72,7 @@ public class ResonatingGrowthFactoryBlockEntity extends AENetworkedSelfPoweredBl
 
     public ResonatingGrowthFactoryBlockEntity(BlockPos pos, BlockState state) {
         super(AECSBlockEntities.RESONATING_GROWTH_FACTORY_BLOCK_ENTITY.get(), pos, state,
-                256 * ENERGY_PER_ROCK, false, AccessRestriction.WRITE);
+                200_000, false, AccessRestriction.WRITE);
         getMainNode().setIdlePowerUsage(0);
         getMachineComponents().add(new AppEngInvComponent().addPort(InvPort.INPUT, input)
                 .addPort(InvPort.OUTPUT, output));
@@ -94,6 +95,22 @@ public class ResonatingGrowthFactoryBlockEntity extends AENetworkedSelfPoweredBl
     @Override
     public IUpgradeInventory getUpgrades() {
         return upgrades;
+    }
+
+    private void onUpgradesChanged() {
+        updateEnergyCapacity();
+        saveChanges();
+    }
+
+    private void updateEnergyCapacity() {
+        int stackingCards = Math.min(2, upgrades.getInstalledUpgrades(AECSItems.RESONATING_STACKING_CARD));
+        setMaxEnergy(200_000.0 * (1L << (2 * stackingCards)));
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        updateEnergyCapacity();
     }
 
     public int getStackCapacity() {
@@ -183,9 +200,9 @@ public class ResonatingGrowthFactoryBlockEntity extends AENetworkedSelfPoweredBl
             }
             return;
         }
-        if (getAECurrentPower() < ENERGY_PER_ROCK) return;
+        if (getAECurrentPower() < 1) return;
         int cards = upgrades.getInstalledUpgrades(AECSItems.OVERLOAD_CARD);
-        if (++elapsedTicks < CYCLE_TICKS[cards]) {
+        if (++elapsedTicks < CYCLE_TICKS[Math.min(4, cards)]) {
             setChanged();
             return;
         }
@@ -194,7 +211,7 @@ public class ResonatingGrowthFactoryBlockEntity extends AENetworkedSelfPoweredBl
         for (int visited = 0; visited < PAIR_COUNT && remaining > 0; visited++) {
             int pair = nextPair;
             nextPair = (nextPair + 1) % PAIR_COUNT;
-            remaining -= grow(pair, remaining, YIELD_PER_ROCK[cards]);
+            remaining -= grow(pair, remaining, YIELD_PER_ROCK[cards], cards);
         }
         flushPendingDecay();
         saveChanges();
@@ -226,7 +243,7 @@ public class ResonatingGrowthFactoryBlockEntity extends AENetworkedSelfPoweredBl
         return remaining - inserted;
     }
 
-    private int grow(int pair, int parallel, int yield) {
+    private int grow(int pair, int parallel, int yield, int overloadCards) {
         ItemStack rock = input.getStackInSlot(pair);
         if (rock.isEmpty() || !input.isItemValid(pair, rock) || !pendingDecay.getStackInSlot(pair).isEmpty()) return 0;
         Block block = Block.byItem(rock.getItem());
@@ -236,12 +253,19 @@ public class ResonatingGrowthFactoryBlockEntity extends AENetworkedSelfPoweredBl
         if (!existing.isEmpty() && !ItemStack.isSameItemSameComponents(existing, product)) return 0;
 
         int outputRoom = output.getItemLimit(product) - existing.getCount();
-        int poweredRocks = (int) (getAECurrentPower() / ENERGY_PER_ROCK);
-        int count = Math.min(Math.min(parallel, poweredRocks),
-                Math.min(Math.min(rock.getCount(), getStackCapacity()), outputRoom / yield));
+        int count = Math.min(Math.min(parallel, rock.getCount()), outputRoom / yield);
         if (count <= 0) return 0;
 
-        extractAEPower((double) ENERGY_PER_ROCK * count, Actionable.MODULATE);
+        double energyCost;
+        while (count > 0) {
+            energyCost = MachineEnergyModel.factoryBatchEnergy(ENERGY_PER_ROCK, count, overloadCards);
+            if (getAECurrentPower() >= energyCost) {
+                extractAEPower(energyCost, Actionable.MODULATE);
+                break;
+            }
+            count--;
+        }
+        if (count <= 0) return 0;
         output.insertItem(pair, product.copyWithCount(count * yield), false);
         var decay = CrystalGrowthChamberBlockEntity.motherRockDecay(block);
         if (decay != null) {

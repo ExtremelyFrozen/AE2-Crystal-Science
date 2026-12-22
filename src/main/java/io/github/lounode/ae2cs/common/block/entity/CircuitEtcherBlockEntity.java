@@ -10,6 +10,7 @@ import io.github.lounode.ae2cs.common.init.AECSRecipeTypes;
 import io.github.lounode.ae2cs.common.init.AECSTags;
 import io.github.lounode.ae2cs.common.inventory.ResonatingFactoryUpgradeInventory;
 import io.github.lounode.ae2cs.common.inventory.ResonatingStackingInventory;
+import io.github.lounode.ae2cs.common.machine.MachineEnergyModel;
 import io.github.lounode.ae2cs.common.machine.component.AppEngInvComponent;
 import io.github.lounode.ae2cs.common.machine.component.InvPort;
 import io.github.lounode.ae2cs.common.machine.component.SideConfigComponent;
@@ -41,7 +42,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.items.IItemHandler;
 
-import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -67,7 +67,7 @@ public class CircuitEtcherBlockEntity extends AENetworkedSelfPoweredBlockEntity 
     /**
      * 当前执行的配方
      */
-    private int speedMultiplier = 1;
+    private int speedCards = 0;
     private int overclockCards = 0;
 
     @Nullable
@@ -93,8 +93,7 @@ public class CircuitEtcherBlockEntity extends AENetworkedSelfPoweredBlockEntity 
     /**
      * 当前配方进度
      */
-    @Getter
-    private int recipeProgress = 0;
+    private double recipeProgress = 0;
 
     /**
      * 是否需要更新配方状态
@@ -112,7 +111,8 @@ public class CircuitEtcherBlockEntity extends AENetworkedSelfPoweredBlockEntity 
     protected CircuitEtcherBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState blockState, ItemLike upgradableItem,
                                        int inputSlots, int outputSlots) {
         super(type, pos, blockState,
-                80000, false, AccessRestriction.WRITE);
+                upgradableItem == AECSBlocks.RESONATING_CIRCUIT_ETCHER_FACTORY_BLOCK ? 8_000_000 : 80_000,
+                false, AccessRestriction.WRITE);
         upgrades = upgradableItem == AECSBlocks.RESONATING_CIRCUIT_ETCHER_FACTORY_BLOCK ? new ResonatingFactoryUpgradeInventory(upgradableItem, this::onUpgradesChanged,
                 cards -> ResonatingStackingInventory.canReduceCapacity(cards, getInputInv(), getOutputInv())) : UpgradeInventories.forMachine(upgradableItem, 4, this::onUpgradesChanged);
 
@@ -185,8 +185,23 @@ public class CircuitEtcherBlockEntity extends AENetworkedSelfPoweredBlockEntity 
         return batchEnergyCost;
     }
 
+    public int getRecipeProgress() {
+        return (int) Math.min(Integer.MAX_VALUE, Math.round(recipeProgress));
+    }
+
     protected int getParallelism() {
         return 1;
+    }
+
+    protected boolean isResonatingFactory() {
+        return false;
+    }
+
+    protected void updateEnergyCapacity() {
+        if (isResonatingFactory()) {
+            int stackingCards = Math.min(2, upgrades.getInstalledUpgrades(AECSItems.RESONATING_STACKING_CARD));
+            setMaxEnergy(8_000_000.0 * (1L << (2 * stackingCards)));
+        }
     }
 
     protected void beforeRecipeTick() {}
@@ -206,7 +221,8 @@ public class CircuitEtcherBlockEntity extends AENetworkedSelfPoweredBlockEntity 
 
     private void onUpgradesChanged() {
         this.overclockCards = Math.min(upgrades.getMaxInstalled(AECSItems.OVERLOAD_CARD), upgrades.getInstalledUpgrades(AECSItems.OVERLOAD_CARD));
-        this.speedMultiplier = overclockCards > 0 ? 1 : 1 << Math.min(4, upgrades.getInstalledUpgrades(AEItems.SPEED_CARD));
+        this.speedCards = overclockCards > 0 ? 0 : Math.min(4, upgrades.getInstalledUpgrades(AEItems.SPEED_CARD));
+        updateEnergyCapacity();
         saveChanges();
     }
 
@@ -247,16 +263,18 @@ public class CircuitEtcherBlockEntity extends AENetworkedSelfPoweredBlockEntity 
         int outputRoom = requested.getCount() - remainder.getCount();
         batch = Math.min(batch, outputRoom / result.getCount());
         if (batch == 0) return;
-        batchEnergyCost = Math.max(1, activeRecipeEnergyCost) * batch;
+        int baseEnergy = Math.max(1, activeRecipeEnergyCost);
+        double targetEnergy = isResonatingFactory() ? MachineEnergyModel.factoryBatchEnergy(baseEnergy, batch, overclockCards) : MachineEnergyModel.ordinaryTotalEnergy(baseEnergy, speedCards, overclockCards);
+        batchEnergyCost = (int) Math.ceil(targetEnergy);
+        double energyPerTick = isResonatingFactory() ? MachineEnergyModel.factoryEnergyPerTick(baseEnergy, batch, overclockCards) : MachineEnergyModel.ordinaryEnergyPerTick(baseEnergy, speedCards, overclockCards);
 
         // 2) 若未完成：推进进度 + 扣能量
         if (recipeProgress < batchEnergyCost) {
             if (getAECurrentPower() <= 0) return;
 
-            double neededEnergy = getEnergyPerTick() * batch;
-            neededEnergy = Math.min(neededEnergy, batchEnergyCost - recipeProgress);
+            double neededEnergy = Math.min(energyPerTick, batchEnergyCost - recipeProgress);
             double actualCost = extractAEPower(neededEnergy, Actionable.MODULATE);
-            recipeProgress = Math.min(recipeProgress + (int) actualCost, batchEnergyCost);
+            recipeProgress = Math.min(recipeProgress + actualCost, batchEnergyCost);
             setChanged();
         }
 
@@ -282,15 +300,9 @@ public class CircuitEtcherBlockEntity extends AENetworkedSelfPoweredBlockEntity 
         }
     }
 
-    // 计算能量消耗
+    // 计算能量消耗（保留给子类扩展）
     private double getEnergyPerTick() {
-        double normalEnergy = BASIC_ENERGY_COST_PER_TICK * speedMultiplier;
-        if (overclockCards == 0 || activeRecipeEnergyCost <= 0) {
-            return normalEnergy;
-        }
-
-        int targetTicks = overclockCards == 1 ? 4 : 1;
-        return Math.max(normalEnergy, Math.ceil((double) activeRecipeEnergyCost / targetTicks));
+        return MachineEnergyModel.ordinaryEnergyPerTick(activeRecipeEnergyCost, speedCards, overclockCards);
     }
 
     protected Optional<RecipeHolder<CircuitEtcherRecipe>> findRecipe(Level level) {
@@ -395,7 +407,7 @@ public class CircuitEtcherBlockEntity extends AENetworkedSelfPoweredBlockEntity 
     public void saveAdditional(CompoundTag data, HolderLookup.Provider registries) {
         super.saveAdditional(data, registries);
         upgrades.writeToNBT(data, "upgrades", registries);
-        data.putInt("recipe_progress", recipeProgress);
+        data.putDouble("recipe_progress", recipeProgress);
         if (activeRecipe != null) {
             data.putString("active_recipe_id", activeRecipe.id().toString());
         }
@@ -405,7 +417,7 @@ public class CircuitEtcherBlockEntity extends AENetworkedSelfPoweredBlockEntity 
     public void loadTag(CompoundTag data, HolderLookup.Provider registries) {
         super.loadTag(data, registries);
         upgrades.readFromNBT(data, "upgrades", registries);
-        recipeProgress = data.getInt("recipe_progress");
+        recipeProgress = data.getDouble("recipe_progress");
         if (data.contains("active_recipe_id")) {
             activeRecipeId = ResourceLocation.parse(data.getString("active_recipe_id"));
         }

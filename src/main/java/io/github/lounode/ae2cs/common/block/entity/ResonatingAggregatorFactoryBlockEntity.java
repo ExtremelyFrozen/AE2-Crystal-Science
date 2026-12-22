@@ -9,6 +9,7 @@ import io.github.lounode.ae2cs.common.init.AECSItems;
 import io.github.lounode.ae2cs.common.init.AECSRecipeTypes;
 import io.github.lounode.ae2cs.common.inventory.ResonatingFactoryUpgradeInventory;
 import io.github.lounode.ae2cs.common.inventory.ResonatingStackingInventory;
+import io.github.lounode.ae2cs.common.machine.MachineEnergyModel;
 import io.github.lounode.ae2cs.common.machine.MachineFluidHost;
 import io.github.lounode.ae2cs.common.machine.MachineFluidTanks;
 import io.github.lounode.ae2cs.common.machine.ResonatingFactoryParallelism;
@@ -50,9 +51,8 @@ import java.util.List;
 public class ResonatingAggregatorFactoryBlockEntity extends AENetworkedSelfPoweredBlockEntity
                                                     implements IUpgradeableObject, CustomReturnableSubMenuHost, MachineFluidHost {
 
-    private static final int[] CYCLE_TICKS = { 0, 64, 16, 4, 1 };
     private final IUpgradeInventory upgrades = new ResonatingFactoryUpgradeInventory(
-            AECSBlocks.RESONATING_AGGREGATOR_FACTORY_BLOCK, this::saveChanges, this::canReduceStacking);
+            AECSBlocks.RESONATING_AGGREGATOR_FACTORY_BLOCK, this::onUpgradesChanged, this::canReduceStacking);
     private final MachineFluidTanks fluidTanks = new MachineFluidTanks(16_000, this::setChanged, this::setChanged);
     @Nullable
     private ActiveRecipe activeRecipe;
@@ -65,7 +65,7 @@ public class ResonatingAggregatorFactoryBlockEntity extends AENetworkedSelfPower
 
     public ResonatingAggregatorFactoryBlockEntity(BlockPos pos, BlockState state) {
         super(AECSBlockEntities.RESONATING_AGGREGATOR_FACTORY_BLOCK_ENTITY.get(), pos, state,
-                80_000.0 * 1024, false, AccessRestriction.WRITE);
+                100_000_000, false, AccessRestriction.WRITE);
         getMainNode().setIdlePowerUsage(0);
         var input = new ResonatingStackingInventory(ResonatingAggregatorFactoryRecipe.MAX_INPUTS, this::getStackCapacity, this::setChanged);
         var output = new ResonatingStackingInventory(3, this::getStackCapacity, this::setChanged);
@@ -87,12 +87,27 @@ public class ResonatingAggregatorFactoryBlockEntity extends AENetworkedSelfPower
         return upgrades;
     }
 
+    private void onUpgradesChanged() {
+        updateEnergyCapacity();
+        saveChanges();
+    }
+
+    private void updateEnergyCapacity() {
+        int stackingCards = Math.min(2, upgrades.getInstalledUpgrades(AECSItems.RESONATING_STACKING_CARD));
+        setMaxEnergy(100_000_000.0 * (1L << (2 * stackingCards)));
+    }
+
+    private int getOverclockCards() {
+        return Math.min(4, upgrades.getInstalledUpgrades(AECSItems.OVERLOAD_CARD));
+    }
+
     public int getParallelism() {
-        return ResonatingFactoryParallelism.forCards(upgrades.getInstalledUpgrades(AECSItems.OVERLOAD_CARD));
+        return ResonatingFactoryParallelism.forCards(getOverclockCards());
     }
 
     public int getCycleTicks() {
-        return CYCLE_TICKS[upgrades.getInstalledUpgrades(AECSItems.OVERLOAD_CARD)];
+        double baseEnergy = activeRecipe == null ? 1 : Math.max(1, activeRecipe.value().energyCost());
+        return MachineEnergyModel.factoryDurationTicks(baseEnergy, getOverclockCards());
     }
 
     public int getStackCapacity() {
@@ -148,7 +163,13 @@ public class ResonatingAggregatorFactoryBlockEntity extends AENetworkedSelfPower
     }
 
     public long getBatchEnergy() {
-        return activeRecipe == null ? 0 : (long) Math.max(1, activeRecipe.value().energyCost()) * batchSize;
+        if (activeRecipe == null) return 0;
+        return getBatchEnergy(activeRecipe.value().energyCost(), batchSize, getOverclockCards());
+    }
+
+    private static long getBatchEnergy(double baseEnergy, int batchSize, int overloadCards) {
+        if (batchSize <= 0) return 0;
+        return (long) Math.ceil(MachineEnergyModel.factoryBatchEnergy(baseEnergy, batchSize, overloadCards));
     }
 
     public int getBatchSize() {
@@ -178,9 +199,11 @@ public class ResonatingAggregatorFactoryBlockEntity extends AENetworkedSelfPower
         Batch available = planBatch(recipe, batchSize);
         // Blocked inputs or outputs pause work before any more energy is spent.
         if (available.count() == 0) return;
-        long target = getBatchEnergy();
-        int ticks = getCycleTicks();
-        double rate = ticks == 0 ? 200.0 * batchSize : Math.ceil((double) target / ticks);
+        int overloadCards = getOverclockCards();
+        long target = getBatchEnergy(recipe.energyCost(), batchSize, overloadCards);
+        paidEnergy = Math.min(paidEnergy, target);
+        int ticks = MachineEnergyModel.factoryDurationTicks(Math.max(1, recipe.energyCost()), overloadCards);
+        double rate = (double) target / ticks;
         if (paidEnergy < target) {
             paidEnergy += extractAEPower(Math.min(rate, target - paidEnergy), Actionable.MODULATE);
             setChanged();
@@ -196,8 +219,10 @@ public class ResonatingAggregatorFactoryBlockEntity extends AENetworkedSelfPower
         if (!fluidResult.isEmpty()) {
             fluidTanks.output().fill(fluidResult.copyWithAmount(fluidResult.getAmount() * available.count()), IFluidHandler.FluidAction.EXECUTE);
         }
-        paidEnergy -= (long) Math.max(1, recipe.energyCost()) * available.count();
-        batchSize -= available.count();
+        int remainingBatch = batchSize - available.count();
+        long remainingTarget = getBatchEnergy(recipe.energyCost(), remainingBatch, overloadCards);
+        paidEnergy = Math.max(0, paidEnergy - (target - remainingTarget));
+        batchSize = remainingBatch;
         if (batchSize == 0) activeRecipe = null;
         setChanged();
     }
@@ -305,6 +330,7 @@ public class ResonatingAggregatorFactoryBlockEntity extends AENetworkedSelfPower
     @Override
     public void onLoad() {
         super.onLoad();
+        updateEnergyCapacity();
         if (savedRecipeId != null && level != null) {
             var recipe = level.getRecipeManager().byKey(savedRecipeId).orElse(null);
             if (recipe != null && recipe.value() instanceof AggregatorRecipe aggregator) {

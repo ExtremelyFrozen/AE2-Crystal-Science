@@ -9,6 +9,7 @@ import io.github.lounode.ae2cs.common.init.AECSItems;
 import io.github.lounode.ae2cs.common.init.AECSRecipeTypes;
 import io.github.lounode.ae2cs.common.inventory.ResonatingFactoryUpgradeInventory;
 import io.github.lounode.ae2cs.common.inventory.ResonatingStackingInventory;
+import io.github.lounode.ae2cs.common.machine.MachineEnergyModel;
 import io.github.lounode.ae2cs.common.machine.MachineFluidHost;
 import io.github.lounode.ae2cs.common.machine.MachineFluidTanks;
 import io.github.lounode.ae2cs.common.machine.ResonatingFactoryParallelism;
@@ -21,7 +22,6 @@ import appeng.api.config.AccessRestriction;
 import appeng.api.config.Actionable;
 import appeng.api.upgrades.IUpgradeInventory;
 import appeng.api.upgrades.IUpgradeableObject;
-import appeng.core.definitions.AEItems;
 import appeng.util.inv.AppEngInternalInventory;
 
 import net.minecraft.core.BlockPos;
@@ -74,7 +74,6 @@ public class ResonatingPulverizerFactoryBlockEntity extends AENetworkedSelfPower
     private final IUpgradeInventory upgrades = new ResonatingFactoryUpgradeInventory(AECSBlocks.RESONATING_PULVERIZER_FACTORY_BLOCK,
             this::onUpgradesChanged, cards -> ResonatingStackingInventory.canReduceCapacity(cards, getInputInv(), getOutputInv()));
 
-    private int speedMultiplier = 1;
     private int overclockCards = 0;
 
     private boolean averageInputEnabled;
@@ -96,7 +95,7 @@ public class ResonatingPulverizerFactoryBlockEntity extends AENetworkedSelfPower
     /**
      * 当前配方进度
      */
-    private int recipeProgress = 0;
+    private double recipeProgress = 0;
     private int batchEnergyCost;
 
     /**
@@ -112,7 +111,7 @@ public class ResonatingPulverizerFactoryBlockEntity extends AENetworkedSelfPower
 
     public ResonatingPulverizerFactoryBlockEntity(BlockPos pos, BlockState blockState) {
         super(AECSBlockEntities.RESONATING_PULVERIZER_FACTORY_BLOCK_ENTITY.get(), pos, blockState,
-                80000, false, AccessRestriction.WRITE);
+                1_000_000, false, AccessRestriction.WRITE);
 
         getMainNode().setIdlePowerUsage(0);
 
@@ -226,7 +225,7 @@ public class ResonatingPulverizerFactoryBlockEntity extends AENetworkedSelfPower
     }
 
     public int getRecipeProgress() {
-        return recipeProgress;
+        return (int) Math.min(Integer.MAX_VALUE, Math.round(recipeProgress));
     }
 
     public int getActiveRecipeEnergyCost() {
@@ -255,8 +254,13 @@ public class ResonatingPulverizerFactoryBlockEntity extends AENetworkedSelfPower
 
     private void onUpgradesChanged() {
         this.overclockCards = Math.min(4, upgrades.getInstalledUpgrades(AECSItems.OVERLOAD_CARD));
-        this.speedMultiplier = overclockCards > 0 ? 1 : 1 << Math.min(4, upgrades.getInstalledUpgrades(AEItems.SPEED_CARD));
+        updateEnergyCapacity();
         saveChanges();
+    }
+
+    private void updateEnergyCapacity() {
+        int stackingCards = Math.min(2, upgrades.getInstalledUpgrades(AECSItems.RESONATING_STACKING_CARD));
+        setMaxEnergy(1_000_000.0 * (1L << (2 * stackingCards)));
     }
 
     @Override
@@ -291,15 +295,18 @@ public class ResonatingPulverizerFactoryBlockEntity extends AENetworkedSelfPower
         if (result.isEmpty()) return;
         int parallel = availableBatch(recipe, result);
         if (parallel == 0) return;
-        int batchEnergy = Math.max(1, activeRecipeEnergyCost) * parallel;
+        int baseEnergy = Math.max(1, activeRecipeEnergyCost);
+        int batchEnergy = (int) Math.min(Integer.MAX_VALUE,
+                MachineEnergyModel.factoryBatchEnergy(baseEnergy, parallel, overclockCards));
         batchEnergyCost = batchEnergy;
+        recipeProgress = Math.min(recipeProgress, batchEnergy);
         if (recipeProgress < batchEnergy) {
             if (getAECurrentPower() <= 0) return;
 
-            double neededEnergy = getEnergyPerTick() * parallel;
+            double neededEnergy = MachineEnergyModel.factoryEnergyPerTick(baseEnergy, parallel, overclockCards);
             neededEnergy = Math.min(neededEnergy, batchEnergy - recipeProgress);
             double actualCost = extractAEPower(neededEnergy, Actionable.MODULATE);
-            recipeProgress = Math.min(recipeProgress + (int) actualCost, batchEnergy);
+            recipeProgress = Math.min(recipeProgress + actualCost, batchEnergy);
             setChanged();
         }
 
@@ -321,7 +328,10 @@ public class ResonatingPulverizerFactoryBlockEntity extends AENetworkedSelfPower
 
             // 只有实际产出的份数真正消耗能量；未产出部分的进度保留到下一轮，
             // 相当于这部分能量已经预付，避免输入或输出受限时白扣整批能量。
-            recipeProgress -= crafted * Math.max(1, activeRecipeEnergyCost);
+            int remainingBatch = parallel - crafted;
+            int remainingTarget = remainingBatch == 0 ? 0 : (int) Math.min(Integer.MAX_VALUE,
+                    MachineEnergyModel.factoryBatchEnergy(baseEnergy, remainingBatch, overclockCards));
+            recipeProgress = Math.max(0, recipeProgress - (batchEnergy - remainingTarget));
             setChanged();
         }
     }
@@ -348,15 +358,9 @@ public class ResonatingPulverizerFactoryBlockEntity extends AENetworkedSelfPower
         return Math.min(batch, accepted / result.getCount());
     }
 
-    // 计算能量消耗
-    private double getEnergyPerTick() {
-        double normalEnergy = BASIC_ENERGY_COST_PER_TICK * speedMultiplier;
-        if (overclockCards == 0 || activeRecipeEnergyCost <= 0) {
-            return normalEnergy;
-        }
-
-        int targetTicks = overclockCards == 1 ? 4 : 1;
-        return Math.max(normalEnergy, Math.ceil((double) activeRecipeEnergyCost / targetTicks));
+    // 计算能量消耗（由统一模型按批次实时计算）
+    private double getEnergyPerTick(int parallel) {
+        return MachineEnergyModel.factoryEnergyPerTick(activeRecipeEnergyCost, parallel, overclockCards);
     }
 
     /**
@@ -469,7 +473,7 @@ public class ResonatingPulverizerFactoryBlockEntity extends AENetworkedSelfPower
         super.saveAdditional(data, registries);
         upgrades.writeToNBT(data, "upgrades", registries);
         fluidTanks.writeToNbt(data, registries);
-        data.putInt("recipe_progress", recipeProgress);
+        data.putDouble("recipe_progress", recipeProgress);
         data.putBoolean("average_input_enabled", averageInputEnabled);
         if (activeRecipe != null) {
             data.putString("active_recipe_id", activeRecipe.id().toString());
@@ -481,7 +485,7 @@ public class ResonatingPulverizerFactoryBlockEntity extends AENetworkedSelfPower
         super.loadTag(data, registries);
         upgrades.readFromNBT(data, "upgrades", registries);
         fluidTanks.readFromNbt(data, registries);
-        recipeProgress = data.getInt("recipe_progress");
+        recipeProgress = data.getDouble("recipe_progress");
         averageInputEnabled = data.getBoolean("average_input_enabled");
         if (data.contains("active_recipe_id")) {
             activeRecipeId = ResourceLocation.parse(data.getString("active_recipe_id"));

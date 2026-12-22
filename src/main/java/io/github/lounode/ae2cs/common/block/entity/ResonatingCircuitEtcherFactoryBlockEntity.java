@@ -101,6 +101,11 @@ public class ResonatingCircuitEtcherFactoryBlockEntity extends CircuitEtcherBloc
     }
 
     @Override
+    protected boolean isResonatingFactory() {
+        return true;
+    }
+
+    @Override
     public int getParallelism() {
         return ResonatingFactoryParallelism.forCards(getUpgrades().getInstalledUpgrades(AECSItems.OVERLOAD_CARD));
     }

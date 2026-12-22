@@ -4,6 +4,7 @@ import io.github.lounode.ae2cs.api.cap.ProvideCaps;
 import io.github.lounode.ae2cs.api.submenu.CustomReturnableSubMenuHost;
 import io.github.lounode.ae2cs.common.init.*;
 import io.github.lounode.ae2cs.common.item.CrystalSeedItem;
+import io.github.lounode.ae2cs.common.machine.MachineEnergyModel;
 import io.github.lounode.ae2cs.common.machine.component.AppEngInvComponent;
 import io.github.lounode.ae2cs.common.machine.component.InvPort;
 import io.github.lounode.ae2cs.common.machine.component.SideConfigComponent;
@@ -305,7 +306,7 @@ public class CrystalGrowthChamberBlockEntity extends AENetworkedSelfPoweredBlock
 
         checkActive(getAECurrentPower() > 0);
 
-        double energyCost = (1 + speedCards) * energyPerGrowth;
+        double energyCost = MachineEnergyModel.ordinaryTotalEnergy(energyPerGrowth, speedCards, overclockCards);
         if (getAECurrentPower() < energyCost) return;
 
         int growthTick = growthProgressBase + speedCards * growthProgressPerSpeedCard + growthNum * growthProgressPerGrowth;
@@ -357,7 +358,7 @@ public class CrystalGrowthChamberBlockEntity extends AENetworkedSelfPoweredBlock
             return;
         }
 
-        double energyCost = energyPerGrowth;
+        double energyCost = MachineEnergyModel.ordinaryTotalEnergy(energyPerGrowth, speedCards, overclockCards);
         if (getAECurrentPower() < energyCost) {
             return;
         }

@@ -7,6 +7,7 @@ import io.github.lounode.ae2cs.common.init.AECSBlockProperties;
 import io.github.lounode.ae2cs.common.init.AECSBlocks;
 import io.github.lounode.ae2cs.common.init.AECSItems;
 import io.github.lounode.ae2cs.common.init.AECSRecipeTypes;
+import io.github.lounode.ae2cs.common.machine.MachineEnergyModel;
 import io.github.lounode.ae2cs.common.machine.MachineFluidHost;
 import io.github.lounode.ae2cs.common.machine.MachineFluidTanks;
 import io.github.lounode.ae2cs.common.machine.component.AppEngInvComponent;
@@ -64,7 +65,7 @@ public class CrystalAggregatorBlockEntity extends AENetworkedSelfPoweredBlockEnt
     /**
      * 当前执行的配方
      */
-    private int speedMultiplier = 1;
+    private int speedCards = 0;
     private int overclockCards = 0;
 
     @Nullable
@@ -156,7 +157,7 @@ public class CrystalAggregatorBlockEntity extends AENetworkedSelfPoweredBlockEnt
     }
 
     public int getActiveRecipeEnergyCost() {
-        return activeRecipeEnergyCost;
+        return activeRecipe == null ? 0 : (int) MachineEnergyModel.ordinaryTotalEnergy(activeRecipeEnergyCost, speedCards, overclockCards);
     }
 
     public void checkActive(boolean active) {
@@ -174,7 +175,7 @@ public class CrystalAggregatorBlockEntity extends AENetworkedSelfPoweredBlockEnt
 
     private void onUpgradesChanged() {
         this.overclockCards = Math.min(2, upgrades.getInstalledUpgrades(AECSItems.OVERLOAD_CARD));
-        this.speedMultiplier = overclockCards > 0 ? 1 : 1 << Math.min(4, upgrades.getInstalledUpgrades(AEItems.SPEED_CARD));
+        this.speedCards = overclockCards > 0 ? 0 : Math.min(4, upgrades.getInstalledUpgrades(AEItems.SPEED_CARD));
         saveChanges();
     }
 
@@ -200,18 +201,18 @@ public class CrystalAggregatorBlockEntity extends AENetworkedSelfPoweredBlockEnt
         CrystalAggregatorRecipe recipe = activeRecipe.value();
 
         // 2) 若未完成：推进进度 + 扣能量
-        if (recipeProgress < activeRecipeEnergyCost) {
+        int requiredEnergy = getActiveRecipeEnergyCost();
+        if (recipeProgress < requiredEnergy) {
             if (getAECurrentPower() <= 0) return;
 
-            double neededEnergy = getEnergyPerTick();
-            neededEnergy = Math.min(neededEnergy, activeRecipeEnergyCost - recipeProgress);
+            double neededEnergy = Math.min(Math.ceil(getEnergyPerTick()), requiredEnergy - recipeProgress);
             double actualCost = extractAEPower(neededEnergy, Actionable.MODULATE);
-            recipeProgress = Math.min(recipeProgress + (int) actualCost, activeRecipeEnergyCost);
+            recipeProgress = Math.min(recipeProgress + (int) actualCost, requiredEnergy);
             setChanged();
         }
 
         // 3) 已经完成：消耗资源并产出
-        if (recipeProgress >= activeRecipeEnergyCost) {
+        if (recipeProgress >= requiredEnergy) {
             ThreeItemStackRecipeInput input = ThreeItemStackRecipeInput.of(
                     getInputInv().getStackInSlot(0),
                     getInputInv().getStackInSlot(1),
@@ -233,7 +234,7 @@ public class CrystalAggregatorBlockEntity extends AENetworkedSelfPoweredBlockEnt
             FluidStack fluidResult = recipe.fluidOutput();
             ItemStack remainder = DataEnergisticsIntegration.LOADED ? CrystalScienceProduction.insert(getOutputInv(), 0, result, true, upgrades) : getOutputInv().insertItem(0, result, true);
             if (!remainder.isEmpty() || (!fluidResult.isEmpty() && fluidTanks.output().fill(fluidResult, IFluidHandler.FluidAction.SIMULATE) < fluidResult.getAmount())) {
-                recipeProgress = activeRecipeEnergyCost;
+                recipeProgress = requiredEnergy;
                 return;
             }
 
@@ -259,13 +260,7 @@ public class CrystalAggregatorBlockEntity extends AENetworkedSelfPoweredBlockEnt
 
     // 计算能量消耗
     private double getEnergyPerTick() {
-        double normalEnergy = BASIC_ENERGY_COST_PER_TICK * speedMultiplier;
-        if (overclockCards == 0 || activeRecipeEnergyCost <= 0) {
-            return normalEnergy;
-        }
-
-        int targetTicks = overclockCards == 1 ? 4 : 1;
-        return Math.max(normalEnergy, Math.ceil((double) activeRecipeEnergyCost / targetTicks));
+        return MachineEnergyModel.ordinaryEnergyPerTick(activeRecipeEnergyCost, speedCards, overclockCards);
     }
 
     /**

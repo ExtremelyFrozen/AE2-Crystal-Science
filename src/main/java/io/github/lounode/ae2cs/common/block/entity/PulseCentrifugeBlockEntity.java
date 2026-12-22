@@ -7,6 +7,7 @@ import io.github.lounode.ae2cs.common.init.AECSBlockProperties;
 import io.github.lounode.ae2cs.common.init.AECSBlocks;
 import io.github.lounode.ae2cs.common.init.AECSItems;
 import io.github.lounode.ae2cs.common.init.AECSRecipeTypes;
+import io.github.lounode.ae2cs.common.machine.MachineEnergyModel;
 import io.github.lounode.ae2cs.common.machine.MachineFluidHost;
 import io.github.lounode.ae2cs.common.machine.MachineFluidTanks;
 import io.github.lounode.ae2cs.common.machine.component.AppEngInvComponent;
@@ -56,7 +57,7 @@ public class PulseCentrifugeBlockEntity extends AENetworkedSelfPoweredBlockEntit
     private final MachineFluidTanks fluidTanks = new MachineFluidTanks(FLUID_TANK_CAPACITY, this::setChanged,
             this::setChanged);
 
-    private int speedMultiplier = 1;
+    private int speedCards = 0;
     private int overloadCards;
     private int activeRecipeEnergyCost;
     private int recipeProgress;
@@ -121,7 +122,7 @@ public class PulseCentrifugeBlockEntity extends AENetworkedSelfPoweredBlockEntit
     }
 
     public int getActiveRecipeEnergyCost() {
-        return activeRecipeEnergyCost;
+        return activeRecipe == null ? 0 : (int) MachineEnergyModel.ordinaryTotalEnergy(activeRecipeEnergyCost, speedCards, overloadCards);
     }
 
     public boolean isProcessing() {
@@ -135,7 +136,7 @@ public class PulseCentrifugeBlockEntity extends AENetworkedSelfPoweredBlockEntit
 
     private void onUpgradesChanged() {
         overloadCards = Math.min(2, upgrades.getInstalledUpgrades(AECSItems.OVERLOAD_CARD));
-        speedMultiplier = overloadCards > 0 ? 1 : 1 << Math.min(4, upgrades.getInstalledUpgrades(AEItems.SPEED_CARD));
+        speedCards = overloadCards > 0 ? 0 : Math.min(4, upgrades.getInstalledUpgrades(AEItems.SPEED_CARD));
         saveChanges();
     }
 
@@ -164,20 +165,21 @@ public class PulseCentrifugeBlockEntity extends AENetworkedSelfPoweredBlockEntit
         if (!fluidTanks.input().getFluid().is(net.minecraft.world.level.material.Fluids.WATER) || fluidTanks.input().getFluidAmount() < FLUID_PER_OPERATION || !fluidResult.isEmpty() && fluidTanks.output().fill(fluidResult, IFluidHandler.FluidAction.SIMULATE) < fluidResult.getAmount()) return false;
 
         boolean consumedEnergy = false;
-        if (recipeProgress < activeRecipeEnergyCost) {
+        int requiredEnergy = getActiveRecipeEnergyCost();
+        if (recipeProgress < requiredEnergy) {
             if (getAECurrentPower() <= 0) return false;
 
-            double neededEnergy = Math.min(getEnergyPerTick(), activeRecipeEnergyCost - recipeProgress);
+            double neededEnergy = Math.min(Math.ceil(getEnergyPerTick()), requiredEnergy - recipeProgress);
             int availableEnergy = (int) Math.floor(extractAEPower(neededEnergy, Actionable.SIMULATE));
             if (availableEnergy <= 0) return false;
             int actualCost = (int) Math.floor(extractAEPower(availableEnergy, Actionable.MODULATE));
             if (actualCost <= 0) return false;
 
-            recipeProgress = Math.min(recipeProgress + actualCost, activeRecipeEnergyCost);
+            recipeProgress = Math.min(recipeProgress + actualCost, requiredEnergy);
             consumedEnergy = true;
             setChanged();
         }
-        if (recipeProgress < activeRecipeEnergyCost) return consumedEnergy;
+        if (recipeProgress < requiredEnergy) return consumedEnergy;
 
         if (!consumeInput(recipe)) {
             clearRecipeState();
@@ -200,11 +202,7 @@ public class PulseCentrifugeBlockEntity extends AENetworkedSelfPoweredBlockEntit
     }
 
     private double getEnergyPerTick() {
-        double normalEnergy = BASIC_ENERGY_COST_PER_TICK * speedMultiplier;
-        if (overloadCards == 0 || activeRecipeEnergyCost <= 0) return normalEnergy;
-
-        int targetTicks = overloadCards == 1 ? 4 : 1;
-        return Math.max(normalEnergy, Math.ceil((double) activeRecipeEnergyCost / targetTicks));
+        return MachineEnergyModel.ordinaryEnergyPerTick(activeRecipeEnergyCost, speedCards, overloadCards);
     }
 
     private void updateActiveRecipe() {

@@ -123,9 +123,7 @@ public class ResonatingFactoryUpgradeGameTests {
         for (int slot = 0; slot < 4; slot++) {
             host.getUpgrades().insertItem(slot, AECSItems.OVERLOAD_CARD.toStack(), false);
         }
-        host.injectAEPower(100, appeng.api.config.Actionable.MODULATE);
-        for (int tick = 0; tick < 3; tick++) host.serverTick();
-        helper.assertTrue(host.getOutputInv().isEmpty(), "Full overclock still takes four ticks");
+        host.injectAEPower(300, appeng.api.config.Actionable.MODULATE);
         host.serverTick();
         ItemStack output = host.getOutputInv().getStackInSlot(9);
         helper.assertTrue(output.is(Items.SMALL_AMETHYST_BUD) && output.getCount() == 6,
@@ -147,11 +145,11 @@ public class ResonatingFactoryUpgradeGameTests {
             host.getUpgrades().insertItem(slot, AECSItems.OVERLOAD_CARD.toStack(), false);
         }
         host.cycleTargetStage();
-        host.injectAEPower(300, appeng.api.config.Actionable.MODULATE);
-        for (int tick = 0; tick < 4; tick++) host.serverTick();
+        host.injectAEPower(600, appeng.api.config.Actionable.MODULATE);
+        host.serverTick();
         helper.assertTrue(ItemStack.matches(host.getOutputInv().getStackInSlot(0), AEItems.CERTUS_QUARTZ_DUST.stack(6)),
                 "Dust target produces the mapped quartz dust");
-        helper.assertTrue(host.getOutputInv().getStackInSlot(1).isEmpty() && host.getAECurrentPower() == 200,
+        helper.assertTrue(host.getOutputInv().getStackInSlot(1).isEmpty() && host.getAECurrentPower() == 300,
                 "Amethyst has no dust mapping and consumes no energy in dust mode");
         host.getOutputInv().clear();
         host.cycleTargetStage();
@@ -160,7 +158,8 @@ public class ResonatingFactoryUpgradeGameTests {
         host.saveAdditional(saved, registries);
         host.cycleTargetStage();
         host.loadTag(saved, registries);
-        for (int tick = 0; tick < 4; tick++) host.serverTick();
+        host.injectAEPower(300, appeng.api.config.Actionable.MODULATE);
+        host.serverTick();
         helper.assertTrue(ItemStack.matches(host.getOutputInv().getStackInSlot(0), AEItems.CERTUS_QUARTZ_CRYSTAL.stack(6)),
                 "The saved crystal target produces quartz crystals");
         helper.assertTrue(ItemStack.matches(host.getOutputInv().getStackInSlot(1), new ItemStack(Items.AMETHYST_SHARD, 6)),
