@@ -17,7 +17,7 @@ import java.util.concurrent.CompletableFuture;
 
 public class AECSPulseCentrifugeRecipeProvider extends AECSRecipeProvider {
 
-    private static final int ENERGY_COST = 8000;
+    private static final int ENERGY_COST = 51200;
 
     public AECSPulseCentrifugeRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
         super(output, registries);
@@ -30,29 +30,29 @@ public class AECSPulseCentrifugeRecipeProvider extends AECSRecipeProvider {
 
     @Override
     protected void buildRecipes(@NotNull RecipeOutput recipeOutput, HolderLookup.@NotNull Provider registries) {
-        PulseCentrifugeRecipeBuilder.separating(AEItems.CERTUS_QUARTZ_CRYSTAL, 2, ENERGY_COST)
-                .require(AECSItems.PURE_CERTUS_QUARTZ_CRYSTAL, 1)
+        PulseCentrifugeRecipeBuilder.separating(AEItems.CERTUS_QUARTZ_CRYSTAL, 64, ENERGY_COST)
+                .require(AECSItems.PURE_CERTUS_QUARTZ_CRYSTAL, 32)
                 .save(recipeOutput, "pulse_centrifuge/certus_quartz_crystal");
-        PulseCentrifugeRecipeBuilder.separating(AEItems.FLUIX_CRYSTAL, 2, ENERGY_COST)
-                .require(AECSItems.PURE_FLUIX_CRYSTAL, 1)
+        PulseCentrifugeRecipeBuilder.separating(AEItems.FLUIX_CRYSTAL, 64, ENERGY_COST)
+                .require(AECSItems.PURE_FLUIX_CRYSTAL, 32)
                 .save(recipeOutput, "pulse_centrifuge/fluix_crystal");
-        PulseCentrifugeRecipeBuilder.separating(Items.QUARTZ, 2, ENERGY_COST)
-                .require(AECSItems.PURE_NETHER_QUARTZ_CRYSTAL, 1)
+        PulseCentrifugeRecipeBuilder.separating(Items.QUARTZ, 64, ENERGY_COST)
+                .require(AECSItems.PURE_NETHER_QUARTZ_CRYSTAL, 32)
                 .save(recipeOutput, "pulse_centrifuge/quartz");
-        PulseCentrifugeRecipeBuilder.separating(AECSItems.ENDER_QUARTZ, 2, ENERGY_COST)
-                .require(AECSItems.PURE_ENDER_QUARTZ, 1)
+        PulseCentrifugeRecipeBuilder.separating(AECSItems.ENDER_QUARTZ, 64, ENERGY_COST)
+                .require(AECSItems.PURE_ENDER_QUARTZ, 32)
                 .save(recipeOutput, "pulse_centrifuge/ender_quartz");
-        PulseCentrifugeRecipeBuilder.separating(AECSItems.METEOR_CRYSTAL, 2, ENERGY_COST)
-                .require(AECSItems.PURE_METEOR_CRYSTAL, 1)
+        PulseCentrifugeRecipeBuilder.separating(AECSItems.METEOR_CRYSTAL, 64, ENERGY_COST)
+                .require(AECSItems.PURE_METEOR_CRYSTAL, 32)
                 .save(recipeOutput, "pulse_centrifuge/meteor_crystal");
-        PulseCentrifugeRecipeBuilder.separating(AECSItems.RESONATING_CRYSTAL, 2, ENERGY_COST)
-                .require(AECSItems.PURE_RESONATING_CRYSTAL, 1)
+        PulseCentrifugeRecipeBuilder.separating(AECSItems.RESONATING_CRYSTAL, 64, ENERGY_COST)
+                .require(AECSItems.PURE_RESONATING_CRYSTAL, 32)
                 .save(recipeOutput, "pulse_centrifuge/resonating_crystal");
-        PulseCentrifugeRecipeBuilder.separating(AECSItems.QUANTUM_CRYSTAL, 2, ENERGY_COST)
-                .require(AECSItems.PURE_QUANTUM_CRYSTAL, 1)
+        PulseCentrifugeRecipeBuilder.separating(AECSItems.QUANTUM_CRYSTAL, 64, ENERGY_COST)
+                .require(AECSItems.PURE_QUANTUM_CRYSTAL, 32)
                 .save(recipeOutput, "pulse_centrifuge/quantum_crystal");
-        PulseCentrifugeRecipeBuilder.separating(AECSItems.LINK_CRYSTAL, 2, ENERGY_COST)
-                .require(AECSItems.PURE_LINK_CRYSTAL, 1)
+        PulseCentrifugeRecipeBuilder.separating(AECSItems.LINK_CRYSTAL, 64, ENERGY_COST)
+                .require(AECSItems.PURE_LINK_CRYSTAL, 32)
                 .save(recipeOutput, "pulse_centrifuge/link_crystal");
     }
 }

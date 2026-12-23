@@ -97,7 +97,7 @@ jobs:
           MC_VERSION: ${{ inputs.branch == '26.1' && '26.1.2' || inputs.branch }}
           LOADER: ${{ inputs.branch == '1.20.1' && 'forge' || 'neoforge' }}
           JAVA: ${{ inputs.branch == '26.1' && '25' || inputs.branch == '1.21.1' && '21' || '17' }}
-          VERSION_TYPE: 'release'
+          VERSION_TYPE: 'beta'
         uses: Kir-Antipov/mc-publish@v3.3.0
         with:
           modrinth-id: uJ9afomy
@@ -130,7 +130,7 @@ jobs:
           MC_VERSION: ${{ inputs.branch == '26.1' && '26.1.2' || inputs.branch }}
           LOADER: ${{ inputs.branch == '1.20.1' && 'forge' || 'neoforge' }}
           JAVA: ${{ inputs.branch == '26.1' && '25' || inputs.branch == '1.21.1' && '21' || '17' }}
-          VERSION_TYPE: 'release'
+          VERSION_TYPE: 'beta'
         uses: Kira-NT/mc-publish@v3.3.1
         with:
           curseforge-id: 1435174

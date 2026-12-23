@@ -3,18 +3,51 @@
     "#c:storage_blocks/pure_crystal/resonating_crystal_block",
     "#c:storage_blocks/diamond",
     "#c:storage_blocks/gold",
-    "#c:storage_blocks/certus_quartz",
     "minecraft:quartz_block",
-    "#c:storage_blocks/sky_steel",
-    "#c:storage_blocks/quantum_alloy",
-    "#c:storage_blocks/entro",
     "ae2cs:charged_overload_crystal_block",
-    "appflux:charged_redstone_block",
-    "appgen:ember_block",
-    "ae2omnicells:ender_ingot_block",
-    "ae2omnicells:netherite_scrap_block",
-    "ae2omnicells:singularity_block",
-    "data_energistics:data_crystal_block",
-    "neoecoae:energized_superconductive_block"
+    {
+      "id": "#c:storage_blocks/certus_quartz",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/sky_steel",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/quantum_alloy",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/entro",
+      "required": false
+    },
+    {
+      "id": "appflux:charged_redstone_block",
+      "required": false
+    },
+    {
+      "id": "appgen:ember_block",
+      "required": false
+    },
+    {
+      "id": "ae2omnicells:ender_ingot_block",
+      "required": false
+    },
+    {
+      "id": "ae2omnicells:netherite_scrap_block",
+      "required": false
+    },
+    {
+      "id": "ae2omnicells:singularity_block",
+      "required": false
+    },
+    {
+      "id": "data_energistics:data_crystal_block",
+      "required": false
+    },
+    {
+      "id": "neoecoae:energized_superconductive_block",
+      "required": false
+    }
   ]
 }

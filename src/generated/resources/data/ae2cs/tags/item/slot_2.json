@@ -5,6 +5,9 @@
     "ae2:fluix_block",
     "ae2:quantum_entangled_singularity",
     "ae2cs:crystal_grid_block",
-    "ae2omnicells:singularity_block"
+    {
+      "id": "ae2omnicells:singularity_block",
+      "required": false
+    }
   ]
 }
