@@ -6,14 +6,14 @@
     }
   ],
   "type": "ae2cs:pulse_centrifuge_recipe_serializer",
-  "energy_cost": 8000,
+  "energy_cost": 51200,
   "input": {
-    "count": 1,
+    "count": 32,
     "item": "ae2cs:purified_energized_certus_quartz_crystal"
   },
   "results": [
     {
-      "count": 2,
+      "count": 64,
       "id": "neoecoae:energized_crystal"
     }
   ]
