@@ -82,8 +82,8 @@ public class AECSCompatEAERecipeProvider extends AECSRecipeProvider {
                 .save(compatOut);
 
         PulseCentrifugeRecipeBuilder.separating(
-                BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(AECSConstants.EAE_ID, "entro_crystal")), 2, 8000)
-                .require(AECSItems.PURE_ENTRO_CRYSTAL, 1)
+                BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(AECSConstants.EAE_ID, "entro_crystal")), 64, 51200)
+                .require(AECSItems.PURE_ENTRO_CRYSTAL, 32)
                 .save(compatOut, "pulse_centrifuge/entro_crystal");
 
         CrystalAggregatorRecipeBuilder.aggregating(AECSItems.ENTRO_CRYSTAL_SEED, 32, 51200)

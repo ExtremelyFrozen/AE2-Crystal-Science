@@ -47,8 +47,8 @@ public class AECSCompatCreateRecipeProvider extends AECSRecipeProvider {
         var polishedRoseQuartz = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("create", "polished_rose_quartz"));
         stonecutterResultFromTag(compatOut, RecipeCategory.MISC, polishedRoseQuartz, AECSTags.Items.PURE_ROSE_QUARTZ, 2);
 
-        PulseCentrifugeRecipeBuilder.separating(polishedRoseQuartz, 2, 8000)
-                .require(AECSItems.PURE_ROSE_QUARTZ, 1)
+        PulseCentrifugeRecipeBuilder.separating(polishedRoseQuartz, 64, 51200)
+                .require(AECSItems.PURE_ROSE_QUARTZ, 32)
                 .save(compatOut, "pulse_centrifuge/polished_rose_quartz");
 
         StandardProcessingRecipe.Serializer<CuttingRecipe> cuttingSerializer = AllRecipeTypes.CUTTING.getSerializer();

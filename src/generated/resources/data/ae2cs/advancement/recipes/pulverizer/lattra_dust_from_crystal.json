@@ -1,11 +1,20 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "extendedae_plus"
+    }
+  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_resonating_processor": {
+    "has_input_0": {
       "conditions": {
         "items": [
           {
-            "items": "ae2cs:resonating_processor"
+            "count": {
+              "min": 1
+            },
+            "items": "minecraft:barrier"
           }
         ]
       },
@@ -13,7 +22,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "ae2cs:craft/shaped/charged_resonating_generator"
+        "recipe": "ae2cs:pulverizer/lattra_dust_from_crystal"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -21,12 +30,12 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_resonating_processor"
+      "has_input_0"
     ]
   ],
   "rewards": {
     "recipes": [
-      "ae2cs:craft/shaped/charged_resonating_generator"
+      "ae2cs:pulverizer/lattra_dust_from_crystal"
     ]
   }
 }
