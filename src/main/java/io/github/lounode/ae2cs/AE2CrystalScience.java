@@ -5,19 +5,20 @@ import io.github.lounode.ae2cs.api.ids.AECSConstants;
 import io.github.lounode.ae2cs.api.util.PatternAccessTermQuickMoveHelper;
 import io.github.lounode.ae2cs.common.init.*;
 import io.github.lounode.ae2cs.common.me.AEPlugin;
-import io.github.lounode.ae2cs.integration.dataenergistics.DataEnergisticsIntegration;
 import io.github.lounode.ae2cs.integration.dataenergistics.upgrades.Ae2CrystalScienceUpgradeRegistration;
 
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 
 import com.mojang.logging.LogUtils;
+import lombok.Getter;
 import org.slf4j.Logger;
 
 @Mod(AECSConstants.MODID)
@@ -50,7 +51,7 @@ public class AE2CrystalScience {
                     AEPlugin.onCommonSetup();
                     PatternAccessTermQuickMoveHelper.init();
                     IngredientReplacer.onCommonSetUp();
-                    if (DataEnergisticsIntegration.LOADED) {
+                    if (Mods.DATA_ENERGISTICS.isLoaded()) {
                         Ae2CrystalScienceUpgradeRegistration.register();
                     }
                 });
@@ -70,5 +71,17 @@ public class AE2CrystalScience {
             return ResourceLocation.tryParse(path);
         }
         return AE2CrystalScience.makeId(path);
+    }
+
+    public enum Mods {
+
+        DATA_ENERGISTICS("data_energistics");
+
+        @Getter
+        private final boolean loaded;
+
+        Mods(String modId) {
+            loaded = ModList.get().isLoaded(modId);
+        }
     }
 }

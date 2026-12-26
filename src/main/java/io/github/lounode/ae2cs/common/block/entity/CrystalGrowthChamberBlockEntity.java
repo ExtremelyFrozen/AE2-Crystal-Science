@@ -1,5 +1,6 @@
 package io.github.lounode.ae2cs.common.block.entity;
 
+import io.github.lounode.ae2cs.AE2CrystalScience.Mods;
 import io.github.lounode.ae2cs.api.cap.ProvideCaps;
 import io.github.lounode.ae2cs.api.submenu.CustomReturnableSubMenuHost;
 import io.github.lounode.ae2cs.common.init.*;
@@ -8,7 +9,6 @@ import io.github.lounode.ae2cs.common.machine.MachineEnergyModel;
 import io.github.lounode.ae2cs.common.machine.component.AppEngInvComponent;
 import io.github.lounode.ae2cs.common.machine.component.InvPort;
 import io.github.lounode.ae2cs.common.machine.component.SideConfigComponent;
-import io.github.lounode.ae2cs.integration.dataenergistics.DataEnergisticsIntegration;
 import io.github.lounode.ae2cs.integration.dataenergistics.production.CrystalScienceProduction;
 
 import appeng.api.config.AccessRestriction;
@@ -318,7 +318,7 @@ public class CrystalGrowthChamberBlockEntity extends AENetworkedSelfPoweredBlock
 
             worked = true;
             ItemStack result = CrystalSeedItem.grow(stack, growthTick * 10);
-            if (DataEnergisticsIntegration.LOADED && result.getItem() != stack.getItem()) {
+            if (Mods.DATA_ENERGISTICS.isLoaded() && result.getItem() != stack.getItem()) {
                 result = CrystalScienceProduction.boost(result, upgrades);
             }
             getInternalInventory().setItemDirect(i, result);

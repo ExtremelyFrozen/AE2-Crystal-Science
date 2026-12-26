@@ -1,5 +1,6 @@
 package io.github.lounode.ae2cs.common.block.entity;
 
+import io.github.lounode.ae2cs.AE2CrystalScience.Mods;
 import io.github.lounode.ae2cs.api.cap.ProvideCaps;
 import io.github.lounode.ae2cs.api.submenu.CustomReturnableSubMenuHost;
 import io.github.lounode.ae2cs.common.init.AECSBlockEntities;
@@ -16,7 +17,6 @@ import io.github.lounode.ae2cs.common.machine.component.InvPort;
 import io.github.lounode.ae2cs.common.machine.component.SideConfigComponent;
 import io.github.lounode.ae2cs.common.recipe.circuit_etcher.CircuitEtcherRecipe;
 import io.github.lounode.ae2cs.common.recipe.input.ThreeItemStackRecipeInput;
-import io.github.lounode.ae2cs.integration.dataenergistics.DataEnergisticsIntegration;
 import io.github.lounode.ae2cs.integration.dataenergistics.production.CrystalScienceProduction;
 
 import appeng.api.config.AccessRestriction;
@@ -253,13 +253,13 @@ public class CircuitEtcherBlockEntity extends AENetworkedSelfPoweredBlockEntity 
                 activeMatch.length > 1 ? getInputInv().getStackInSlot(activeMatch[1]) : ItemStack.EMPTY,
                 activeMatch.length > 2 ? getInputInv().getStackInSlot(activeMatch[2]) : ItemStack.EMPTY);
         ItemStack result = recipe.assemble(input, level.registryAccess());
-        if (DataEnergisticsIntegration.LOADED) {
+        if (Mods.DATA_ENERGISTICS.isLoaded()) {
             result = CrystalScienceProduction.boost(result, upgrades);
         }
         if (result.isEmpty()) return;
         int batch = getAvailableBatch(recipe, activeMatch, getParallelism());
         ItemStack requested = result.copyWithCount(result.getCount() * batch);
-        ItemStack remainder = DataEnergisticsIntegration.LOADED ? CrystalScienceProduction.insert(getOutputInv(), requested, true, upgrades) : getOutputInv().simulateAdd(requested);
+        ItemStack remainder = Mods.DATA_ENERGISTICS.isLoaded() ? CrystalScienceProduction.insert(getOutputInv(), requested, true, upgrades) : getOutputInv().simulateAdd(requested);
         int outputRoom = requested.getCount() - remainder.getCount();
         batch = Math.min(batch, outputRoom / result.getCount());
         if (batch == 0) return;
@@ -290,7 +290,7 @@ public class CircuitEtcherBlockEntity extends AENetworkedSelfPoweredBlockEntity 
             }
 
             ItemStack output = result.copyWithCount(result.getCount() * batch);
-            if (DataEnergisticsIntegration.LOADED) {
+            if (Mods.DATA_ENERGISTICS.isLoaded()) {
                 CrystalScienceProduction.insert(getOutputInv(), output, false, upgrades);
             } else {
                 getOutputInv().addItems(output);

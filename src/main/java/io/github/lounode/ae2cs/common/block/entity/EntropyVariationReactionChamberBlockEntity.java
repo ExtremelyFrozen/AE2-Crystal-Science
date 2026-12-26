@@ -1,5 +1,6 @@
 package io.github.lounode.ae2cs.common.block.entity;
 
+import io.github.lounode.ae2cs.AE2CrystalScience.Mods;
 import io.github.lounode.ae2cs.api.cap.ProvideCaps;
 import io.github.lounode.ae2cs.api.settings.AECSSettings;
 import io.github.lounode.ae2cs.api.settings.EntropyFluidMode;
@@ -13,7 +14,6 @@ import io.github.lounode.ae2cs.common.machine.MachineFluidTanks;
 import io.github.lounode.ae2cs.common.machine.component.GenericStackInvComponent;
 import io.github.lounode.ae2cs.common.machine.component.InvPort;
 import io.github.lounode.ae2cs.common.machine.component.SideConfigComponent;
-import io.github.lounode.ae2cs.integration.dataenergistics.DataEnergisticsIntegration;
 import io.github.lounode.ae2cs.integration.dataenergistics.production.CrystalScienceProduction;
 
 import appeng.api.behaviors.GenericInternalInventory;
@@ -257,7 +257,7 @@ public class EntropyVariationReactionChamberBlockEntity extends AENetworkedSelfP
         // 3) 已经完成：消耗资源并产出
         if (recipeProgress >= requiredEnergy) {
             List<GenericStack> result = getRecipeOutput(recipe);
-            if (DataEnergisticsIntegration.LOADED) {
+            if (Mods.DATA_ENERGISTICS.isLoaded()) {
                 result = CrystalScienceProduction.boost(result, upgrades);
             }
             if (result.isEmpty()) // 如果我们拿不到输出，说明配方可能有问题，此时清空状态
@@ -278,7 +278,7 @@ public class EntropyVariationReactionChamberBlockEntity extends AENetworkedSelfP
                 }
             }
 
-            if (DataEnergisticsIntegration.LOADED && !CrystalScienceProduction.canInsertAll(getOutputInv(), result, actionSource, upgrades)) {
+            if (Mods.DATA_ENERGISTICS.isLoaded() && !CrystalScienceProduction.canInsertAll(getOutputInv(), result, actionSource, upgrades)) {
                 recipeProgress = requiredEnergy;
                 return;
             }
