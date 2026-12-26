@@ -1,6 +1,7 @@
 package io.github.lounode.ae2cs.common.me.logic;
 
 import io.github.lounode.ae2cs.AE2CrystalScience;
+import io.github.lounode.ae2cs.AE2CrystalScience.Mods;
 import io.github.lounode.ae2cs.api.settings.AECSSettings;
 import io.github.lounode.ae2cs.api.settings.PullMode;
 import io.github.lounode.ae2cs.api.util.GenericStackInvHelper;
@@ -9,7 +10,6 @@ import io.github.lounode.ae2cs.common.init.AECSDataComponents;
 import io.github.lounode.ae2cs.common.me.crafting.EncodedResonatingPattern;
 import io.github.lounode.ae2cs.common.me.crafting.ResonatingPatternDetails;
 import io.github.lounode.ae2cs.common.me.crafting.ResonatingProviderDefaults;
-import io.github.lounode.ae2cs.integration.dataenergistics.DataEnergisticsIntegration;
 import io.github.lounode.ae2cs.integration.dataenergistics.patternprovider.CrystalScienceProviderDispatch;
 
 import appeng.api.config.Actionable;
@@ -108,7 +108,7 @@ public class ResonatingPatternProviderLogic extends PatternProviderLogic impleme
         this.host = host;
         this.mainNode = mainNode.addService(IGridTickable.class, new ResonatingTicker());
         this.actionSource = new MachineSource(mainNode::getNode);
-        this.optionalDispatch = DataEnergisticsIntegration.LOADED ? CrystalScienceProviderDispatch.callbacks(this) : null;
+        this.optionalDispatch = Mods.DATA_ENERGISTICS.isLoaded() ? CrystalScienceProviderDispatch.callbacks(this) : null;
 
         if (getConfigManager() instanceof ConfigManager cm) {
             cm.registerSetting(AECSSettings.PULL_MODE, PullMode.PULL_OFF);

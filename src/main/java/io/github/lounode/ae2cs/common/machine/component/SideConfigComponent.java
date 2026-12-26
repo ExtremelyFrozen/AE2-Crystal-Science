@@ -1,5 +1,6 @@
 package io.github.lounode.ae2cs.common.machine.component;
 
+import io.github.lounode.ae2cs.AE2CrystalScience.Mods;
 import io.github.lounode.ae2cs.api.genericinv.CombinedGenericInternalInventory;
 import io.github.lounode.ae2cs.api.genericinv.GenericInvStorageAdapter;
 import io.github.lounode.ae2cs.api.genericinv.GenericStackInvWrapper;
@@ -12,7 +13,6 @@ import io.github.lounode.ae2cs.common.block.entity.CrystalPulverizerBlockEntity;
 import io.github.lounode.ae2cs.common.init.AECSDataComponents;
 import io.github.lounode.ae2cs.common.machine.MachineComponentContainer;
 import io.github.lounode.ae2cs.common.machine.MachineContext;
-import io.github.lounode.ae2cs.integration.dataenergistics.DataEnergisticsIntegration;
 import io.github.lounode.ae2cs.integration.dataenergistics.production.CrystalScienceProduction;
 
 import appeng.api.behaviors.GenericInternalInventory;
@@ -97,7 +97,7 @@ public class SideConfigComponent extends BaseMachineComponent {
     public void onConstruct(MachineComponentContainer container) {
         this.container = container;
         var host = container.host();
-        restoreBoostedOutput = DataEnergisticsIntegration.LOADED && (host instanceof CrystalAggregatorBlockEntity || host instanceof CircuitEtcherBlockEntity || host instanceof CrystalPulverizerBlockEntity || host instanceof CrystalGrowthChamberBlockEntity);
+        restoreBoostedOutput = Mods.DATA_ENERGISTICS.isLoaded() && (host instanceof CrystalAggregatorBlockEntity || host instanceof CircuitEtcherBlockEntity || host instanceof CrystalPulverizerBlockEntity || host instanceof CrystalGrowthChamberBlockEntity);
 
         if (container.hasService(GenericStackInvComponent.class))
             genericInvComponent = container.get(GenericStackInvComponent.class);

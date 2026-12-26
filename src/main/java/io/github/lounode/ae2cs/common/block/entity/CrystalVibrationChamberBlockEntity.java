@@ -1,5 +1,6 @@
 package io.github.lounode.ae2cs.common.block.entity;
 
+import io.github.lounode.ae2cs.AE2CrystalScience.Mods;
 import io.github.lounode.ae2cs.api.cap.ProvideCaps;
 import io.github.lounode.ae2cs.api.submenu.CustomReturnableSubMenuHost;
 import io.github.lounode.ae2cs.common.init.AECSBlockEntities;
@@ -10,7 +11,6 @@ import io.github.lounode.ae2cs.common.item.PureCrystalItem;
 import io.github.lounode.ae2cs.common.machine.component.GenericStackInvComponent;
 import io.github.lounode.ae2cs.common.machine.component.InvPort;
 import io.github.lounode.ae2cs.common.machine.component.SideConfigComponent;
-import io.github.lounode.ae2cs.integration.dataenergistics.DataEnergisticsIntegration;
 import io.github.lounode.ae2cs.integration.dataenergistics.production.CrystalScienceProduction;
 
 import appeng.api.behaviors.GenericInternalInventory;
@@ -176,7 +176,7 @@ public class CrystalVibrationChamberBlockEntity extends AENetworkedSelfPoweredBl
             remainingBurnTime -= burnTimeCost;
 
             double generatedPower = getSpeedupEnergyPerTick() * burnTimeCost / getSpeedupBurnTimeCost();
-            if (DataEnergisticsIntegration.LOADED) {
+            if (Mods.DATA_ENERGISTICS.isLoaded()) {
                 generatedPower = CrystalScienceProduction.boostPower(generatedPower, upgrades);
             }
             outputGeneratedPower(generatedPower);
