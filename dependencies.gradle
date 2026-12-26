@@ -19,9 +19,7 @@ dependencies {
 
     // AE2 addons
     compileOnly(forge.ae2ji)
-    if (!disableDataEnergistics) {
-        compileOnly(forge.de)
-    }
+    compileOnly(forge.de)
     compileOnly(forge.eae)
     compileOnly(forge.aelt)
     compileOnly(forge.eco)
