@@ -67,7 +67,7 @@ public class AECSBlockStateProvider extends BlockStateProvider {
         genSixFaceLike(AECSBlocks.CIRCUIT_ETCHER_BLOCK.get());
         genSixFaceLike(AECSBlocks.RESONATING_CIRCUIT_ETCHER_FACTORY_BLOCK.get());
         genSixFaceLike(AECSBlocks.CRYSTAL_PULVERIZER_BLOCK.get());
-        genSixFaceLike(AECSBlocks.RESONATING_PULVERIZER_FACTORY_BLOCK.get());
+        genSixFaceLike(AECSBlocks.RESONATING_PULVERIZER_FACTORY_BLOCK.get(), true);
         genSixFaceLike(AECSBlocks.CRYSTAL_AGGREGATOR_BLOCK.get());
         genSixFaceLike(AECSBlocks.RESONATING_AGGREGATOR_FACTORY_BLOCK.get());
         genSixFaceLike(AECSBlocks.CRYSTAL_INFUSER_BLOCK.get());
@@ -109,11 +109,15 @@ public class AECSBlockStateProvider extends BlockStateProvider {
      * genSixFaceLike的快速应用，详细信息见{@link #genSixFaceLike(Block, IOrientationStrategy, boolean)}
      */
     public void genSixFaceLike(Block block) {
+        genSixFaceLike(block, false);
+    }
+
+    public void genSixFaceLike(Block block, boolean mirrorRight) {
         IOrientationStrategy orientationStrategy = null;
         if (block instanceof AEBaseBlock aeBaseBlock) {
             orientationStrategy = aeBaseBlock.getOrientationStrategy();
         }
-        genSixFaceLike(block, orientationStrategy, block.getStateDefinition().getProperties().contains(AECSBlockProperties.ACTIVE));
+        genSixFaceLike(block, orientationStrategy, block.getStateDefinition().getProperties().contains(AECSBlockProperties.ACTIVE), mirrorRight);
     }
 
     /**
@@ -127,6 +131,10 @@ public class AECSBlockStateProvider extends BlockStateProvider {
      * @param switchable 该方块是否可开关，如果是，你应该提供on和off两套纹理
      */
     public void genSixFaceLike(Block block, @Nullable IOrientationStrategy strategy, boolean switchable) {
+        genSixFaceLike(block, strategy, switchable, false);
+    }
+
+    public void genSixFaceLike(Block block, @Nullable IOrientationStrategy strategy, boolean switchable, boolean mirrorRight) {
         String blockPath = path(block).getPath();
 
         @Nullable
@@ -135,9 +143,9 @@ public class AECSBlockStateProvider extends BlockStateProvider {
         else if (strategy == OrientationStrategies.horizontalFacing())
             directionDispatch = createHorizontalFacingDispatch(0);
 
-        final var offOrBaseModel = switchable ? genSixFaceModel(block, "/off", "block/" + blockPath + "/off") : genSixFaceModel(block, "", "block/" + blockPath);
+        final var offOrBaseModel = switchable ? genSixFaceModel(block, "/off", "block/" + blockPath + "/off", mirrorRight) : genSixFaceModel(block, "", "block/" + blockPath, mirrorRight);
 
-        final var onModel = switchable ? genSixFaceModel(block, "/on", "block/" + blockPath + "/on") : null;
+        final var onModel = switchable ? genSixFaceModel(block, "/on", "block/" + blockPath + "/on", mirrorRight) : null;
 
         var gen = multiVariantGenerator(block, Variant.variant().with(VariantProperties.MODEL, offOrBaseModel.getLocation()));
 
@@ -227,18 +235,51 @@ public class AECSBlockStateProvider extends BlockStateProvider {
      * - 六个面的纹理都需要在texturePath中，例如block/crystal_vibration_chamber/(bottom,top,front,back,left,right)
      */
     public ModelBuilder<BlockModelBuilder> genSixFaceModel(Block block, String modNameSpace, String modelPathSuffix, String texturePath) {
+        return genSixFaceModel(block, modNameSpace, modelPathSuffix, texturePath, false);
+    }
+
+    public ModelBuilder<BlockModelBuilder> genSixFaceModel(Block block, String modNameSpace, String modelPathSuffix, String texturePath, boolean mirrorRight) {
         ResourceLocation bottom = ResourceLocation.fromNamespaceAndPath(modNameSpace, texturePath + "/bottom");
         ResourceLocation top = ResourceLocation.fromNamespaceAndPath(modNameSpace, texturePath + "/top");
         ResourceLocation front = ResourceLocation.fromNamespaceAndPath(modNameSpace, texturePath + "/front");
         ResourceLocation back = ResourceLocation.fromNamespaceAndPath(modNameSpace, texturePath + "/back");
         ResourceLocation left = ResourceLocation.fromNamespaceAndPath(modNameSpace, texturePath + "/left");
         ResourceLocation right = ResourceLocation.fromNamespaceAndPath(modNameSpace, texturePath + "/right");
-        return models().cube(
-                "block/" + path(block).getPath() + modelPathSuffix,
-                bottom, top,
-                front, back,
-                left, right)
-                .texture("particle", front);
+        String modelPath = "block/" + path(block).getPath() + modelPathSuffix;
+        if (!mirrorRight) {
+            return models().cube(
+                    modelPath,
+                    bottom, top,
+                    front, back,
+                    left, right)
+                    .texture("particle", front);
+        }
+        var builder = models().withExistingParent(modelPath, mcLoc("block/block"))
+                .texture("particle", front)
+                .texture("down", bottom)
+                .texture("up", top)
+                .texture("north", front)
+                .texture("south", back)
+                .texture("east", left)
+                .texture("west", right);
+        builder.element()
+                .from(0, 0, 0)
+                .to(16, 16, 16)
+                .allFaces((direction, face) -> {
+                    String texture = switch (direction) {
+                        case DOWN -> "#down";
+                        case UP -> "#up";
+                        case NORTH -> "#north";
+                        case SOUTH -> "#south";
+                        case EAST -> "#east";
+                        case WEST -> "#west";
+                    };
+                    face.texture(texture).cullface(direction);
+                    if (direction == Direction.WEST) {
+                        face.uvs(16, 0, 0, 16);
+                    }
+                });
+        return builder;
     }
 
     /**
@@ -248,6 +289,10 @@ public class AECSBlockStateProvider extends BlockStateProvider {
      */
     public ModelBuilder<BlockModelBuilder> genSixFaceModel(Block block, String modelPathSuffix, String texturePath) {
         return genSixFaceModel(block, AECSConstants.MODID, modelPathSuffix, texturePath);
+    }
+
+    public ModelBuilder<BlockModelBuilder> genSixFaceModel(Block block, String modelPathSuffix, String texturePath, boolean mirrorRight) {
+        return genSixFaceModel(block, AECSConstants.MODID, modelPathSuffix, texturePath, mirrorRight);
     }
 
     /**

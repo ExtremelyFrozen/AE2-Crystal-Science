@@ -32,8 +32,7 @@
       "faces": {
         "north": {
           "uv": [2, 2, 14, 14],
-          "texture": "#front_bright",
-          "tintindex": 3
+          "texture": "#front_bright"
         }
       }
     },
@@ -44,8 +43,7 @@
       "faces": {
         "north": {
           "uv": [2, 2, 14, 14],
-          "texture": "#front_medium_bright",
-          "tintindex": 4
+          "texture": "#front_medium_bright"
         }
       }
     },
@@ -56,8 +54,7 @@
       "faces": {
         "north": {
           "uv": [2, 2, 14, 14],
-          "texture": "#front_medium",
-          "tintindex": 2
+          "texture": "#front_medium"
         }
       }
     },
@@ -68,8 +65,7 @@
       "faces": {
         "north": {
           "uv": [2, 2, 14, 14],
-          "texture": "#front_dark",
-          "tintindex": 1
+          "texture": "#front_dark"
         }
       }
     },

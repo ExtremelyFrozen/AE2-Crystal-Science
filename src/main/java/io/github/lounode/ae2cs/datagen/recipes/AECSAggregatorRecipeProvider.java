@@ -295,7 +295,7 @@ public class AECSAggregatorRecipeProvider extends AECSRecipeProvider {
                 .save(recipeOutput);
 
         CrystalAggregatorRecipeBuilder.aggregating(AECSBlocks.MIRROR_PATTERN_PROVIDER_BLOCK.toStack(), 16000)
-                .require(AECSItems.PURE_LINK_CRYSTAL, 4)
+                .require(AECSTags.Items.GEM_LINK_CRYSTAL, 4)
                 .require(AECSBlocks.SIMPLE_PATTERN_PROVIDER_BLOCK, 1)
                 .require(AECSItems.RESONATING_PROCESSOR, 1)
                 .save(recipeOutput, "aggregator/mirror_pattern_provider");

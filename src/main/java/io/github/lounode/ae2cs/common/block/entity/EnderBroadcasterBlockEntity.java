@@ -70,14 +70,15 @@ public class EnderBroadcasterBlockEntity extends AENetworkedComponentBlockEntity
     private String bandId = "";
     private ConnectionType connectionType = ConnectionType.NO_CONNECTION;
     private int expectedChannels = DEFAULT_EXPECTED_CHANNELS;
-    private boolean channelDemand;
+    private int channelDemand;
 
     // CustomChannelProviderHost 数据（接收端用）
     private int customMaxChannels = 0;
     private boolean enabledCustomChannel = false;
 
-    // 发送端：虚拟节点池（每个虚拟节点吃 1 个频道）
+    // 发送端：虚拟节点池按频段实际需求动态创建，每个虚拟节点吃 1 个频道
     private final List<IManagedGridNode> virtualSenderNodes = new ArrayList<>();
+    private int senderRequestedChannels = 0;
     private int virtualSenderNodeTarget = 0;
     private int succeedVirtualSenderNodes = 0; // 成功连接并分配得到频道的虚拟节点数
     private boolean needRecountVirtualSenderNodes = true;
@@ -113,21 +114,14 @@ public class EnderBroadcasterBlockEntity extends AENetworkedComponentBlockEntity
 
         // 重新计数succeedVirtualSenderNodes
         if (needRecountVirtualSenderNodes) {
-            this.needRecountVirtualSenderNodes = false;
-            int succeedVirtualSenderNodes = countSucceedVirtualSenderNodes();
-            if (this.succeedVirtualSenderNodes != succeedVirtualSenderNodes) {
-                this.succeedVirtualSenderNodes = succeedVirtualSenderNodes;
-                if (this.connectionType == ConnectionType.AS_SENDER) {
-                    this.markBandRuntimeDirty(); // 可对外发送频段量变化，因此需要让频段重新分配
-                }
-            }
+            recountSucceedVirtualSenderNodesNow();
         }
 
         // 更新客户端渲染信息
         if (level == null || level.isClientSide()) return;
         boolean asSender = this.connectionType == ConnectionType.AS_SENDER;
         boolean asReceiver = this.connectionType == ConnectionType.AS_RECEIVER;
-        boolean nextDemand = hasChannelDemand();
+        int nextDemand = asReceiver ? getChannelDemand() : 0;
         if (channelDemand != nextDemand) {
             channelDemand = nextDemand;
             markBandRuntimeDirty();
@@ -168,17 +162,57 @@ public class EnderBroadcasterBlockEntity extends AENetworkedComponentBlockEntity
     }
 
     @Override
+    public int getMaxSendableChannels() {
+        if (level == null || level.isClientSide() || connectionType != ConnectionType.AS_SENDER) {
+            return 0;
+        }
+
+        int capacityCap = computeSenderCapacityCap();
+        if (capacityCap <= 0) return 0;
+
+        IGridNode anchor = getMainNode().getNode();
+        if (anchor == null) return 0;
+
+        int used = Math.max(0, anchor.getUsedChannels());
+        int slack = Math.max(0, AECSGridHelper.getDistributableChannelsOnControllerPath(anchor));
+        return (int) Math.min(capacityCap, (long) used + slack);
+    }
+
+    @Override
+    public int getRequestedSendChannels() {
+        return senderRequestedChannels;
+    }
+
+    @Override
+    public void setRequestedSendChannels(int channels) {
+        int capacityCap = computeSenderCapacityCap();
+        int clamped = Math.clamp(channels, 0, capacityCap);
+        if (senderRequestedChannels == clamped) return;
+
+        senderRequestedChannels = clamped;
+        ensureSenderVirtualNodes();
+        recountSucceedVirtualSenderNodesNow();
+    }
+
+    @Override
     public int getExpectedChannels() {
         return this.expectedChannels;
     }
 
     @Override
-    public boolean hasChannelDemand() {
+    public int getChannelDemand() {
         IGridNode node = getMainNode().getNode();
-        if (connectionType != ConnectionType.AS_RECEIVER || node == null) return false;
-        return AECSGridHelper.hasDeviceBehindCables(node.getInWorldConnections().values().stream()
-                .map(connection -> connection.getOtherSide(node))
-                .toList());
+        if (level == null || connectionType != ConnectionType.AS_RECEIVER || node == null) return 0;
+
+        List<IGridNode> entries = new ArrayList<>();
+        for (var connection : node.getInWorldConnections().values()) {
+            IGridNode neighbor = connection.getOtherSide(node);
+            if (neighbor != null) entries.add(neighbor);
+        }
+        int demand = AECSGridHelper.countChannelDemandingNodes(node, entries);
+        if (demand <= 0) return 0;
+        if (expectedChannels == UNLIMITED_CHANNELS) return demand;
+        return Math.min(demand, Math.max(0, expectedChannels));
     }
 
     public void changeExpectedChannels(int delta) {
@@ -224,9 +258,10 @@ public class EnderBroadcasterBlockEntity extends AENetworkedComponentBlockEntity
     // ---------------- 发送端虚拟节点维护 ----------------
 
     /**
-     * 获取我们当前应该创建的虚拟节点数，一般为32 * factor
+     * 获取发送端本地理论上限，一般为32 * factor * 相邻控制器面数。
+     * 这只作为节点容量上限，不再直接等价于实际占用的虚拟节点数。
      */
-    private int computeSenderVirtualNodeTarget() {
+    private int computeSenderCapacityCap() {
         ChannelMode mode = AEConfig.instance().getChannelMode();
         if (mode == ChannelMode.INFINITE) {
             return 0;
@@ -234,7 +269,7 @@ public class EnderBroadcasterBlockEntity extends AENetworkedComponentBlockEntity
 
         int desired = Math.max(0, 32 * mode.getCableCapacityFactor());
 
-        // 接收端紧贴控制器，则还要乘上控制器数量，以模拟接收多面频道功能
+        // 紧贴控制器时按相邻控制器面数扩展，以模拟多面频道功能
         if (level != null) {
             int controlSide = 0;
             for (Direction direction : Direction.values()) {
@@ -248,7 +283,7 @@ public class EnderBroadcasterBlockEntity extends AENetworkedComponentBlockEntity
     }
 
     /**
-     * 确保BE链接到足够多的虚拟节点
+     * 按当前请求量维护虚拟节点；请求量为 0 时不占用任何频道。
      */
     private void ensureSenderVirtualNodes() {
         if (level == null || level.isClientSide()) {
@@ -260,11 +295,19 @@ public class EnderBroadcasterBlockEntity extends AENetworkedComponentBlockEntity
             return;
         }
 
-        int target = computeSenderVirtualNodeTarget();
-        if (target <= 0) {
+        int capacityCap = computeSenderCapacityCap();
+        if (capacityCap <= 0) {
             destroySenderVirtualNodes();
+            setEnabledCustomChannel(false);
+            setMaxChannels(0);
             return;
         }
+
+        // 自定义上限只决定节点最多能承载多少频道，真正占用由下面的虚拟节点数量决定
+        setEnabledCustomChannel(true);
+        setMaxChannels(capacityCap);
+        senderRequestedChannels = Math.clamp(senderRequestedChannels, 0, capacityCap);
+        int target = senderRequestedChannels;
 
         // 目标数量没变且节点都 ready：不动
         if (target == virtualSenderNodeTarget && virtualSenderNodes.size() == target) {
@@ -282,6 +325,9 @@ public class EnderBroadcasterBlockEntity extends AENetworkedComponentBlockEntity
 
         destroySenderVirtualNodes();
         virtualSenderNodeTarget = target;
+        if (target <= 0) {
+            return;
+        }
 
         // 用本机的主节点作为锚点
         IGridNode anchor = getMainNode().getNode();
@@ -289,10 +335,6 @@ public class EnderBroadcasterBlockEntity extends AENetworkedComponentBlockEntity
             // 主节点还没准备好
             return;
         }
-
-        // 在实际链接之前，打开自定义频道量并指定最大数量
-        setEnabledCustomChannel(true);
-        setMaxChannels(target);
 
         for (int i = 0; i < target; i++) {
             IManagedGridNode virtualManagedNode = GridHelper.createManagedNode(this, VIRTUAL_NODE_LISTENER)
@@ -352,6 +394,17 @@ public class EnderBroadcasterBlockEntity extends AENetworkedComponentBlockEntity
         this.needRecountVirtualSenderNodes = true;
     }
 
+    private void recountSucceedVirtualSenderNodesNow() {
+        this.needRecountVirtualSenderNodes = false;
+        int succeed = countSucceedVirtualSenderNodes();
+        if (this.succeedVirtualSenderNodes != succeed) {
+            this.succeedVirtualSenderNodes = succeed;
+            if (this.connectionType == ConnectionType.AS_SENDER) {
+                this.markBandRuntimeDirty();
+            }
+        }
+    }
+
     // ---------------- 连接逻辑（纯数据 declared + 运行时 online/offline） ----------------
 
     /**
@@ -391,6 +444,7 @@ public class EnderBroadcasterBlockEntity extends AENetworkedComponentBlockEntity
             newBand.undeclareReceiver(globalPos);
 
             this.connectionType = ConnectionType.AS_SENDER;
+            this.senderRequestedChannels = 0;
             ensureSenderVirtualNodes();
 
             IGridNode node = getMainNode().getNode();
@@ -402,6 +456,7 @@ public class EnderBroadcasterBlockEntity extends AENetworkedComponentBlockEntity
             newBand.undeclareSender(globalPos);
 
             destroySenderVirtualNodes();
+            this.senderRequestedChannels = 0;
             setEnabledCustomChannel(true);
             setMaxChannels(0);
 
@@ -427,6 +482,7 @@ public class EnderBroadcasterBlockEntity extends AENetworkedComponentBlockEntity
 
         // 无论如何先清掉 sender 虚拟节点
         destroySenderVirtualNodes();
+        senderRequestedChannels = 0;
 
         MinecraftServer server = level.getServer();
         if (server == null) return;
@@ -477,6 +533,7 @@ public class EnderBroadcasterBlockEntity extends AENetworkedComponentBlockEntity
     @Override
     public void onChunkUnloaded() {
         destroySenderVirtualNodes();
+        senderRequestedChannels = 0;
 
         if (level != null && !level.isClientSide() && !bandId.isEmpty() && connectionType != ConnectionType.NO_CONNECTION) {
             MinecraftServer server = level.getServer();
@@ -507,6 +564,7 @@ public class EnderBroadcasterBlockEntity extends AENetworkedComponentBlockEntity
         if (bandId.isEmpty() || connectionType == ConnectionType.NO_CONNECTION) {
             setEnabledCustomChannel(false);
             destroySenderVirtualNodes();
+            senderRequestedChannels = 0;
             return;
         }
 
@@ -517,6 +575,7 @@ public class EnderBroadcasterBlockEntity extends AENetworkedComponentBlockEntity
         if (band == null) {
             setEnabledCustomChannel(false);
             destroySenderVirtualNodes();
+            senderRequestedChannels = 0;
             return;
         }
 
@@ -536,6 +595,7 @@ public class EnderBroadcasterBlockEntity extends AENetworkedComponentBlockEntity
             band.declareSender(gp);
             band.undeclareReceiver(gp);
 
+            senderRequestedChannels = 0;
             ensureSenderVirtualNodes();
             band.onSenderOnline(server, gp, node);
         }

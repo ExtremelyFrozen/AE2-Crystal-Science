@@ -89,6 +89,8 @@ public class AECSTags {
         public static final TagKey<Item> GEM_RESONATING = tag("gems/resonating");
         public static final TagKey<Item> GEM_SKY_STONE_CRYSTAL = tag("gems/sky_stone_crystal");
         public static final TagKey<Item> GEM_ENDER_QUARTZ = tag("gems/ender_quartz");
+        public static final TagKey<Item> GEM_QUANTUM_CRYSTAL = tag("gems/quantum_crystal");
+        public static final TagKey<Item> GEM_LINK_CRYSTAL = tag("gems/link_crystal");
         public static final TagKey<Item> GEM_DATA_CRYSTAL = tag("gems/data_crystal");
         public static final TagKey<Item> GEM_LATTRA_CRYSTAL = tag("gems/lattra_crystal");
 

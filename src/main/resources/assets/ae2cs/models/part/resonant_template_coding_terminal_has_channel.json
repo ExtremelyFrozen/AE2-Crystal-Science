@@ -1,0 +1,39 @@
+{
+  "textures": {
+    "lightsBright": "ae2cs:part/resonant_template_coding_terminal/bright_lit",
+    "lightsMedium": "ae2cs:part/resonant_template_coding_terminal/medium_lit",
+    "lightsDark": "ae2cs:part/resonant_template_coding_terminal/dark_lit"
+  },
+  "elements": [
+    {
+      "from": [2, 2, 0],
+      "to": [14, 14, 2],
+      "faces": {
+        "north": {
+          "texture": "#lightsBright",
+          "neoforge_data": { "block_light": 15, "sky_light": 15 }
+        }
+      }
+    },
+    {
+      "from": [2, 2, 0],
+      "to": [14, 14, 2],
+      "faces": {
+        "north": {
+          "texture": "#lightsMedium",
+          "neoforge_data": { "block_light": 15, "sky_light": 15 }
+        }
+      }
+    },
+    {
+      "from": [2, 2, 0],
+      "to": [14, 14, 2],
+      "faces": {
+        "north": {
+          "texture": "#lightsDark",
+          "neoforge_data": { "block_light": 15, "sky_light": 15 }
+        }
+      }
+    }
+  ]
+}

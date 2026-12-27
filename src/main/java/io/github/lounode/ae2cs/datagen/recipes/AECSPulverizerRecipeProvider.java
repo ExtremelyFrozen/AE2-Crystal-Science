@@ -64,11 +64,11 @@ public class AECSPulverizerRecipeProvider extends AECSRecipeProvider {
                 .save(recipeOutput);
 
         CrystalPulverizerRecipeBuilder.pulverizing(AECSItems.QUANTUM_CRYSTAL_DUST, 1, 8000)
-                .require(AECSTags.Items.PURE_QUANTUM_CRYSTAL, 1)
+                .require(AECSTags.Items.GEM_QUANTUM_CRYSTAL, 1)
                 .save(recipeOutput, "quantum_crystal_dust_from_crystal");
 
         CrystalPulverizerRecipeBuilder.pulverizing(AECSItems.LINK_CRYSTAL_DUST, 1, 8000)
-                .require(AECSTags.Items.PURE_LINK_CRYSTAL, 1)
+                .require(AECSTags.Items.GEM_LINK_CRYSTAL, 1)
                 .save(recipeOutput, "link_crystal_dust_from_crystal");
 
         CrystalPulverizerRecipeBuilder.pulverizing(Blocks.COBBLESTONE, 1, 8000)

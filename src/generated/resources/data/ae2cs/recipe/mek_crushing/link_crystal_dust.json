@@ -8,7 +8,7 @@
   "type": "mekanism:crushing",
   "input": {
     "count": 1,
-    "tag": "ae2cs:pure_crystal/link_crystal"
+    "tag": "c:gems/link_crystal"
   },
   "output": {
     "count": 1,

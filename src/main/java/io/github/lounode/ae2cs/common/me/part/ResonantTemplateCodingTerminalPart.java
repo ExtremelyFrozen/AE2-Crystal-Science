@@ -44,10 +44,14 @@ public class ResonantTemplateCodingTerminalPart extends PatternEncodingTerminalP
     public static final ResourceLocation MODEL_OFF = AE2CrystalScience.makeId("part/resonant_template_coding_terminal_off");
     @PartModels
     public static final ResourceLocation MODEL_ON = AE2CrystalScience.makeId("part/resonant_template_coding_terminal_on");
+    @PartModels
+    public static final ResourceLocation MODEL_HAS_CHANNEL = AE2CrystalScience.makeId(
+            "part/resonant_template_coding_terminal_has_channel");
 
     public static final IPartModel MODELS_OFF = new PartModel(MODEL_BASE_RES, MODEL_OFF, MODEL_STATUS_OFF);
     public static final IPartModel MODELS_ON = new PartModel(MODEL_BASE_RES, MODEL_ON, MODEL_STATUS_ON);
-    public static final IPartModel MODELS_HAS_CHANNEL = new PartModel(MODEL_BASE_RES, MODEL_ON, MODEL_STATUS_HAS_CHANNEL);
+    public static final IPartModel MODELS_HAS_CHANNEL = new PartModel(
+            MODEL_BASE_RES, MODEL_HAS_CHANNEL, MODEL_STATUS_HAS_CHANNEL);
 
     private boolean pullRecipeInputsToRealGrid;
     private boolean pulledAnvilMode;

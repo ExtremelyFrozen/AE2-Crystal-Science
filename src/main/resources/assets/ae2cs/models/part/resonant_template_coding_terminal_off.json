@@ -1,8 +1,36 @@
 {
-  "parent": "ae2:part/display_off",
   "textures": {
     "lightsBright": "ae2cs:part/resonant_template_coding_terminal/bright",
     "lightsMedium": "ae2cs:part/resonant_template_coding_terminal/medium",
     "lightsDark": "ae2cs:part/resonant_template_coding_terminal/dark"
-  }
+  },
+  "elements": [
+    {
+      "from": [2, 2, 0],
+      "to": [14, 14, 2],
+      "faces": {
+        "north": {
+          "texture": "#lightsBright"
+        }
+      }
+    },
+    {
+      "from": [2, 2, 0],
+      "to": [14, 14, 2],
+      "faces": {
+        "north": {
+          "texture": "#lightsMedium"
+        }
+      }
+    },
+    {
+      "from": [2, 2, 0],
+      "to": [14, 14, 2],
+      "faces": {
+        "north": {
+          "texture": "#lightsDark"
+        }
+      }
+    }
+  ]
 }
