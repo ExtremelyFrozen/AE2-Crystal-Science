@@ -275,15 +275,28 @@ public class EnderBroadcasterBlockEntity extends AENetworkedComponentBlockEntity
         }
 
         // 紧贴控制器时按相邻控制器面数扩展，以模拟多面频道功能；
-        // 模组控制器通过各自独立的 Mixin 注入 AECSInjectedControllerBlock 参与计数
+        // 模组控制器通过各自独立的 Mixin 注入 AECSInjectedControllerBlock 参与计数。
+        // 共享频道池控制器按整池容量取最大值，不与相邻面累加。
         long desired = 0;
+        long sharedPoolCapacity = 0;
         boolean foundControllerFace = false;
         for (Direction direction : Direction.values()) {
-            BlockState state = level.getBlockState(worldPosition.relative(direction));
+            BlockPos neighborPos = worldPosition.relative(direction);
+            BlockState state = level.getBlockState(neighborPos);
             Block block = state.getBlock();
             if (block instanceof AECSInjectedControllerBlock compat) {
-                foundControllerFace = true;
-                desired += Math.max(0, compat.ae2cs$getControllerChannelContribution(mode));
+                if (compat.ae2cs$providesSharedChannelPool()) {
+                    int capacity = compat.ae2cs$getSharedChannelPoolCapacity(mode, level, neighborPos,
+                            direction.getOpposite());
+                    if (capacity < 0) continue;
+                    foundControllerFace = true;
+                    sharedPoolCapacity = Math.max(sharedPoolCapacity, capacity);
+                } else {
+                    int contribution = compat.ae2cs$getControllerChannelContribution(mode);
+                    if (contribution < 0) continue;
+                    foundControllerFace = true;
+                    desired += contribution;
+                }
             } else if (block == AEBlocks.CONTROLLER.block()) {
                 foundControllerFace = true;
                 desired += base;
@@ -293,6 +306,7 @@ public class EnderBroadcasterBlockEntity extends AENetworkedComponentBlockEntity
         if (!foundControllerFace) {
             desired = base;
         }
+        desired = Math.max(desired, sharedPoolCapacity);
         return (int) Math.min(desired, VIRTUAL_SENDER_NODE_HARD_CAP);
     }
 
