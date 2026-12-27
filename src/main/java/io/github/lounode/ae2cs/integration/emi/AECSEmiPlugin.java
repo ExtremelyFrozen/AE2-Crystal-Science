@@ -1,7 +1,6 @@
 package io.github.lounode.ae2cs.integration.emi;
 
 import io.github.lounode.ae2cs.common.init.AECSBlocks;
-import io.github.lounode.ae2cs.common.init.AECSItems;
 import io.github.lounode.ae2cs.common.init.AECSMenus;
 import io.github.lounode.ae2cs.common.init.AECSRecipeTypes;
 
@@ -98,9 +97,9 @@ public class AECSEmiPlugin implements EmiPlugin {
         registry.addCategory(CrystalGrowthCategory.RECIPE_TYPE);
         registry.addWorkstation(CrystalGrowthCategory.RECIPE_TYPE, EmiStack.of(AECSBlocks.CRYSTAL_GROWTH_CHAMBER_BLOCK));
         registry.addWorkstation(CrystalGrowthCategory.RECIPE_TYPE, EmiStack.of(Fluids.WATER));
-        AECSItems.getCrystalSeeds()
+        registry.getRecipeManager().getAllRecipesFor(AECSRecipeTypes.CRYSTAL_GROWTH.get())
                 .stream()
-                .map(crystalSeedItemDeferredItem -> new CrystalGrowthCategory(crystalSeedItemDeferredItem.get()))
+                .map(CrystalGrowthCategory::new)
                 .forEach(registry::addRecipe);
     }
 }

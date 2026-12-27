@@ -104,24 +104,24 @@ public class AECSItems {
     public static final DeferredItem<PureCrystalItem> PURE_LATTRA_CRYSTAL = registerPureCrystalItem(AECSItemIds.PURE_LATTRA_CRYSTAL,
             () -> new PureCrystalItem(defaultBuilder(), 2200d, 2400));
 
-    public static final DeferredItem<CrystalSeedItem> CERTUS_QUARTZ_SEED = registerCrystalSeedItem(AECSItemIds.CERTUS_QUARTZ_SEED, () -> new CrystalSeedItem(defaultBuilder(), PURE_CERTUS_QUARTZ_CRYSTAL));
-    public static final DeferredItem<CrystalSeedItem> FLUIX_CRYSTAL_SEED = registerCrystalSeedItem(AECSItemIds.FLUIX_CRYSTAL_SEED, () -> new CrystalSeedItem(defaultBuilder(), PURE_FLUIX_CRYSTAL));
-    public static final DeferredItem<CrystalSeedItem> NETHER_QUARTZ_SEED = registerCrystalSeedItem(AECSItemIds.NETHER_QUARTZ_SEED, () -> new CrystalSeedItem(defaultBuilder(), PURE_NETHER_QUARTZ_CRYSTAL));
-    public static final DeferredItem<CrystalSeedItem> ENDER_QUARTZ_SEED = registerCrystalSeedItem(AECSItemIds.ENDER_QUARTZ_SEED, () -> new CrystalSeedItem(defaultBuilder(), PURE_ENDER_QUARTZ));
-    public static final DeferredItem<CrystalSeedItem> METEOR_SEED = registerCrystalSeedItem(AECSItemIds.METEOR_SEED, () -> new CrystalSeedItem(defaultBuilder(), PURE_METEOR_CRYSTAL));
-    public static final DeferredItem<CrystalSeedItem> RESONATING_SEED = registerCrystalSeedItem(AECSItemIds.RESONATING_SEED, () -> new CrystalSeedItem(defaultBuilder(), PURE_RESONATING_CRYSTAL));
-    public static final DeferredItem<CrystalSeedItem> ENTRO_CRYSTAL_SEED = registerCrystalSeedItem(AECSItemIds.ENTRO_CRYSTAL_SEED, () -> new CrystalSeedItem(defaultBuilder(), PURE_ENTRO_CRYSTAL));
-    public static final DeferredItem<CrystalSeedItem> REDSTONE_CRYSTAL_SEED = registerCrystalSeedItem(AECSItemIds.REDSTONE_CRYSTAL_SEED, () -> new CrystalSeedItem(defaultBuilder(), PURE_REDSTONE_CRYSTAL));
-    public static final DeferredItem<CrystalSeedItem> QUANTUM_CRYSTAL_SEED = registerCrystalSeedItem(AECSItemIds.QUANTUM_CRYSTAL_SEED, () -> new CrystalSeedItem(defaultBuilder(), PURE_QUANTUM_CRYSTAL));
-    public static final DeferredItem<CrystalSeedItem> ROSE_QUARTZ_SEED = registerCrystalSeedItem(AECSItemIds.ROSE_QUARTZ_SEED, () -> new CrystalSeedItem(defaultBuilder(), PURE_ROSE_QUARTZ));
-    public static final DeferredItem<CrystalSeedItem> IRRADIATED_SEED = registerCrystalSeedItem(AECSItemIds.IRRADIATED_SEED, () -> new CrystalSeedItem(defaultBuilder(), PURE_IRRADIATED_CRYSTAL));
-    public static final DeferredItem<CrystalSeedItem> EMBER_SEED = registerCrystalSeedItem(AECSItemIds.EMBER_SEED, () -> new CrystalSeedItem(defaultBuilder(), PURE_EMBER_CRYSTAL));
-    public static final DeferredItem<CrystalSeedItem> LINK_CRYSTAL_SEED = registerCrystalSeedItem(AECSItemIds.LINK_CRYSTAL_SEED, () -> new CrystalSeedItem(defaultBuilder(), PURE_LINK_CRYSTAL));
-    public static final DeferredItem<CrystalSeedItem> OVERLOAD_CRYSTAL_SEED = registerCrystalSeedItem(AECSItemIds.OVERLOAD_CRYSTAL_SEED, () -> new CrystalSeedItem(defaultBuilder(), PURE_OVERLOAD_CRYSTAL));
-    public static final DeferredItem<CrystalSeedItem> DATA_CRYSTAL_SEED = registerCrystalSeedItem(AECSItemIds.DATA_CRYSTAL_SEED, () -> new CrystalSeedItem(defaultBuilder(), PURE_DATA_CRYSTAL));
-    public static final DeferredItem<CrystalSeedItem> ENERGIZED_FLUIX_CRYSTAL_SEED = registerCrystalSeedItem(AECSItemIds.ENERGIZED_FLUIX_CRYSTAL_SEED, () -> new CrystalSeedItem(defaultBuilder(), PURE_ENERGIZED_FLUIX_CRYSTAL));
-    public static final DeferredItem<CrystalSeedItem> ENERGIZED_CERTUS_QUARTZ_SEED = registerCrystalSeedItem(AECSItemIds.ENERGIZED_CERTUS_QUARTZ_SEED, () -> new CrystalSeedItem(defaultBuilder(), PURE_ENERGIZED_CERTUS_QUARTZ_CRYSTAL));
-    public static final DeferredItem<CrystalSeedItem> LATTRA_CRYSTAL_SEED = registerCrystalSeedItem(AECSItemIds.LATTRA_CRYSTAL_SEED, () -> new CrystalSeedItem(defaultBuilder(), PURE_LATTRA_CRYSTAL));
+    public static final DeferredItem<CrystalSeedItem> CERTUS_QUARTZ_SEED = registerCrystalSeedItem(AECSItemIds.CERTUS_QUARTZ_SEED, () -> new CrystalSeedItem(defaultBuilder()));
+    public static final DeferredItem<CrystalSeedItem> FLUIX_CRYSTAL_SEED = registerCrystalSeedItem(AECSItemIds.FLUIX_CRYSTAL_SEED, () -> new CrystalSeedItem(defaultBuilder()));
+    public static final DeferredItem<CrystalSeedItem> NETHER_QUARTZ_SEED = registerCrystalSeedItem(AECSItemIds.NETHER_QUARTZ_SEED, () -> new CrystalSeedItem(defaultBuilder()));
+    public static final DeferredItem<CrystalSeedItem> ENDER_QUARTZ_SEED = registerCrystalSeedItem(AECSItemIds.ENDER_QUARTZ_SEED, () -> new CrystalSeedItem(defaultBuilder()));
+    public static final DeferredItem<CrystalSeedItem> METEOR_SEED = registerCrystalSeedItem(AECSItemIds.METEOR_SEED, () -> new CrystalSeedItem(defaultBuilder()));
+    public static final DeferredItem<CrystalSeedItem> RESONATING_SEED = registerCrystalSeedItem(AECSItemIds.RESONATING_SEED, () -> new CrystalSeedItem(defaultBuilder()));
+    public static final DeferredItem<CrystalSeedItem> ENTRO_CRYSTAL_SEED = registerCrystalSeedItem(AECSItemIds.ENTRO_CRYSTAL_SEED, () -> new CrystalSeedItem(defaultBuilder()));
+    public static final DeferredItem<CrystalSeedItem> REDSTONE_CRYSTAL_SEED = registerCrystalSeedItem(AECSItemIds.REDSTONE_CRYSTAL_SEED, () -> new CrystalSeedItem(defaultBuilder()));
+    public static final DeferredItem<CrystalSeedItem> QUANTUM_CRYSTAL_SEED = registerCrystalSeedItem(AECSItemIds.QUANTUM_CRYSTAL_SEED, () -> new CrystalSeedItem(defaultBuilder()));
+    public static final DeferredItem<CrystalSeedItem> ROSE_QUARTZ_SEED = registerCrystalSeedItem(AECSItemIds.ROSE_QUARTZ_SEED, () -> new CrystalSeedItem(defaultBuilder()));
+    public static final DeferredItem<CrystalSeedItem> IRRADIATED_SEED = registerCrystalSeedItem(AECSItemIds.IRRADIATED_SEED, () -> new CrystalSeedItem(defaultBuilder()));
+    public static final DeferredItem<CrystalSeedItem> EMBER_SEED = registerCrystalSeedItem(AECSItemIds.EMBER_SEED, () -> new CrystalSeedItem(defaultBuilder()));
+    public static final DeferredItem<CrystalSeedItem> LINK_CRYSTAL_SEED = registerCrystalSeedItem(AECSItemIds.LINK_CRYSTAL_SEED, () -> new CrystalSeedItem(defaultBuilder()));
+    public static final DeferredItem<CrystalSeedItem> OVERLOAD_CRYSTAL_SEED = registerCrystalSeedItem(AECSItemIds.OVERLOAD_CRYSTAL_SEED, () -> new CrystalSeedItem(defaultBuilder()));
+    public static final DeferredItem<CrystalSeedItem> DATA_CRYSTAL_SEED = registerCrystalSeedItem(AECSItemIds.DATA_CRYSTAL_SEED, () -> new CrystalSeedItem(defaultBuilder()));
+    public static final DeferredItem<CrystalSeedItem> ENERGIZED_FLUIX_CRYSTAL_SEED = registerCrystalSeedItem(AECSItemIds.ENERGIZED_FLUIX_CRYSTAL_SEED, () -> new CrystalSeedItem(defaultBuilder()));
+    public static final DeferredItem<CrystalSeedItem> ENERGIZED_CERTUS_QUARTZ_SEED = registerCrystalSeedItem(AECSItemIds.ENERGIZED_CERTUS_QUARTZ_SEED, () -> new CrystalSeedItem(defaultBuilder()));
+    public static final DeferredItem<CrystalSeedItem> LATTRA_CRYSTAL_SEED = registerCrystalSeedItem(AECSItemIds.LATTRA_CRYSTAL_SEED, () -> new CrystalSeedItem(defaultBuilder()));
 
     public static final DeferredItem<Item> NETHER_QUARTZ_DUST = registerOtherItem(AECSItemIds.NETHER_QUARTZ_DUST, () -> new Item(defaultBuilder()));
     public static final DeferredItem<Item> RESONATING_DUST = registerOtherItem(AECSItemIds.RESONATING_DUST, () -> new Item(defaultBuilder()));

@@ -112,12 +112,12 @@ public class EnderEmitterBlockEntity extends AENetworkedBlockEntity implements S
     private int retryCountdown;
     private boolean needsScan;
     private boolean active;
-    private boolean autoMode = true;
-    private boolean allowAutoLinkCableLike = true;
+    private boolean autoMode = false;
+    private boolean allowAutoLinkCableLike = false;
     private boolean showLinkStatus;
     private String bandId = "";
     private int expectedChannels = DEFAULT_EXPECTED_CHANNELS;
-    private boolean channelDemand;
+    private int channelDemand;
     private int customMaxChannels;
     private boolean enabledCustomChannel;
     private int bandUsedChannelsForClient;
@@ -136,8 +136,8 @@ public class EnderEmitterBlockEntity extends AENetworkedBlockEntity implements S
                     .setTagName("input_" + side.getSerializedName()));
         }
         configManager = IConfigManager.builder(this::onConfigChanged)
-                .registerSetting(AECSSettings.AUTO_LINK_MODE, AutoLinkMode.ENABLE)
-                .registerSetting(AECSSettings.AUTO_LINK_CABLE_MODE, AutoLinkCableMode.ENABLE)
+                .registerSetting(AECSSettings.AUTO_LINK_MODE, AutoLinkMode.DISABLE)
+                .registerSetting(AECSSettings.AUTO_LINK_CABLE_MODE, AutoLinkCableMode.DISABLE)
                 .registerSetting(AECSSettings.SHOW_RANGE_MODE, ShowRangeMode.HIDE_RANGE)
                 .build();
     }
@@ -307,12 +307,17 @@ public class EnderEmitterBlockEntity extends AENetworkedBlockEntity implements S
     }
 
     @Override
-    public boolean hasChannelDemand() {
-        if (level == null || !isConnectedToBand()) return false;
-        return AECSGridHelper.hasDeviceBehindCables(Stream.concat(linkedPositions.stream(), pendingLinkPositions.stream())
+    public int getChannelDemand() {
+        if (level == null || !isConnectedToBand()) return 0;
+
+        List<IGridNode> entries = Stream.concat(linkedPositions.stream(), pendingLinkPositions.stream())
                 .filter(level::isLoaded)
                 .flatMap(pos -> getConnectableNodes(level, pos).stream())
-                .toList());
+                .toList();
+        int demand = AECSGridHelper.countChannelDemandingNodes(getMainNode().getNode(), entries);
+        if (demand <= 0) return 0;
+        if (expectedChannels == UNLIMITED_CHANNELS) return demand;
+        return Math.min(demand, Math.max(0, expectedChannels));
     }
 
     public List<IGridNode> getDownstreamNodes(IGridNode input) {
@@ -491,7 +496,7 @@ public class EnderEmitterBlockEntity extends AENetworkedBlockEntity implements S
             setChanged();
             markForClientUpdate();
         }
-        boolean nextDemand = isConnectedToBand() && hasChannelDemand();
+        int nextDemand = isConnectedToBand() ? getChannelDemand() : 0;
         if (channelDemand != nextDemand) {
             channelDemand = nextDemand;
             markBandRuntimeDirty();

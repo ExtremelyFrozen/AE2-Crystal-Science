@@ -507,6 +507,8 @@
 "ae2cs.integration.jei.recipe_category.crystal_pulverizer": "粉砕",
 "ae2cs.integration.jei.recipe_category.pulse_centrifuge": "パルス遠心分離",
 "ae2cs.integration.jei.recipe_category.crystal_growth": "水晶成長",
+"ae2cs.integration.jei.crystal_growth.ticks": "成長時間：%s ティック",
+"ae2cs.integration.jei.crystal_growth.stage": "段階 %s%%：%s",
 "item.ae2cs.resonant_template_coding_terminal_part": "共振クラフトエンコード端末",
 "gui.ae2cs.resonant_crafting_encoding_terminal": "共振クラフトエンコード端末",
 "ae2cs.menu.resonant_template_coding_terminal.encode_resonating_pattern.on": "現在：共振パターンエンコード",

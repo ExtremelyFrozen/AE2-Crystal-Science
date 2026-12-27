@@ -1,0 +1,11 @@
+{
+  "type": "ae2cs:crystal_growth",
+  "ingredient": {
+    "item": "ae2cs:irradiated_seed"
+  },
+  "result": {
+    "count": 1,
+    "id": "ae2cs:purified_irradiated_crystal"
+  },
+  "ticks": 600
+}

@@ -4,12 +4,13 @@ import io.github.lounode.ae2cs.AE2CrystalScience.Mods;
 import io.github.lounode.ae2cs.api.cap.ProvideCaps;
 import io.github.lounode.ae2cs.api.submenu.CustomReturnableSubMenuHost;
 import io.github.lounode.ae2cs.common.init.*;
-import io.github.lounode.ae2cs.common.item.CrystalSeedItem;
 import io.github.lounode.ae2cs.common.machine.MachineEnergyModel;
 import io.github.lounode.ae2cs.common.machine.component.AppEngInvComponent;
 import io.github.lounode.ae2cs.common.machine.component.InvPort;
 import io.github.lounode.ae2cs.common.machine.component.SideConfigComponent;
+import io.github.lounode.ae2cs.common.recipe.crystal_growth.CrystalGrowthRules;
 import io.github.lounode.ae2cs.integration.dataenergistics.production.CrystalScienceProduction;
+import io.github.lounode.ae2cs.integration.growthaccelerator.GrowthAcceleratorCompat;
 
 import appeng.api.config.AccessRestriction;
 import appeng.api.config.Actionable;
@@ -61,7 +62,7 @@ public class CrystalGrowthChamberBlockEntity extends AENetworkedSelfPoweredBlock
     private static final int growthProgressPerSpeedCard = 1;
 
     /**
-     * 周围每个催生器提供的生长值
+     * 周围每个催生器提供的生长值，兼容拓展模组时按档位加权
      */
     private static final int growthProgressPerGrowth = 1;
 
@@ -71,7 +72,7 @@ public class CrystalGrowthChamberBlockEntity extends AENetworkedSelfPoweredBlock
     private static final double energyPerGrowth = 100;
 
     /**
-     * 周围六个方向晶体催生器的数量
+     * 周围六个方向晶体催生器累计提供的生长值
      */
     private int growthNum = 0;
 
@@ -124,7 +125,7 @@ public class CrystalGrowthChamberBlockEntity extends AENetworkedSelfPoweredBlock
             // 这里限定只允许水晶种子进入，但不限制输出，以便UI中能手动拿取任意物品
             @Override
             public boolean allowInsert(InternalInventory inv, int slot, ItemStack stack) {
-                return stack != null && !stack.isEmpty() && (accelerator ? isAcceleratorInput(stack) : stack.is(AECSTags.Items.CRYSTAL_SEEDS));
+                return stack != null && !stack.isEmpty() && (accelerator ? isAcceleratorInput(stack) : CrystalGrowthRules.canEnterGrowthSlot(level, stack));
             }
         });
 
@@ -132,12 +133,12 @@ public class CrystalGrowthChamberBlockEntity extends AENetworkedSelfPoweredBlock
 
             @Override
             public boolean allowInsert(InternalInventory inv, int slot, ItemStack stack) {
-                return stack != null && !stack.isEmpty() && (accelerator ? isAcceleratorInput(stack) : stack.is(AECSTags.Items.CRYSTAL_SEEDS));
+                return stack != null && !stack.isEmpty() && (accelerator ? isAcceleratorInput(stack) : CrystalGrowthRules.canEnterGrowthSlot(level, stack));
             }
 
             @Override
             public boolean allowExtract(InternalInventory inv, int slot, int amount) {
-                return accelerator || inv.getStackInSlot(slot).is(AECSTags.Items.PURE_CRYSTAL);
+                return accelerator || !CrystalGrowthRules.isGrowable(level, inv.getStackInSlot(slot));
             }
         });
 
@@ -314,11 +315,11 @@ public class CrystalGrowthChamberBlockEntity extends AENetworkedSelfPoweredBlock
         boolean worked = false;
         for (int i = 0; i < getInternalInventory().size(); ++i) {
             ItemStack stack = getInternalInventory().getStackInSlot(i);
-            if (stack.isEmpty() || !stack.is(AECSTags.Items.CRYSTAL_SEEDS)) continue;
+            if (stack.isEmpty() || !CrystalGrowthRules.isGrowable(level, stack)) continue;
 
             worked = true;
-            ItemStack result = CrystalSeedItem.grow(stack, growthTick * 10);
-            if (Mods.DATA_ENERGISTICS.isLoaded() && result.getItem() != stack.getItem()) {
+            ItemStack result = CrystalGrowthRules.grow(level, stack, growthTick * 10);
+            if (Mods.DATA_ENERGISTICS.isLoaded() && result.getItem() != stack.getItem() && !result.has(AECSDataComponents.GROW_RECIPE)) {
                 result = CrystalScienceProduction.boost(result, upgrades);
             }
             getInternalInventory().setItemDirect(i, result);
@@ -675,20 +676,27 @@ public class CrystalGrowthChamberBlockEntity extends AENetworkedSelfPoweredBlock
     }
 
     /**
-     * 设置周围晶体催生器的数量
+     * 汇总周围晶体催生器提供的生长值
      */
     public void updateGrowthNum() {
         if (level == null || level.isClientSide) return;
 
         growthNum = 0;
+        boolean boostedCounted = false;
         for (Direction dir : Direction.values()) {
-            BlockState state = level.getBlockState(getBlockPos().relative(dir));
-            if (state.getBlock() == AEBlocks.GROWTH_ACCELERATOR.block()) {
-                growthNum++;
-            } else if (level.getBlockEntity(getBlockPos().relative(dir)) instanceof IUpgradeableObject upgradeableObject) {
+            BlockPos neighborPos = getBlockPos().relative(dir);
+            BlockState state = level.getBlockState(neighborPos);
+            int acceleratorValue = GrowthAcceleratorCompat.growthValue(state);
+            if (acceleratorValue > 0) {
+                if (GrowthAcceleratorCompat.isSinglePerTarget(state)) {
+                    if (boostedCounted) continue;
+                    boostedCounted = true;
+                }
+                growthNum += acceleratorValue;
+            } else if (level.getBlockEntity(neighborPos) instanceof IUpgradeableObject upgradeableObject) {
                 if (upgradeableObject.isUpgradedWith(AECSItems.crystalGrowthCard))
                     growthNum++;
-            } else if (level.getBlockEntity(getBlockPos().relative(dir)) instanceof CableBusBlockEntity cabe) {
+            } else if (level.getBlockEntity(neighborPos) instanceof CableBusBlockEntity cabe) {
                 if (cabe.getCableBus().getPart(dir.getOpposite()) instanceof IUpgradeableObject upgradeableObject &&
                         upgradeableObject.isUpgradedWith(AECSItems.crystalGrowthCard))
                     growthNum++;

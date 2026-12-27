@@ -1,12 +1,45 @@
 {
-  "parent": "minecraft:block/cube",
+  "parent": "minecraft:block/block",
   "textures": {
-    "down": "ae2cs:block/resonating_pulverizer_factory/off/bottom",
-    "east": "ae2cs:block/resonating_pulverizer_factory/off/left",
-    "north": "ae2cs:block/resonating_pulverizer_factory/off/front",
     "particle": "ae2cs:block/resonating_pulverizer_factory/off/front",
-    "south": "ae2cs:block/resonating_pulverizer_factory/off/back",
+    "down": "ae2cs:block/resonating_pulverizer_factory/off/bottom",
     "up": "ae2cs:block/resonating_pulverizer_factory/off/top",
+    "north": "ae2cs:block/resonating_pulverizer_factory/off/front",
+    "south": "ae2cs:block/resonating_pulverizer_factory/off/back",
+    "east": "ae2cs:block/resonating_pulverizer_factory/off/left",
     "west": "ae2cs:block/resonating_pulverizer_factory/off/right"
-  }
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "down": {
+          "texture": "#down",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#up",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#north",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#south",
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#east",
+          "cullface": "east"
+        },
+        "west": {
+          "uv": [16, 0, 0, 16],
+          "texture": "#west",
+          "cullface": "west"
+        }
+      }
+    }
+  ]
 }

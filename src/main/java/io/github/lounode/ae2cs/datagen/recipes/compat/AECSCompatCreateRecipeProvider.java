@@ -16,10 +16,7 @@ import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.ItemLike;
 
-import com.simibubi.create.AllRecipeTypes;
 import com.simibubi.create.api.data.recipe.MechanicalCraftingRecipeBuilder;
-import com.simibubi.create.content.kinetics.saw.CuttingRecipe;
-import com.simibubi.create.content.processing.recipe.StandardProcessingRecipe;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.CompletableFuture;
@@ -50,14 +47,6 @@ public class AECSCompatCreateRecipeProvider extends AECSRecipeProvider {
         PulseCentrifugeRecipeBuilder.separating(polishedRoseQuartz, 64, 51200)
                 .require(AECSItems.PURE_ROSE_QUARTZ, 32)
                 .save(compatOut, "pulse_centrifuge/polished_rose_quartz");
-
-        StandardProcessingRecipe.Serializer<CuttingRecipe> cuttingSerializer = AllRecipeTypes.CUTTING.getSerializer();
-        new StandardProcessingRecipe.Builder<>(cuttingSerializer.factory(),
-                AE2CrystalScience.makeId("mechanical_cutting/polished_rose_quartz_from_pure_rose_quartz"))
-                .require(AECSItems.PURE_ROSE_QUARTZ)
-                .duration(20)
-                .output(polishedRoseQuartz)
-                .build(compatOut);
 
         MechanicalCraftingRecipeBuilder.shapedRecipe(AECSItems.ROSE_QUARTZ_SEED)
                 .patternLine("a")

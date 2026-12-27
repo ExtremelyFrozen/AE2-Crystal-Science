@@ -5,6 +5,7 @@ import io.github.lounode.ae2cs.api.ids.AECSConstants;
 import io.github.lounode.ae2cs.common.recipe.circuit_etcher.CircuitEtcherRecipe;
 import io.github.lounode.ae2cs.common.recipe.crystal_aggregator.CrystalAggregatorRecipe;
 import io.github.lounode.ae2cs.common.recipe.crystal_aggregator.ResonatingAggregatorFactoryRecipe;
+import io.github.lounode.ae2cs.common.recipe.crystal_growth.CrystalGrowthRecipe;
 import io.github.lounode.ae2cs.common.recipe.crystal_infuser.CrystalInfuserRecipe;
 import io.github.lounode.ae2cs.common.recipe.crystal_pulverizer.CrystalPulverizerRecipe;
 import io.github.lounode.ae2cs.common.recipe.pulse_centrifuge.PulseCentrifugeRecipe;
@@ -37,6 +38,9 @@ public class AECSRecipeTypes {
 
     public static final Supplier<RecipeType<PulseCentrifugeRecipe>> PULSE_CENTRIFUGE = RECIPE_TYPES.register("pulse_centrifuge_recipe",
             () -> RecipeType.simple(AE2CrystalScience.makeId("pulse_centrifuge_recipe")));
+
+    public static final Supplier<RecipeType<CrystalGrowthRecipe>> CRYSTAL_GROWTH = RECIPE_TYPES.register("crystal_growth",
+            () -> RecipeType.simple(AE2CrystalScience.makeId("crystal_growth")));
 
     public static void register(IEventBus modEventBus) {
         RECIPE_TYPES.register(modEventBus);

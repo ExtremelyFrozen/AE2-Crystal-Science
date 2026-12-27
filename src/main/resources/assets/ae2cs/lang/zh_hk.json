@@ -515,6 +515,8 @@
   "ae2cs.integration.jei.recipe_category.crystal_pulverizer": "粉碎",
   "ae2cs.integration.jei.recipe_category.pulse_centrifuge": "脈衝離心",
   "ae2cs.integration.jei.recipe_category.crystal_growth": "水晶生長",
+  "ae2cs.integration.jei.crystal_growth.ticks": "生長耗時：%s 刻",
+  "ae2cs.integration.jei.crystal_growth.stage": "階段 %s%%：%s",
   "item.ae2cs.resonant_template_coding_terminal_part": "諧振合成編碼終端",
   "gui.ae2cs.resonant_crafting_encoding_terminal": "諧振合成編碼終端",
   "ae2cs.menu.resonant_template_coding_terminal.encode_resonating_pattern.on": "當前：諧振樣板編碼",

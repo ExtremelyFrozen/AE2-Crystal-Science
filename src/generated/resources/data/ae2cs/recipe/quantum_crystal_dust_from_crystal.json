@@ -3,7 +3,7 @@
   "energy_cost": 8000,
   "input": {
     "count": 1,
-    "tag": "ae2cs:pure_crystal/quantum_crystal"
+    "tag": "c:gems/quantum_crystal"
   },
   "result": {
     "count": 1,

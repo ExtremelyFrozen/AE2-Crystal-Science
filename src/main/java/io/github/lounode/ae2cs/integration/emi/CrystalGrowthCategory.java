@@ -4,20 +4,23 @@ import io.github.lounode.ae2cs.AE2CrystalScience;
 import io.github.lounode.ae2cs.client.gui.icon.AECSBlitter;
 import io.github.lounode.ae2cs.client.gui.widgets.AdvancedProgressBar;
 import io.github.lounode.ae2cs.common.init.AECSBlocks;
-import io.github.lounode.ae2cs.common.item.CrystalSeedItem;
+import io.github.lounode.ae2cs.common.recipe.crystal_growth.CrystalGrowthRecipe;
 
 import appeng.menu.interfaces.IProgressProvider;
 
 import net.minecraft.Util;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.item.crafting.RecipeHolder;
 
 import dev.emi.emi.api.recipe.BasicEmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
+import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class CrystalGrowthCategory extends BasicEmiRecipe {
 
@@ -35,14 +38,16 @@ public class CrystalGrowthCategory extends BasicEmiRecipe {
     private static final int H = 62;
     private static final int ANIM_DURATION_MS = 3_000;
 
+    private final CrystalGrowthRecipe recipe;
     private final AdvancedProgressBar energyRateBar;
     private long animStartMs = -1L;
 
-    public CrystalGrowthCategory(CrystalSeedItem seedItem) {
-        super(RECIPE_TYPE, getGrowthId(seedItem), W, H);
+    public CrystalGrowthCategory(RecipeHolder<CrystalGrowthRecipe> holder) {
+        super(RECIPE_TYPE, holder.id(), W, H);
+        this.recipe = holder.value();
 
-        this.inputs.add(EmiStack.of(seedItem));
-        this.outputs.add(EmiStack.of(seedItem.getGrowTo()));
+        this.inputs.add(EmiIngredient.of(recipe.ingredient(), 1));
+        this.outputs.add(EmiStack.of(recipe.result()));
 
         energyRateBar = new AdvancedProgressBar(new IProgressProvider() {
 
@@ -72,6 +77,14 @@ public class CrystalGrowthCategory extends BasicEmiRecipe {
         int yOut = yIn;
         widgets.addSlot(this.outputs.getFirst(), xOut, yOut).recipeContext(this).drawBack(false);
         widgets.addDrawable(0, 0, 0, 0, energyRateBar::renderWidget);
+
+        List<Component> tooltips = new ArrayList<>();
+        tooltips.add(Component.translatable("ae2cs.integration.jei.crystal_growth.ticks", recipe.ticks()));
+        for (CrystalGrowthRecipe.Stage stage : recipe.stages()) {
+            tooltips.add(Component.translatable("ae2cs.integration.jei.crystal_growth.stage", stage.percent(),
+                    stage.item().getHoverName()));
+        }
+        widgets.addTooltipText(tooltips, xOut, yOut, 18, 18);
     }
 
     private int getAnimMsInCycle() {
@@ -81,13 +94,5 @@ public class CrystalGrowthCategory extends BasicEmiRecipe {
         }
         long elapsed = now - animStartMs;
         return (int) (elapsed % ANIM_DURATION_MS);
-    }
-
-    public static ResourceLocation getGrowthId(CrystalSeedItem item) {
-        return AE2CrystalScience.makeId("/crystal_growth/" + getItemName(item) + "_from_" + getItemName(item.getGrowTo()));
-    }
-
-    protected static String getItemName(ItemLike itemLike) {
-        return BuiltInRegistries.ITEM.getKey(itemLike.asItem()).getPath();
     }
 }

@@ -61,6 +61,8 @@ dependencies {
     localRuntime(forge.modernfix)
     localRuntime(forge.ae2)
     localRuntime(forge.thunderbolt)
+    localRuntime(forge.ae2growthtiers)
+    localRuntime(forge.growthacceleratortiers)
     localRuntime(forge.ldlib)
     localRuntime(forge.glodium)
     localRuntime(forge.geckolib)

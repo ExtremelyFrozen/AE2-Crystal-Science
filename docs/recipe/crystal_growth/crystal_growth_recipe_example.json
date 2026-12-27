@@ -1,0 +1,19 @@
+{
+  "type": "ae2cs:crystal_growth",
+  "ingredient": {
+    "item": "ae2cs:certus_quartz_seed"
+  },
+  "ticks": 600,
+  "stages": [
+    {
+      "percent": 50,
+      "item": {
+        "id": "ae2:charged_certus_quartz_crystal"
+      }
+    }
+  ],
+  "result": {
+    "id": "ae2:quartz_block",
+    "count": 1
+  }
+}

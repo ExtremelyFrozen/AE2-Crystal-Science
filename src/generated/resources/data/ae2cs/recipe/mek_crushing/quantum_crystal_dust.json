@@ -10,7 +10,7 @@
     "type": "neoforge:compound",
     "children": [
       {
-        "tag": "ae2cs:pure_crystal/quantum_crystal"
+        "tag": "c:gems/quantum_crystal"
       },
       {
         "item": "advanced_ae:quantum_alloy"

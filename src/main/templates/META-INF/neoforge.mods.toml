@@ -39,12 +39,33 @@ versionRange="[19.2.8,)"
 ordering="AFTER"
 side="BOTH"
 
+# AE2WTLib: the resonant template coding terminal menu/screen and wireless terminal depend on it.
+[[dependencies.${mod_id}]]
+modId="ae2wtlib"
+type="required"
+versionRange="[19.5.0,)"
+ordering="AFTER"
+side="BOTH"
+
 # Data Energistics: publish the integration handoff in both projects together.
 [[dependencies.${mod_id}]]
 modId="data_energistics"
 type="optional"
 versionRange="[3.4.3,)"
 ordering="AFTER"
+side="BOTH"
+
+# Growth accelerators with tiers
+[[dependencies.${mod_id}]]
+modId="ae2growthtiers"
+type="optional"
+versionRange="*"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="growthacceleratortiers"
+type="optional"
+versionRange="*"
 side="BOTH"
 
 # AE2 JEI Integration

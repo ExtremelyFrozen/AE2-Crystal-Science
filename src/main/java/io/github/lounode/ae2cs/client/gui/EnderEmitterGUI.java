@@ -105,7 +105,7 @@ public class EnderEmitterGUI extends AEBaseScreen<EnderEmitterMenu> {
                     graphics.drawString(font, name, getX() + 4, getY() + (getHeight() - font.lineHeight) / 2,
                             selected ? TEXT_COLOR : 0x626174, false);
                     if (entry.isEncrypted()) {
-                        EnderEmitterTextures.icon(AdaptedAE2Icon.LOCKED).getBlitter()
+                        AdaptedAE2Icon.LOCKED.getBlitter()
                                 .dest(getX() + getWidth() - 14, getY() + (getHeight() - 10) / 2, 10, 10).blit(graphics);
                     }
                 }
@@ -120,8 +120,8 @@ public class EnderEmitterGUI extends AEBaseScreen<EnderEmitterMenu> {
         widgets.add("reduce_distance_button", reduceDistanceButton);
 
         showRangeModeButton = settingButton(AECSSettings.SHOW_RANGE_MODE, ShowRangeMode.HIDE_RANGE);
-        autoModeButton = settingButton(AECSSettings.AUTO_LINK_MODE, AutoLinkMode.ENABLE);
-        autoLinkCableButton = settingButton(AECSSettings.AUTO_LINK_CABLE_MODE, AutoLinkCableMode.ENABLE);
+        autoModeButton = settingButton(AECSSettings.AUTO_LINK_MODE, AutoLinkMode.DISABLE);
+        autoLinkCableButton = settingButton(AECSSettings.AUTO_LINK_CABLE_MODE, AutoLinkCableMode.DISABLE);
         addToLeftToolbar(showRangeModeButton);
         addToLeftToolbar(autoModeButton);
         addToLeftToolbar(autoLinkCableButton);
@@ -148,7 +148,7 @@ public class EnderEmitterGUI extends AEBaseScreen<EnderEmitterMenu> {
 
             @Override
             protected @NotNull IButtonIcon getIcon() {
-                return EnderEmitterTextures.icon(icon);
+                return icon;
             }
         };
         button.setMessage(Component.translatable("ae2cs.menu.ender_emitter.button." + tooltip));
@@ -159,13 +159,7 @@ public class EnderEmitterGUI extends AEBaseScreen<EnderEmitterMenu> {
     }
 
     private <T extends Enum<T>> AECSServerSettingToggleButton<T> settingButton(Setting<T> setting, T value) {
-        return new AECSServerSettingToggleButton<>(setting, value) {
-
-            @Override
-            protected IButtonIcon getIcon() {
-                return EnderEmitterTextures.icon(super.getIcon());
-            }
-        };
+        return new AECSServerSettingToggleButton<>(setting, value);
     }
 
     private BroadcastBandsField.Entry getBandAt(int row) {
@@ -222,10 +216,10 @@ public class EnderEmitterGUI extends AEBaseScreen<EnderEmitterMenu> {
         // These are widgets placed inside the original panels; none of the background is redrawn.
         EnderEmitterTextures.drawCard(graphics, x + TEXT_X, y + 36, TEXT_WIDTH, 14);
         EnderEmitterTextures.drawCard(graphics, x + TEXT_X, y + 53, TEXT_WIDTH, 14);
-        EnderEmitterTextures.drawBar(graphics, x + 104, y + 41, 5, false);
-        EnderEmitterTextures.drawBar(graphics, x + 104, y + 58, 5, true);
-        EnderEmitterTextures.drawBar(graphics, x + TEXT_X, y + CHANNELS_Y + 3, 7, false);
-        EnderEmitterTextures.icon(AECSIcon.BAND_VIEW).getBlitter().dest(x + TEXT_X, y + 19).blit(graphics);
+        EnderEmitterTextures.drawChannelIcon(graphics, x + 104, y + 41, false);
+        EnderEmitterTextures.drawChannelIcon(graphics, x + 104, y + 58, true);
+        EnderEmitterTextures.drawChannelIcon(graphics, x + 104, y + CHANNELS_Y + 3, false);
+        AECSIcon.BAND_VIEW.getBlitter().dest(x + TEXT_X, y + 19).blit(graphics);
     }
 
     @Override

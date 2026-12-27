@@ -393,12 +393,52 @@ public class BroadcastFrequencyBand implements INBTSerializable<CompoundTag> {
             receiverConnections.clear();
         }
 
-        // 2) 统计 sender 提供的可用频道总量（long 防溢出）
+        // 2) 先按接收端实际下游需求调整发送端虚拟节点数量，再统计真实可用频道量
+        long totalDemand = computeTotalReceiverDemand();
+        reconcileSenderRequests(totalDemand);
         long totalUsable = computeTotalUsableChannels();
         this.usableChannels = totalUsable;
 
-        // 3) 分配
+        // 3) 按实际需求分配，不再整块占走 expectedChannels
         allocateToAllReceivers(totalUsable);
+    }
+
+    /**
+     * 统计所有在线接收端当前实际下游需要的频道总量
+     */
+    private long computeTotalReceiverDemand() {
+        long totalDemand = 0;
+        for (GlobalPos rp : declaredReceivers) {
+            IGridNode receiverNode = onlineReceiverNodes.get(rp);
+            CustomChannelProviderHost host = onlineReceiverHosts.get(rp);
+            if (receiverNode == null || host == null) continue;
+            if (!(receiverNode.getOwner() instanceof BroadcastReceiverHost receiverHost)) continue;
+
+            int demand = Math.max(0, receiverHost.getChannelDemand());
+            totalDemand += demand;
+            if (totalDemand >= INFINITE_USABLE_CHANNELS) {
+                return INFINITE_USABLE_CHANNELS;
+            }
+        }
+        return totalDemand;
+    }
+
+    /**
+     * 把频段的实际频道需求分摊给在线发送端。
+     * 每个发送端只创建与分摊量相等的虚拟节点，空闲时收缩到 0。
+     */
+    private void reconcileSenderRequests(long totalDemand) {
+        long remaining = Math.max(0, totalDemand);
+        for (var entry : onlineSenderNodes.object2ObjectEntrySet()) {
+            IGridNode senderNode = entry.getValue();
+            if (senderNode == null) continue;
+            if (!(senderNode.getOwner() instanceof BroadcastSenderHost senderHost)) continue;
+
+            int potential = Math.max(0, senderHost.getMaxSendableChannels());
+            int wanted = (int) Math.min(remaining, (long) potential);
+            senderHost.setRequestedSendChannels(wanted);
+            remaining -= wanted;
+        }
     }
 
     /**
@@ -469,7 +509,7 @@ public class BroadcastFrequencyBand implements INBTSerializable<CompoundTag> {
             if (receiverNode == null || host == null) continue;
 
             if (receiverNode.getOwner() instanceof BroadcastReceiverHost receiverHost) {
-                int alloc = receiverHost.hasChannelDemand() ? computeAllocChannels(remaining, receiverHost.getExpectedChannels()) : 0;
+                int alloc = computeAllocChannels(remaining, receiverHost.getChannelDemand());
                 remaining -= alloc;
 
                 applyReceiver(rp, receiverNode, host, alloc);
@@ -493,15 +533,15 @@ public class BroadcastFrequencyBand implements INBTSerializable<CompoundTag> {
     }
 
     /**
-     * 输入剩余频道总数和期望频道数，返回当前应该给此接收端分配的频道量
+     * 输入剩余频道总数和本接收端实际需要的频道数，返回当前应该给此接收端分配的频道量
      */
-    private int computeAllocChannels(long remaining, int expectedChannels) {
-        if (expectedChannels == BroadcastReceiverHost.UNLIMITED_CHANNELS) {
+    private int computeAllocChannels(long remaining, int demandChannels) {
+        if (demandChannels == BroadcastReceiverHost.UNLIMITED_CHANNELS) {
             return (int) Math.min(remaining, Integer.MAX_VALUE);
         }
-        if (expectedChannels <= 0) return 0;
+        if (demandChannels <= 0) return 0;
         if (remaining <= 0) return 0;
-        long give = Math.min(remaining, expectedChannels);
+        long give = Math.min(remaining, (long) demandChannels);
         return (int) give;
     }
 

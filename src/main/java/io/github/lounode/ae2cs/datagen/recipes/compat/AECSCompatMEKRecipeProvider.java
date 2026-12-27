@@ -96,7 +96,7 @@ public class AECSCompatMEKRecipeProvider extends AECSRecipeProvider {
                 .save(compatOut);
 
         ItemStackToItemStackRecipeBuilder.crushing(
-                ItemStackIngredient.of(new SizedIngredient(CompoundIngredient.of(Ingredient.of(AECSTags.Items.PURE_QUANTUM_CRYSTAL), Ingredient.of(AAEItems.QUANTUM_ALLOY)), 1)),
+                ItemStackIngredient.of(new SizedIngredient(CompoundIngredient.of(Ingredient.of(AECSTags.Items.GEM_QUANTUM_CRYSTAL), Ingredient.of(AAEItems.QUANTUM_ALLOY)), 1)),
                 AECSItems.QUANTUM_CRYSTAL_DUST.toStack())
                 .build(compatOut, getCrushingPath("quantum_crystal_dust"));
 
@@ -126,7 +126,7 @@ public class AECSCompatMEKRecipeProvider extends AECSRecipeProvider {
                 .build(compatOut, getCrushingPath("irradiated_crystal_dust"));
 
         ItemStackToItemStackRecipeBuilder.crushing(
-                ItemStackIngredient.of(SizedIngredient.of(AECSTags.Items.PURE_LINK_CRYSTAL, 1)),
+                ItemStackIngredient.of(SizedIngredient.of(AECSTags.Items.GEM_LINK_CRYSTAL, 1)),
                 AECSItems.LINK_CRYSTAL_DUST.toStack())
                 .build(compatOut, getCrushingPath("link_crystal_dust"));
 

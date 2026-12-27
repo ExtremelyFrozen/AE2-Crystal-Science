@@ -2,6 +2,7 @@ package io.github.lounode.ae2cs.common.block.render;
 
 import io.github.lounode.ae2cs.common.block.entity.EnderEmitterBlockEntity;
 import io.github.lounode.ae2cs.common.init.client.AECSAdditionalModels;
+import io.github.lounode.ae2cs.common.init.client.AECSRenderTypes;
 import io.github.lounode.ae2cs.common.item.EnderLinkerItem;
 
 import appeng.api.orientation.IOrientationStrategy;
@@ -29,6 +30,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import org.jetbrains.annotations.NotNull;
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 import java.util.List;
@@ -45,6 +47,11 @@ public class EnderEmitterRenderer implements BlockEntityRenderer<EnderEmitterBlo
     private static final float LINKED_WIDTH = 0.060f;
 
     private static final int MAX_BEAMS_PER_SET = 512;
+
+    // 链接目标的透视小方块：使用无深度测试的半透明立方体与线框
+    private static final float MARKER_HALF_SIZE = 0.18f;
+    private static final int PENDING_MARKER_COLOR = 0x6EFF5959;
+    private static final int LINKED_MARKER_COLOR = 0x8C8C0DFF;
 
     // === 范围渲染参数 ===
     private static final double RANGE_BOX_EPS = 0.002; // 防 z-fighting
@@ -202,9 +209,80 @@ public class EnderEmitterRenderer implements BlockEntityRenderer<EnderEmitterBlo
                         0.55f, 0.05f, 1.00f, 0.80f,
                         packedLight, packedOverlay);
             }
+
+            // 绑定目标使用可透视的小方块标记，样式沿用镜像样板总线的标记实现
+            renderTargetMarkers(poseStack, buffer, level, bePos, pending, linked);
         } finally {
             poseStack.popPose();
         }
+    }
+
+    private static void renderTargetMarkers(PoseStack poseStack, MultiBufferSource buffer, Level level,
+                                            BlockPos bePos, List<BlockPos> pending, List<BlockPos> linked) {
+        VertexConsumer faceVc = buffer.getBuffer(AECSRenderTypes.MIRROR_MARKER_FACE);
+        VertexConsumer lineVc = buffer.getBuffer(AECSRenderTypes.RESONATING_MARK_LINE);
+
+        int count = 0;
+        for (BlockPos target : pending) {
+            if (++count > MAX_BEAMS_PER_SET) break;
+            if (!level.isLoaded(target)) continue;
+            drawTargetMarker(poseStack, faceVc, lineVc, bePos, target, PENDING_MARKER_COLOR,
+                    1.00f, 0.35f, 0.35f, 0.90f);
+        }
+        count = 0;
+        for (BlockPos target : linked) {
+            if (++count > MAX_BEAMS_PER_SET) break;
+            if (!level.isLoaded(target)) continue;
+            drawTargetMarker(poseStack, faceVc, lineVc, bePos, target, LINKED_MARKER_COLOR,
+                    0.55f, 0.05f, 1.00f, 0.90f);
+        }
+
+        if (buffer instanceof MultiBufferSource.BufferSource bufferSource) {
+            bufferSource.endBatch(AECSRenderTypes.MIRROR_MARKER_FACE);
+            bufferSource.endBatch(AECSRenderTypes.RESONATING_MARK_LINE);
+        }
+    }
+
+    private static void drawTargetMarker(PoseStack poseStack, VertexConsumer faceVc, VertexConsumer lineVc,
+                                         BlockPos bePos, BlockPos target, int fillColor,
+                                         float red, float green, float blue, float lineAlpha) {
+        poseStack.pushPose();
+        try {
+            poseStack.translate(
+                    target.getX() - bePos.getX() + 0.5f,
+                    target.getY() - bePos.getY() + 0.5f,
+                    target.getZ() - bePos.getZ() + 0.5f);
+
+            AABB bounds = new AABB(-MARKER_HALF_SIZE, -MARKER_HALF_SIZE, -MARKER_HALF_SIZE,
+                    MARKER_HALF_SIZE, MARKER_HALF_SIZE, MARKER_HALF_SIZE);
+            drawMarkerCube(poseStack, faceVc, MARKER_HALF_SIZE, fillColor);
+            LevelRenderer.renderLineBox(poseStack, lineVc, bounds, red, green, blue, lineAlpha);
+        } finally {
+            poseStack.popPose();
+        }
+    }
+
+    private static void drawMarkerCube(PoseStack poseStack, VertexConsumer consumer, float s, int color) {
+        Matrix4f matrix = poseStack.last().pose();
+        float n = -s;
+        float p = s;
+
+        addMarkerQuad(consumer, matrix, n, n, n, p, n, n, p, p, n, n, p, n, color); // north
+        addMarkerQuad(consumer, matrix, p, n, p, n, n, p, n, p, p, p, p, p, color); // south
+        addMarkerQuad(consumer, matrix, n, n, p, n, n, n, n, p, n, n, p, p, color); // west
+        addMarkerQuad(consumer, matrix, p, n, n, p, n, p, p, p, p, p, p, n, color); // east
+        addMarkerQuad(consumer, matrix, n, n, p, p, n, p, p, n, n, n, n, n, color); // down
+        addMarkerQuad(consumer, matrix, n, p, n, p, p, n, p, p, p, n, p, p, color); // up
+    }
+
+    private static void addMarkerQuad(VertexConsumer consumer, Matrix4f matrix,
+                                      float x0, float y0, float z0, float x1, float y1, float z1,
+                                      float x2, float y2, float z2, float x3, float y3, float z3,
+                                      int color) {
+        consumer.addVertex(matrix, x0, y0, z0).setColor(color);
+        consumer.addVertex(matrix, x1, y1, z1).setColor(color);
+        consumer.addVertex(matrix, x2, y2, z2).setColor(color);
+        consumer.addVertex(matrix, x3, y3, z3).setColor(color);
     }
 
     /**

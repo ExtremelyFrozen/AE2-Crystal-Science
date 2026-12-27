@@ -175,7 +175,14 @@ public class AECSItemTagProvider extends ItemTagsProvider {
         tag(AECSTags.Items.GEM_RESONATING)
                 .add(AECSItems.RESONATING_CRYSTAL.get())
                 .addTag(AECSTags.Items.PURE_RESONATING_CRYSTAL);
+        tag(AECSTags.Items.GEM_QUANTUM_CRYSTAL)
+                .add(AECSItems.QUANTUM_CRYSTAL.get())
+                .addTag(AECSTags.Items.PURE_QUANTUM_CRYSTAL);
+        tag(AECSTags.Items.GEM_LINK_CRYSTAL)
+                .add(AECSItems.LINK_CRYSTAL.get())
+                .addTag(AECSTags.Items.PURE_LINK_CRYSTAL);
         tag(AECSTags.Items.GEM_DATA_CRYSTAL)
+                .addOptional(ResourceLocation.fromNamespaceAndPath(AECSConstants.DATA_ENERGISTICS_ID, "data_crystal"))
                 .addTag(AECSTags.Items.PURE_DATA_CRYSTAL);
         tag(AECSTags.Items.GEM_LATTRA_CRYSTAL)
                 .addOptional(ResourceLocation.fromNamespaceAndPath(AECSConstants.EAEP_ID, "lattra_crystal"))

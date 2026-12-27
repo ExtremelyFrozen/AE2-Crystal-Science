@@ -17,6 +17,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayDeque;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -102,6 +103,50 @@ public class AECSGridHelper {
         }
 
         return Math.max(0, available);
+    }
+
+    /**
+     * 统计这些入口节点后方实际需要频道的设备数量，用于按需申请频道。
+     * 只沿物理/线缆内部连接遍历，不跨出当前无控制器子网，也不重复统计同一节点。
+     */
+    public static int countChannelDemandingNodes(@Nullable IGridNode root, Collection<IGridNode> entryNodes) {
+        if (entryNodes.isEmpty()) return 0;
+
+        var visited = new HashSet<IGridNode>();
+        var remaining = new ArrayDeque<IGridNode>();
+        if (root != null) visited.add(root);
+        for (IGridNode node : entryNodes) {
+            if (node != null) remaining.addLast(node);
+        }
+
+        int demand = 0;
+        while (!remaining.isEmpty()) {
+            IGridNode node = remaining.removeFirst();
+            if (!visited.add(node)) continue;
+
+            Object owner = node.getOwner();
+            if (owner instanceof ControllerBlockEntity) continue;
+            if (owner instanceof EnderEmitterBlockEntity emitter) {
+                // Unconnected emitters can be fed through a broadcaster base; count their downstream demand instead of
+                // stopping at the emitter node.
+                remaining.addAll(emitter.getDownstreamNodes(node));
+                continue;
+            }
+
+            if (node.hasFlag(GridFlags.REQUIRE_CHANNEL)) {
+                demand++;
+            }
+
+            for (var connection : node.getConnections()) {
+                IGridNode neighbor = connection.getOtherSide(node);
+                if (neighbor == null || visited.contains(neighbor)) continue;
+                if (neighbor.getOwner() instanceof ControllerBlockEntity) continue;
+                if (connection.isInWorld() || neighbor.getOwner() instanceof IPart) {
+                    remaining.addLast(neighbor);
+                }
+            }
+        }
+        return demand;
     }
 
     /**
