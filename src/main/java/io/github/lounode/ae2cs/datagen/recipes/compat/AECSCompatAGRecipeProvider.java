@@ -48,8 +48,8 @@ public class AECSCompatAGRecipeProvider extends AECSRecipeProvider {
                 .require(AEBlocks.TINY_TNT, 1)
                 .save(compatOut);
 
-        PulseCentrifugeRecipeBuilder.separating(AGSingletons.EMBER_CRYSTAL, 2, 8000)
-                .require(AECSItems.PURE_EMBER_CRYSTAL, 1)
+        PulseCentrifugeRecipeBuilder.separating(AGSingletons.EMBER_CRYSTAL, 64, 51200)
+                .require(AECSItems.PURE_EMBER_CRYSTAL, 32)
                 .save(compatOut, "pulse_centrifuge/ember_crystal");
 
         CrystalAggregatorRecipeBuilder.aggregating(AECSItems.EMBER_SEED.toStack(32), 51200)

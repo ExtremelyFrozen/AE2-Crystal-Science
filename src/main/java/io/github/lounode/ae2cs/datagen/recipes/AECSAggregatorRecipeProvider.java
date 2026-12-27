@@ -326,12 +326,6 @@ public class AECSAggregatorRecipeProvider extends AECSRecipeProvider {
                 .require(AECSItems.RESONATING_PROCESSOR, 1)
                 .save(recipeOutput, "aggregator/resonating_memory_card");
 
-        CrystalAggregatorRecipeBuilder.aggregating(AECSItems.RESONATING_STACKING_CARD.toStack(), 16000)
-                .require(AEItems.SPEED_CARD, 10)
-                .require(AECSItems.RESONATING_ENTANGLEMENT_CORE, 20)
-                .require(AECSItems.RESONATING_PROCESSOR, 10)
-                .save(recipeOutput, "aggregator/resonating_stacking_card");
-
         CrystalAggregatorRecipeBuilder.aggregating(AEItems.QUANTUM_ENTANGLED_SINGULARITY, 64, 51200)
                 .require(AEItems.SINGULARITY, 32)
                 .require(ConventionTags.ENDER_PEARL_DUST, 32)
@@ -441,12 +435,6 @@ public class AECSAggregatorRecipeProvider extends AECSRecipeProvider {
                 .require(ConventionTags.ENDER_PEARL_DUST, 16)
                 .require(Blocks.SAND, 32)
                 .require(Blocks.COBBLESTONE, 32)
-                .save(recipeOutput);
-
-        CrystalAggregatorRecipeBuilder.aggregating(AEBlocks.FLAWLESS_BUDDING_QUARTZ, 1, 80000)
-                .require(AECSItems.CERTUS_QUARTZ_SEED, 6)
-                .require(AECSTags.Items.PURE_RESONATING_CRYSTAL, 6)
-                .require(AEBlocks.FLAWED_BUDDING_QUARTZ, 6)
                 .save(recipeOutput);
 
         CrystalAggregatorRecipeBuilder.aggregating(AEBlocks.MYSTERIOUS_CUBE, 1, 16000)

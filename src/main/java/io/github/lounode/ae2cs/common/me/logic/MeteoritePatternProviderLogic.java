@@ -1,9 +1,9 @@
 package io.github.lounode.ae2cs.common.me.logic;
 
+import io.github.lounode.ae2cs.AE2CrystalScience.Mods;
 import io.github.lounode.ae2cs.api.util.AEKeyHelper;
 import io.github.lounode.ae2cs.common.init.AECSBlocks;
 import io.github.lounode.ae2cs.common.init.AECSItems;
-import io.github.lounode.ae2cs.integration.dataenergistics.DataEnergisticsIntegration;
 import io.github.lounode.ae2cs.integration.dataenergistics.patternprovider.CrystalScienceProviderDispatch;
 import io.github.lounode.ae2cs.util.KeyCounterHelper;
 
@@ -111,7 +111,7 @@ public class MeteoritePatternProviderLogic extends PatternProviderLogic implemen
                 .setFlags(GridFlags.REQUIRE_CHANNEL, GridFlags.DENSE_CAPACITY)
                 .addService(IGridTickable.class, new Ticker());
         this.actionSource = new MachineSource(mainNode::getNode);
-        this.optionalDispatch = DataEnergisticsIntegration.LOADED ? CrystalScienceProviderDispatch.callbacks(this) : null;
+        this.optionalDispatch = Mods.DATA_ENERGISTICS.isLoaded() ? CrystalScienceProviderDispatch.callbacks(this) : null;
     }
 
     private boolean canAcceptPattern(@Nullable IPatternDetails details) {

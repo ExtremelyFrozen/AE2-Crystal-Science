@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "extendedae_plus"
+    }
+  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_input_0": {
@@ -8,7 +14,7 @@
             "count": {
               "min": 1
             },
-            "items": "ae2cs:certus_quartz_seed"
+            "items": "extendedae_plus:lattra_dust"
           }
         ]
       },
@@ -21,7 +27,7 @@
             "count": {
               "min": 1
             },
-            "items": "minecraft:barrier"
+            "items": "ae2:charged_certus_quartz_crystal"
           }
         ]
       },
@@ -34,7 +40,7 @@
             "count": {
               "min": 1
             },
-            "items": "ae2:flawed_budding_quartz"
+            "items": "minecraft:barrier"
           }
         ]
       },
@@ -42,7 +48,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "ae2cs:aggregator/flawless_budding_quartz"
+        "recipe": "ae2cs:aggregator/lattra_crystal_seed"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -57,7 +63,7 @@
   ],
   "rewards": {
     "recipes": [
-      "ae2cs:aggregator/flawless_budding_quartz"
+      "ae2cs:aggregator/lattra_crystal_seed"
     ]
   }
 }

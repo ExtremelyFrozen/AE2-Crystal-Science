@@ -55,8 +55,8 @@ public class AECSCompatEAEPRecipeProvider extends AECSRecipeProvider {
                 .require(AECSTags.Items.GEM_LATTRA_CRYSTAL, 1)
                 .save(compatOut, "pulverizer/lattra_dust_from_crystal");
 
-        PulseCentrifugeRecipeBuilder.separating(lattraCrystal, 2, 8000)
-                .require(AECSItems.PURE_LATTRA_CRYSTAL, 1)
+        PulseCentrifugeRecipeBuilder.separating(lattraCrystal, 64, 51200)
+                .require(AECSItems.PURE_LATTRA_CRYSTAL, 32)
                 .save(compatOut, "pulse_centrifuge/lattra_crystal");
     }
 

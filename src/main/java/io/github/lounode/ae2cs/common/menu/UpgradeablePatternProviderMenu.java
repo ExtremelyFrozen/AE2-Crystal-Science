@@ -1,6 +1,6 @@
 package io.github.lounode.ae2cs.common.menu;
 
-import io.github.lounode.ae2cs.integration.dataenergistics.DataEnergisticsIntegration;
+import io.github.lounode.ae2cs.AE2CrystalScience.Mods;
 import io.github.lounode.ae2cs.integration.dataenergistics.patternprovider.CrystalScienceProviderMenus;
 
 import appeng.api.config.LockCraftingMode;
@@ -69,7 +69,7 @@ public class UpgradeablePatternProviderMenu extends AEBaseMenu {
                 this.addSlot(new AppEngSlot(returnInv, i), SlotSemantics.STORAGE);
             }
         }
-        if (DataEnergisticsIntegration.LOADED) {
+        if (Mods.DATA_ENERGISTICS.isLoaded()) {
             CrystalScienceProviderMenus.attach(this);
         }
     }

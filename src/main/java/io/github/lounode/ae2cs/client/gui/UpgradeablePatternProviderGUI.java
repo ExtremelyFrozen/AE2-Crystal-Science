@@ -1,8 +1,8 @@
 package io.github.lounode.ae2cs.client.gui;
 
+import io.github.lounode.ae2cs.AE2CrystalScience.Mods;
 import io.github.lounode.ae2cs.client.gui.widgets.UpgradeablePatternProviderLockReason;
 import io.github.lounode.ae2cs.common.menu.UpgradeablePatternProviderMenu;
-import io.github.lounode.ae2cs.integration.dataenergistics.DataEnergisticsIntegration;
 import io.github.lounode.ae2cs.integration.dataenergistics.client.CrystalScienceProviderScreens;
 
 import appeng.api.config.LockCraftingMode;
@@ -63,7 +63,7 @@ public class UpgradeablePatternProviderGUI<C extends UpgradeablePatternProviderM
         if (menu.getToolbox().isPresent()) {
             this.widgets.add("toolbox", new ToolboxPanel(style, menu.getToolbox().getName()));
         }
-        if (DataEnergisticsIntegration.LOADED) {
+        if (Mods.DATA_ENERGISTICS.isLoaded()) {
             CrystalScienceProviderScreens.attach(this);
         }
     }

@@ -1,11 +1,17 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "extendedae_plus"
+    }
+  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_resonating_processor": {
+    "has_purified_lattra_crystal": {
       "conditions": {
         "items": [
           {
-            "items": "ae2cs:resonating_processor"
+            "items": "ae2cs:purified_lattra_crystal"
           }
         ]
       },
@@ -13,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "ae2cs:craft/shaped/crystal_growth_accelerator"
+        "recipe": "ae2cs:craft/shaped/lattra_crystal_block_from_purified_lattra_crystal"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -21,12 +27,12 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_resonating_processor"
+      "has_purified_lattra_crystal"
     ]
   ],
   "rewards": {
     "recipes": [
-      "ae2cs:craft/shaped/crystal_growth_accelerator"
+      "ae2cs:craft/shaped/lattra_crystal_block_from_purified_lattra_crystal"
     ]
   }
 }

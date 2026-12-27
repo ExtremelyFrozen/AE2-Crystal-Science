@@ -1,5 +1,6 @@
 package io.github.lounode.ae2cs.common.block.entity;
 
+import io.github.lounode.ae2cs.AE2CrystalScience.Mods;
 import io.github.lounode.ae2cs.api.cap.ProvideCaps;
 import io.github.lounode.ae2cs.api.submenu.CustomReturnableSubMenuHost;
 import io.github.lounode.ae2cs.common.init.AECSBlockEntities;
@@ -15,7 +16,6 @@ import io.github.lounode.ae2cs.common.machine.component.InvPort;
 import io.github.lounode.ae2cs.common.machine.component.SideConfigComponent;
 import io.github.lounode.ae2cs.common.recipe.crystal_aggregator.CrystalAggregatorRecipe;
 import io.github.lounode.ae2cs.common.recipe.input.ThreeItemStackRecipeInput;
-import io.github.lounode.ae2cs.integration.dataenergistics.DataEnergisticsIntegration;
 import io.github.lounode.ae2cs.integration.dataenergistics.production.CrystalScienceProduction;
 
 import appeng.api.config.AccessRestriction;
@@ -218,7 +218,7 @@ public class CrystalAggregatorBlockEntity extends AENetworkedSelfPoweredBlockEnt
                     getInputInv().getStackInSlot(1),
                     getInputInv().getStackInSlot(2));
             ItemStack result = recipe.assemble(input, level.registryAccess());
-            if (DataEnergisticsIntegration.LOADED) {
+            if (Mods.DATA_ENERGISTICS.isLoaded()) {
                 result = CrystalScienceProduction.boost(result, upgrades);
             }
             if (result.isEmpty()) // 如果我们拿不到输出，说明配方可能有问题，此时清空状态
@@ -232,7 +232,7 @@ public class CrystalAggregatorBlockEntity extends AENetworkedSelfPoweredBlockEnt
 
             // 如果输出放不下，则将recipeProgress钳制在最大配方时间
             FluidStack fluidResult = recipe.fluidOutput();
-            ItemStack remainder = DataEnergisticsIntegration.LOADED ? CrystalScienceProduction.insert(getOutputInv(), 0, result, true, upgrades) : getOutputInv().insertItem(0, result, true);
+            ItemStack remainder = Mods.DATA_ENERGISTICS.isLoaded() ? CrystalScienceProduction.insert(getOutputInv(), 0, result, true, upgrades) : getOutputInv().insertItem(0, result, true);
             if (!remainder.isEmpty() || (!fluidResult.isEmpty() && fluidTanks.output().fill(fluidResult, IFluidHandler.FluidAction.SIMULATE) < fluidResult.getAmount())) {
                 recipeProgress = requiredEnergy;
                 return;
@@ -247,7 +247,7 @@ public class CrystalAggregatorBlockEntity extends AENetworkedSelfPoweredBlockEnt
                 return;
             }
 
-            if (DataEnergisticsIntegration.LOADED) {
+            if (Mods.DATA_ENERGISTICS.isLoaded()) {
                 CrystalScienceProduction.insert(getOutputInv(), 0, result, false, upgrades);
             } else {
                 getOutputInv().insertItem(0, result, false);

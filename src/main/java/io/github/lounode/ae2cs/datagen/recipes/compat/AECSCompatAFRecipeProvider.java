@@ -49,8 +49,8 @@ public class AECSCompatAFRecipeProvider extends AECSRecipeProvider {
 
         chargedRecipeWithAggregator(compatOut, AECSItems.PURE_REDSTONE_CRYSTAL, AFSingletons.REDSTONE_CRYSTAL);
 
-        PulseCentrifugeRecipeBuilder.separating(AFSingletons.REDSTONE_CRYSTAL, 2, 8000)
-                .require(AECSItems.PURE_REDSTONE_CRYSTAL, 1)
+        PulseCentrifugeRecipeBuilder.separating(AFSingletons.REDSTONE_CRYSTAL, 64, 51200)
+                .require(AECSItems.PURE_REDSTONE_CRYSTAL, 32)
                 .save(compatOut, "pulse_centrifuge/redstone_crystal");
 
         CrystalPulverizerRecipeBuilder.pulverizing(AECSItems.REDSTONE_CRYSTAL_DUST.toStack(), 8000)

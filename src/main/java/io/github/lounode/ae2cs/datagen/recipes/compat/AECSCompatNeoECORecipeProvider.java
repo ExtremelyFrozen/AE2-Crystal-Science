@@ -115,12 +115,12 @@ public class AECSCompatNeoECORecipeProvider extends AECSRecipeProvider {
                 .require(AECSItems.PURE_ENERGIZED_FLUIX_CRYSTAL, 1)
                 .save(compatOut, "pulverizer/energized_fluix_crystal_dust_from_pure_crystal");
 
-        PulseCentrifugeRecipeBuilder.separating(externalItem("energized_crystal"), 2, 8000)
-                .require(AECSItems.PURE_ENERGIZED_CERTUS_QUARTZ_CRYSTAL, 1)
+        PulseCentrifugeRecipeBuilder.separating(externalItem("energized_crystal"), 64, 51200)
+                .require(AECSItems.PURE_ENERGIZED_CERTUS_QUARTZ_CRYSTAL, 32)
                 .save(compatOut, "pulse_centrifuge/energized_crystal");
 
-        PulseCentrifugeRecipeBuilder.separating(externalItem("energized_fluix_crystal"), 2, 8000)
-                .require(AECSItems.PURE_ENERGIZED_FLUIX_CRYSTAL, 1)
+        PulseCentrifugeRecipeBuilder.separating(externalItem("energized_fluix_crystal"), 64, 51200)
+                .require(AECSItems.PURE_ENERGIZED_FLUIX_CRYSTAL, 32)
                 .save(compatOut, "pulse_centrifuge/energized_fluix_crystal");
     }
 

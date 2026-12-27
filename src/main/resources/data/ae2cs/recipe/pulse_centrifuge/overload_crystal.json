@@ -2,19 +2,19 @@
   "neoforge:conditions": [
     {
       "type": "neoforge:mod_loaded",
-      "modid": "data_energistics"
+      "modid": "ae2lt"
     }
   ],
   "type": "ae2cs:pulse_centrifuge_recipe_serializer",
-  "energy_cost": 8000,
+  "energy_cost": 51200,
   "input": {
-    "count": 1,
-    "item": "ae2cs:purified_data_crystal"
+    "count": 32,
+    "item": "ae2cs:purified_overload_crystal"
   },
   "results": [
     {
-      "count": 2,
-      "id": "data_energistics:data_crystal"
+      "count": 64,
+      "id": "ae2lt:overload_crystal"
     }
   ]
 }

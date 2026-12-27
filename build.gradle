@@ -18,10 +18,6 @@ group = maven_group
 boolean isSnapshot = System.getenv("SNAPSHOT")
 version = "${mod_version}" + (isSnapshot ? "-SNAPSHOT" : "")
 boolean isCI = System.getenv("CI") != null
-boolean disableDataEnergistics = providers.gradleProperty("ae2cs.disableDataEnergistics")
-        .map { it.toBoolean() }
-        .getOrElse(false)
-ext.disableDataEnergistics = disableDataEnergistics
 
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(21)
@@ -50,21 +46,6 @@ sourceSets {
     clientExtra {
         compileClasspath += client.output + extra.compileClasspath
         runtimeClasspath += client.output + client.runtimeClasspath + extra.runtimeClasspath
-    }
-}
-
-if (disableDataEnergistics) {
-    def devJavaDir = layout.buildDirectory.dir("dev-data-energistics-disabled/java").get().asFile
-    tasks.register("syncDevDataEnergisticsDisabledSources", Sync) {
-        from("src/main/java") {
-            exclude "io/github/lounode/ae2cs/integration/dataenergistics/**"
-        }
-        from("src/devStubs/java")
-        into devJavaDir
-    }
-    sourceSets.main.java.setSrcDirs([devJavaDir])
-    tasks.named("compileJava") {
-        dependsOn tasks.named("syncDevDataEnergisticsDisabledSources")
     }
 }
 
