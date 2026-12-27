@@ -8,6 +8,7 @@
     "GrowthAcceleratorBlockEntityMixin",
     "IngredientMixin",
     "crystalindustry.CreateCrystalIndustryFluixMixin",
+    "gravitytech.GravityTechQuantumControllerBlockMixin",
     "PatternAccessTermMenuMixin"
   ],
   "client": [

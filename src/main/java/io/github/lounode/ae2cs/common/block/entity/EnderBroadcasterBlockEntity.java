@@ -1,6 +1,7 @@
 package io.github.lounode.ae2cs.common.block.entity;
 
 import io.github.lounode.ae2cs.api.CustomChannelProviderHost;
+import io.github.lounode.ae2cs.api.compat.AECSInjectedControllerBlock;
 import io.github.lounode.ae2cs.api.linker.broadcast.*;
 import io.github.lounode.ae2cs.api.submenu.CustomReturnableSubMenuHost;
 import io.github.lounode.ae2cs.api.util.AECSGridHelper;
@@ -25,6 +26,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -267,19 +269,31 @@ public class EnderBroadcasterBlockEntity extends AENetworkedComponentBlockEntity
             return 0;
         }
 
-        int desired = Math.max(0, 32 * mode.getCableCapacityFactor());
-
-        // 紧贴控制器时按相邻控制器面数扩展，以模拟多面频道功能
-        if (level != null) {
-            int controlSide = 0;
-            for (Direction direction : Direction.values()) {
-                if (level.getBlockState(worldPosition.relative(direction)).getBlock() == AEBlocks.CONTROLLER.block())
-                    controlSide++;
-            }
-            int mutil = Math.max(1, controlSide);
-            desired = desired * mutil;
+        int base = Math.max(0, 32 * mode.getCableCapacityFactor());
+        if (level == null) {
+            return Math.min(base, VIRTUAL_SENDER_NODE_HARD_CAP);
         }
-        return Math.min(desired, VIRTUAL_SENDER_NODE_HARD_CAP);
+
+        // 紧贴控制器时按相邻控制器面数扩展，以模拟多面频道功能；
+        // 模组控制器通过各自独立的 Mixin 注入 AECSInjectedControllerBlock 参与计数
+        long desired = 0;
+        boolean foundControllerFace = false;
+        for (Direction direction : Direction.values()) {
+            BlockState state = level.getBlockState(worldPosition.relative(direction));
+            Block block = state.getBlock();
+            if (block instanceof AECSInjectedControllerBlock compat) {
+                foundControllerFace = true;
+                desired += Math.max(0, compat.ae2cs$getControllerChannelContribution(mode));
+            } else if (block == AEBlocks.CONTROLLER.block()) {
+                foundControllerFace = true;
+                desired += base;
+            }
+        }
+
+        if (!foundControllerFace) {
+            desired = base;
+        }
+        return (int) Math.min(desired, VIRTUAL_SENDER_NODE_HARD_CAP);
     }
 
     /**
