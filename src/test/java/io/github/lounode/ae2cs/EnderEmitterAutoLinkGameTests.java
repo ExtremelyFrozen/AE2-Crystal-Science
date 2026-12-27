@@ -61,8 +61,8 @@ public class EnderEmitterAutoLinkGameTests {
             receiver.connectToBand(band.getName(), false);
         });
         helper.runAtTickTime(65, () -> {
-            helper.assertTrue(band.getUsableChannels() > 0 && band.getUsedChannels() == 0,
-                    "The sender supplies the band and the empty emitter reserves nothing");
+            helper.assertTrue(band.getUsableChannels() == 0 && band.getUsedChannels() == 0,
+                    "The sender and empty emitter hold no channels until demand arrives");
             helper.setBlock(targetPos, AEBlocks.INTERFACE.block());
         });
         helper.runAtTickTime(75, () -> helper.assertTrue(
@@ -108,8 +108,8 @@ public class EnderEmitterAutoLinkGameTests {
             emitter.connectToBand(band.getName());
         });
         helper.runAtTickTime(70, () -> {
-            helper.assertTrue(band.getUsableChannels() > 0, "The sender supplies channels to the band");
-            helper.assertTrue(band.getUsedChannels() == 0, "Neither empty receiver reserves channels");
+            helper.assertTrue(band.getUsableChannels() == 0 && band.getUsedChannels() == 0,
+                    "The sender, empty receiver and empty emitter hold no channels");
             receiver.toggleUnlimitedChannels();
             helper.setBlock(receiverTarget, AEBlocks.INTERFACE.block());
         });
@@ -167,7 +167,8 @@ public class EnderEmitterAutoLinkGameTests {
             placeItem(helper, emitterCable, AEParts.GLASS_CABLE.stack(AEColor.TRANSPARENT));
         });
         helper.runAtTickTime(60, () -> {
-            helper.assertTrue(band.getUsableChannels() > 0, "The sender supplies channels");
+            helper.assertTrue(band.getUsableChannels() == 0 && band.getUsedChannels() == 0,
+                    "The sender holds no channels for empty cable runs");
             helper.assertTrue(EnderEmitterBlockEntity.addPosToEmitter(emitter, helper.absolutePos(emitterCable), true, false),
                     "The emitter remembers the link to its empty cable");
         });
@@ -211,6 +212,12 @@ public class EnderEmitterAutoLinkGameTests {
         var emitterPos = new BlockPos(1, 2, 1);
         placeItem(helper, emitterPos, AECSBlocks.ENDER_EMITTER_BLOCK.toStack());
         var emitter = (EnderEmitterBlockEntity) helper.getBlockEntity(emitterPos);
+        helper.assertTrue(emitter.getConfigManager().getSetting(AECSSettings.AUTO_LINK_MODE) == AutoLinkMode.DISABLE,
+                "Automatic linking is disabled by default");
+        helper.assertTrue(emitter.getConfigManager().getSetting(AECSSettings.AUTO_LINK_CABLE_MODE) == AutoLinkCableMode.DISABLE,
+                "Automatic cable discovery is disabled by default");
+        emitter.getConfigManager().putSetting(AECSSettings.AUTO_LINK_MODE, AutoLinkMode.ENABLE);
+        emitter.getConfigManager().putSetting(AECSSettings.AUTO_LINK_CABLE_MODE, AutoLinkCableMode.ENABLE);
         var firstPos = new BlockPos(3, 1, 1);
         var delayedPos = new BlockPos(3, 1, 3);
         var cablePos = new BlockPos(3, 2, 2);
