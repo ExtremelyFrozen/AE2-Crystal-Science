@@ -126,6 +126,12 @@ public class AECSGridHelper {
 
             Object owner = node.getOwner();
             if (owner instanceof ControllerBlockEntity) continue;
+            if (owner instanceof EnderEmitterBlockEntity emitter) {
+                // Unconnected emitters can be fed through a broadcaster base; count their downstream demand instead of
+                // stopping at the emitter node.
+                remaining.addAll(emitter.getDownstreamNodes(node));
+                continue;
+            }
 
             if (node.hasFlag(GridFlags.REQUIRE_CHANNEL)) {
                 demand++;
