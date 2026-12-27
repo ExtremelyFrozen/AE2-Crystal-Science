@@ -523,6 +523,8 @@
   "ae2cs.integration.jei.recipe_category.crystal_pulverizer": "粉碎",
   "ae2cs.integration.jei.recipe_category.pulse_centrifuge": "脉冲离心",
   "ae2cs.integration.jei.recipe_category.crystal_growth": "水晶生长",
+  "ae2cs.integration.jei.crystal_growth.ticks": "生长耗时：%s 刻",
+  "ae2cs.integration.jei.crystal_growth.stage": "阶段 %s%%：%s",
   "item.ae2cs.resonant_template_coding_terminal_part": "谐振合成编码终端",
   "gui.ae2cs.resonant_crafting_encoding_terminal": "谐振合成编码终端",
   "ae2cs.menu.resonant_template_coding_terminal.encode_resonating_pattern.on": "当前：谐振样板编码",

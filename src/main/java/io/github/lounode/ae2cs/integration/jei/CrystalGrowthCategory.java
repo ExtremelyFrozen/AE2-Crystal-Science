@@ -1,19 +1,20 @@
 package io.github.lounode.ae2cs.integration.jei;
 
 import io.github.lounode.ae2cs.AE2CrystalScience;
-import io.github.lounode.ae2cs.api.ids.AECSConstants;
 import io.github.lounode.ae2cs.client.gui.icon.AECSBlitter;
 import io.github.lounode.ae2cs.client.gui.widgets.AdvancedProgressBar;
 import io.github.lounode.ae2cs.common.init.AECSBlocks;
-import io.github.lounode.ae2cs.common.item.CrystalSeedItem;
+import io.github.lounode.ae2cs.common.recipe.crystal_growth.CrystalGrowthRecipe;
 
 import appeng.menu.interfaces.IProgressProvider;
 
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.crafting.RecipeHolder;
 
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
@@ -24,10 +25,12 @@ import mezz.jei.api.recipe.category.IRecipeCategory;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class CrystalGrowthCategory implements IRecipeCategory<CrystalSeedItem> {
+import java.util.Arrays;
 
-    public static RecipeType<CrystalSeedItem> RECIPE_TYPE = RecipeType.create(AECSConstants.MODID, "crystal_growth",
-            CrystalSeedItem.class);
+public class CrystalGrowthCategory implements IRecipeCategory<RecipeHolder<CrystalGrowthRecipe>> {
+
+    public static final RecipeType<RecipeHolder<CrystalGrowthRecipe>> RECIPE_TYPE = RecipeType.createRecipeHolderType(
+            AE2CrystalScience.makeId("crystal_growth"));
 
     private static final int ANIM_DURATION_MS = 3_000;
 
@@ -62,7 +65,7 @@ public class CrystalGrowthCategory implements IRecipeCategory<CrystalSeedItem> {
     }
 
     @Override
-    public @NotNull RecipeType<CrystalSeedItem> getRecipeType() {
+    public @NotNull RecipeType<RecipeHolder<CrystalGrowthRecipe>> getRecipeType() {
         return RECIPE_TYPE;
     }
 
@@ -77,7 +80,7 @@ public class CrystalGrowthCategory implements IRecipeCategory<CrystalSeedItem> {
     }
 
     @Override
-    public void draw(@NotNull CrystalSeedItem recipe, @NotNull IRecipeSlotsView recipeSlotsView,
+    public void draw(@NotNull RecipeHolder<CrystalGrowthRecipe> recipe, @NotNull IRecipeSlotsView recipeSlotsView,
                      @NotNull GuiGraphics guiGraphics, double mouseX, double mouseY) {
         IRecipeCategory.super.draw(recipe, recipeSlotsView, guiGraphics, mouseX, mouseY);
         background.draw(guiGraphics);
@@ -104,13 +107,29 @@ public class CrystalGrowthCategory implements IRecipeCategory<CrystalSeedItem> {
     }
 
     @Override
-    public void setRecipe(@NotNull IRecipeLayoutBuilder builder, @NotNull CrystalSeedItem seedItem, @NotNull IFocusGroup focuses) {
+    public void setRecipe(@NotNull IRecipeLayoutBuilder builder, @NotNull RecipeHolder<CrystalGrowthRecipe> holder,
+                          @NotNull IFocusGroup focuses) {
+        CrystalGrowthRecipe recipe = holder.value();
         int xIn = 39;
         int yIn = 22;
-        builder.addInputSlot(xIn, yIn).addItemStack(seedItem.getDefaultInstance());
+        builder.addInputSlot(xIn, yIn).addItemStacks(Arrays.asList(recipe.ingredient().getItems()));
 
         int xOut = 107;
         int yOut = yIn;
-        builder.addOutputSlot(xOut, yOut).addItemStack(seedItem.getGrowTo().getDefaultInstance());
+        builder.addOutputSlot(xOut, yOut).addItemStack(recipe.result());
+    }
+
+    @Override
+    public void getTooltip(@NotNull ITooltipBuilder tooltip, @NotNull RecipeHolder<CrystalGrowthRecipe> holder,
+                           @NotNull IRecipeSlotsView recipeSlotsView, double mouseX, double mouseY) {
+        if (mouseX < 107 || mouseX >= 125 || mouseY < 22 || mouseY >= 40) {
+            return;
+        }
+        CrystalGrowthRecipe recipe = holder.value();
+        tooltip.add(Component.translatable("ae2cs.integration.jei.crystal_growth.ticks", recipe.ticks()));
+        for (CrystalGrowthRecipe.Stage stage : recipe.stages()) {
+            tooltip.add(Component.translatable("ae2cs.integration.jei.crystal_growth.stage", stage.percent(),
+                    stage.item().getHoverName()));
+        }
     }
 }

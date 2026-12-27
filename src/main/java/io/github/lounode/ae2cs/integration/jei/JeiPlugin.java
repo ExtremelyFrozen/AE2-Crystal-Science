@@ -2,7 +2,6 @@ package io.github.lounode.ae2cs.integration.jei;
 
 import io.github.lounode.ae2cs.AE2CrystalScience;
 import io.github.lounode.ae2cs.common.init.AECSBlocks;
-import io.github.lounode.ae2cs.common.init.AECSItems;
 import io.github.lounode.ae2cs.common.init.AECSMenus;
 import io.github.lounode.ae2cs.common.init.AECSRecipeTypes;
 import io.github.lounode.ae2cs.common.menu.CircuitEtcherMenu;
@@ -27,7 +26,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.registries.DeferredHolder;
 
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.neoforge.NeoForgeTypes;
@@ -121,7 +119,8 @@ public class JeiPlugin implements IModPlugin {
         }
 
         {
-            registration.addRecipes(CrystalGrowthCategory.RECIPE_TYPE, AECSItems.getCrystalSeeds().stream().map(DeferredHolder::get).toList());
+            registration.addRecipes(CrystalGrowthCategory.RECIPE_TYPE,
+                    level.getRecipeManager().getAllRecipesFor(AECSRecipeTypes.CRYSTAL_GROWTH.get()));
         }
     }
 

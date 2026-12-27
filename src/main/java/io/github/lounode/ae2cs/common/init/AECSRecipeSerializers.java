@@ -11,6 +11,8 @@ import io.github.lounode.ae2cs.common.recipe.crystal_aggregator.CrystalAggregato
 import io.github.lounode.ae2cs.common.recipe.crystal_aggregator.CrystalAggregatorRecipeSerializer;
 import io.github.lounode.ae2cs.common.recipe.crystal_aggregator.ResonatingAggregatorFactoryRecipe;
 import io.github.lounode.ae2cs.common.recipe.crystal_aggregator.ResonatingAggregatorFactoryRecipeSerializer;
+import io.github.lounode.ae2cs.common.recipe.crystal_growth.CrystalGrowthRecipe;
+import io.github.lounode.ae2cs.common.recipe.crystal_growth.CrystalGrowthRecipeSerializer;
 import io.github.lounode.ae2cs.common.recipe.crystal_infuser.CrystalInfuserRecipe;
 import io.github.lounode.ae2cs.common.recipe.crystal_infuser.CrystalInfuserRecipeSerializer;
 import io.github.lounode.ae2cs.common.recipe.crystal_pulverizer.CrystalPulverizerRecipe;
@@ -45,6 +47,8 @@ public class AECSRecipeSerializers {
     public static final Supplier<RecipeSerializer<CrystalInfuserRecipe>> CRYSTAL_INFUSER = RECIPE_SERIALIZERS.register("crystal_infuser_recipe_serializer", CrystalInfuserRecipeSerializer::new);
 
     public static final Supplier<RecipeSerializer<PulseCentrifugeRecipe>> PULSE_CENTRIFUGE = RECIPE_SERIALIZERS.register("pulse_centrifuge_recipe_serializer", PulseCentrifugeRecipeSerializer::new);
+
+    public static final Supplier<RecipeSerializer<CrystalGrowthRecipe>> CRYSTAL_GROWTH = RECIPE_SERIALIZERS.register("crystal_growth", CrystalGrowthRecipeSerializer::new);
 
     public static final Supplier<RecipeSerializer<ResonatingPatternUpgradeRecipe>> RESONATING_PATTERN_UPGRADE = RECIPE_SERIALIZERS.register("resonating_pattern_upgrade", () -> new SimpleCraftingRecipeSerializer<>(ResonatingPatternUpgradeRecipe::new));
 

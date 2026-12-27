@@ -1,6 +1,6 @@
 package io.github.lounode.ae2cs.mixin;
 
-import io.github.lounode.ae2cs.common.item.CrystalSeedItem;
+import io.github.lounode.ae2cs.common.recipe.crystal_growth.CrystalGrowthRules;
 
 import appeng.blockentity.grid.AENetworkedPoweredBlockEntity;
 import appeng.blockentity.misc.GrowthAcceleratorBlockEntity;
@@ -36,10 +36,10 @@ public abstract class GrowthAcceleratorBlockEntityMixin extends AENetworkedPower
         List<ItemEntity> items = this.level.getEntitiesOfClass(
                 ItemEntity.class,
                 box,
-                e -> (!e.getItem().isEmpty() && e.getItem().getItem() instanceof CrystalSeedItem && e.isInWater()));
+                e -> (!e.getItem().isEmpty() && CrystalGrowthRules.isGrowable(this.level, e.getItem()) && e.isInWater()));
 
         for (ItemEntity item : items) {
-            item.setItem(CrystalSeedItem.grow(item.getItem(), 1 * ticksSinceLastCall));
+            item.setItem(CrystalGrowthRules.grow(this.level, item.getItem(), ticksSinceLastCall));
         }
     }
 }

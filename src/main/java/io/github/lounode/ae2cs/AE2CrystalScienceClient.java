@@ -2,6 +2,7 @@ package io.github.lounode.ae2cs;
 
 import io.github.lounode.ae2cs.api.ids.AECSConstants;
 import io.github.lounode.ae2cs.common.item.CrystalSeedItem;
+import io.github.lounode.ae2cs.common.recipe.crystal_growth.CrystalGrowthRules;
 
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -37,7 +38,7 @@ public class AE2CrystalScienceClient {
                     .collect(Collectors.toSet());
 
             for (var seed : seeds) {
-                ItemProperties.register(seed, makeId("age"), (stack, level, player, s) -> seed.getGrowProcess(stack));
+                ItemProperties.register(seed, makeId("age"), (stack, level, player, s) -> CrystalGrowthRules.getProgress(level, stack));
             }
         });
     }

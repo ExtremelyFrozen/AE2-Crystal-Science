@@ -1,0 +1,11 @@
+{
+  "type": "ae2cs:crystal_growth",
+  "ingredient": {
+    "item": "ae2cs:meteor_seed"
+  },
+  "result": {
+    "count": 1,
+    "id": "ae2cs:purified_meteor_crystal"
+  },
+  "ticks": 600
+}

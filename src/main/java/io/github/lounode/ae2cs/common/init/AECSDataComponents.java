@@ -14,6 +14,7 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -36,6 +37,12 @@ public class AECSDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> GROW_PROCESS = register("grow_process", b -> b
             .persistent(Codec.INT)
             .networkSynchronized(ByteBufCodecs.VAR_INT)
+            .cacheEncoding());
+
+    // 当前生长配方；阶段物品不匹配初始原料时，依靠该组件继续推进生长
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> GROW_RECIPE = register("grow_recipe", b -> b
+            .persistent(ResourceLocation.CODEC)
+            .networkSynchronized(ByteBufCodecs.fromCodecWithRegistries(ResourceLocation.CODEC))
             .cacheEncoding());
 
     // 频段名称-给内存卡记录用
