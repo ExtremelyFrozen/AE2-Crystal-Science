@@ -2,6 +2,7 @@
 ae2 = "19.2.18"
 ae2wt = "19.5.0"
 thunderbolt = "9108142"
+ae2growthtiers = "jcngDaFA" # AE2 Growth Accelerators 2.3.0, NeoForge 1.21.1
 
 jei = "19.70.0.469"
 emi = "1.1.22+1.21.1"
@@ -61,6 +62,7 @@ forbidden-arcanus = "6875895"
 valhelsia-core = "6296775"
 imblocker = "8167852"
 create-crystal-industry = "9224053" # 1.0.8, NeoForge 1.21.1
+growthacceleratortiers = "9212851" # 2.0.1+1.21.1
 
 ## libs ##
 
@@ -70,6 +72,7 @@ ae2                 = { module = "org.appliedenergistics:appliedenergistics2", v
 ae2wt               = { module = "de.mari_023:ae2wtlib", version.ref = "ae2wt"}
 ae2wt_api           = { module = "de.mari_023:ae2wtlib_api", version.ref = "ae2wt"}
 thunderbolt         = { module = "curse.maven:thunderbolt-core-1631756", version.ref = "thunderbolt" }
+ae2growthtiers      = { module = "maven.modrinth:ae2-growth-accelerators", version.ref = "ae2growthtiers" }
 
 jei-common-api      = { module = "mezz.jei:jei-1.21.1-common-api", version.ref = "jei" }
 jei-neoforge-api    = { module = "mezz.jei:jei-1.21.1-neoforge-api", version.ref = "jei" }
@@ -128,6 +131,7 @@ valhelsia-core      = { module = "curse.maven:valhelsia-core-416935", version.re
 imblocker           = { module = "curse.maven:imblocker-483760", version.ref = "imblocker" }
 
 create-crystal-industry = { module = "curse.maven:create-crystal-industry-1693627", version.ref = "create-crystal-industry" }
+growthacceleratortiers = { module = "curse.maven:growth-accelerator-tiers-1316818", version.ref = "growthacceleratortiers" }
 
 [bundles]
 jei = ["jei-common-api", "jei-neoforge-api"]

@@ -1,8 +1,10 @@
 package io.github.lounode.ae2cs.integration.jade;
 
+import io.github.lounode.ae2cs.common.block.ChargedResonatingGeneratorBlock;
 import io.github.lounode.ae2cs.common.block.EnderBroadcasterBlock;
 import io.github.lounode.ae2cs.common.block.EnderEmitterBlock;
 import io.github.lounode.ae2cs.common.block.MirrorPatternProviderBlock;
+import io.github.lounode.ae2cs.common.block.entity.ChargedResonatingGeneratorBlockEntity;
 import io.github.lounode.ae2cs.common.block.entity.EnderBroadcasterBlockEntity;
 import io.github.lounode.ae2cs.common.block.entity.MirrorPatternProviderBlockEntity;
 
@@ -19,6 +21,7 @@ public class AECSJadePlugin implements IWailaPlugin {
         registration.registerBlockDataProvider(EnderEmitterDataProvider.INSTANCE, EnderEmitterBlock.class);
         registration.registerBlockDataProvider(EnderBroadcasterDataProvider.INSTANCE, EnderBroadcasterBlockEntity.class);
         registration.registerBlockDataProvider(MirrorPatternProviderDataProvider.INSTANCE, MirrorPatternProviderBlockEntity.class);
+        registration.registerBlockDataProvider(ChargedResonatingGeneratorDataProvider.INSTANCE, ChargedResonatingGeneratorBlockEntity.class);
     }
 
     @Override
@@ -26,5 +29,6 @@ public class AECSJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(EnderEmitterDataProvider.INSTANCE, EnderEmitterBlock.class);
         registration.registerBlockComponent(EnderBroadcasterDataProvider.INSTANCE, EnderBroadcasterBlock.class);
         registration.registerBlockComponent(MirrorPatternProviderDataProvider.INSTANCE, MirrorPatternProviderBlock.class);
+        registration.registerBlockComponent(ChargedResonatingGeneratorDataProvider.INSTANCE, ChargedResonatingGeneratorBlock.class);
     }
 }
