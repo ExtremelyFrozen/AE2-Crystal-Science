@@ -53,7 +53,7 @@ public class ResonatingGrowthFactoryBlockEntity extends AENetworkedSelfPoweredBl
 
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return CrystalGrowthChamberBlockEntity.isAcceleratorInput(stack);
+            return CrystalGrowthChamberBlockEntity.isAcceleratorInput(level, stack);
         }
 
         @Override
@@ -247,7 +247,7 @@ public class ResonatingGrowthFactoryBlockEntity extends AENetworkedSelfPoweredBl
         ItemStack rock = input.getStackInSlot(pair);
         if (rock.isEmpty() || !input.isItemValid(pair, rock) || !pendingDecay.getStackInSlot(pair).isEmpty()) return 0;
         Block block = Block.byItem(rock.getItem());
-        ItemStack product = GrowthFactoryProducts.get(block, targetStage);
+        ItemStack product = GrowthFactoryProducts.get(level, block, targetStage);
         if (product.isEmpty()) return 0;
         ItemStack existing = output.getStackInSlot(pair);
         if (!existing.isEmpty() && !ItemStack.isSameItemSameComponents(existing, product)) return 0;
@@ -267,7 +267,7 @@ public class ResonatingGrowthFactoryBlockEntity extends AENetworkedSelfPoweredBl
         }
         if (count <= 0) return 0;
         output.insertItem(pair, product.copyWithCount(count * yield), false);
-        var decay = CrystalGrowthChamberBlockEntity.motherRockDecay(block);
+        var decay = CrystalGrowthChamberBlockEntity.motherRockDecay(level, block);
         if (decay != null) {
             int degraded = 0;
             for (int i = 0; i < count; i++) {

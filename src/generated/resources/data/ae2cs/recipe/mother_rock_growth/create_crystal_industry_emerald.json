@@ -1,0 +1,30 @@
+{
+  "type": "ae2cs:mother_rock_growth",
+  "budding": [
+    {
+      "block": "create_crystal_industry:emerald_budding"
+    }
+  ],
+  "products": {
+    "crystal": {
+      "id": "minecraft:emerald"
+    },
+    "dust": {
+      "id": "appflux:emerald_dust"
+    }
+  },
+  "stages": {
+    "cluster": {
+      "id": "create_crystal_industry:emerald_cluster"
+    },
+    "large": {
+      "id": "create_crystal_industry:emerald_large_bud"
+    },
+    "medium": {
+      "id": "create_crystal_industry:emerald_medium_bud"
+    },
+    "small": {
+      "id": "create_crystal_industry:emerald_small_bud"
+    }
+  }
+}

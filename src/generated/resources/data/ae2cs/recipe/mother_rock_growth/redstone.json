@@ -1,0 +1,30 @@
+{
+  "type": "ae2cs:mother_rock_growth",
+  "budding": [
+    {
+      "block": "ae2cs:redstone_budding_rock"
+    }
+  ],
+  "products": {
+    "crystal": {
+      "id": "appflux:redstone_crystal"
+    },
+    "dust": {
+      "id": "ae2cs:redstone_crystal_dust"
+    }
+  },
+  "stages": {
+    "cluster": {
+      "id": "ae2cs:redstone_crystal_cluster"
+    },
+    "large": {
+      "id": "ae2cs:redstone_large_crystal_bud"
+    },
+    "medium": {
+      "id": "ae2cs:redstone_medium_crystal_bud"
+    },
+    "small": {
+      "id": "ae2cs:redstone_small_crystal_bud"
+    }
+  }
+}

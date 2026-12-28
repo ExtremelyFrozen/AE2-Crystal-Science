@@ -1,0 +1,51 @@
+{
+  "type": "ae2cs:mother_rock_growth",
+  "budding": [
+    {
+      "block": "data_energistics:budding_data_crystal_4"
+    },
+    {
+      "block": "data_energistics:budding_data_crystal_3",
+      "decay": {
+        "chance": 0.08333333333333333,
+        "result": "data_energistics:budding_data_crystal_2"
+      }
+    },
+    {
+      "block": "data_energistics:budding_data_crystal_2",
+      "decay": {
+        "chance": 0.08333333333333333,
+        "result": "data_energistics:budding_data_crystal_1"
+      }
+    },
+    {
+      "block": "data_energistics:budding_data_crystal_1",
+      "decay": {
+        "chance": 0.08333333333333333,
+        "result": "data_energistics:budding_data_crystal_0"
+      }
+    }
+  ],
+  "products": {
+    "crystal": {
+      "id": "data_energistics:data_crystal"
+    },
+    "dust": {
+      "id": "data_energistics:data_dust"
+    }
+  },
+  "stages": {
+    "cluster": {
+      "id": "data_energistics:data_crystal_cluster"
+    },
+    "large": {
+      "id": "data_energistics:large_data_crystal_bud"
+    },
+    "medium": {
+      "id": "data_energistics:medium_data_crystal_bud"
+    },
+    "small": {
+      "id": "data_energistics:small_data_crystal_bud"
+    }
+  }
+}

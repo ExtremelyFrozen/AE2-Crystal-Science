@@ -1,0 +1,51 @@
+{
+  "type": "ae2cs:mother_rock_growth",
+  "budding": [
+    {
+      "block": "ae2lt:flawless_budding_overload_crystal"
+    },
+    {
+      "block": "ae2lt:flawed_budding_overload_crystal",
+      "decay": {
+        "chance": 0.08333333333333333,
+        "result": "ae2lt:cracked_budding_overload_crystal"
+      }
+    },
+    {
+      "block": "ae2lt:cracked_budding_overload_crystal",
+      "decay": {
+        "chance": 0.08333333333333333,
+        "result": "ae2lt:damaged_budding_overload_crystal"
+      }
+    },
+    {
+      "block": "ae2lt:damaged_budding_overload_crystal",
+      "decay": {
+        "chance": 0.08333333333333333,
+        "result": "ae2lt:overload_crystal_block"
+      }
+    }
+  ],
+  "products": {
+    "crystal": {
+      "id": "ae2lt:overload_crystal"
+    },
+    "dust": {
+      "id": "ae2lt:overload_crystal_dust"
+    }
+  },
+  "stages": {
+    "cluster": {
+      "id": "ae2lt:overload_crystal_cluster"
+    },
+    "large": {
+      "id": "ae2lt:large_overload_crystal_bud"
+    },
+    "medium": {
+      "id": "ae2lt:medium_overload_crystal_bud"
+    },
+    "small": {
+      "id": "ae2lt:small_overload_crystal_bud"
+    }
+  }
+}

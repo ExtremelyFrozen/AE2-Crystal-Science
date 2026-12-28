@@ -91,6 +91,7 @@ public class DataGenerators {
         generator.addProvider(event.includeServer(), new AECSPulverizerRecipeProvider(packOutput, lookupProvider));
         generator.addProvider(event.includeServer(), new AECSPulseCentrifugeRecipeProvider(packOutput, lookupProvider));
         generator.addProvider(event.includeServer(), new AECSCrystalGrowthRecipeProvider(packOutput, lookupProvider));
+        generator.addProvider(event.includeServer(), new AECSMotherRockGrowthRecipeProvider(packOutput, lookupProvider));
         generator.addProvider(event.includeServer(), new AECSStonecutterRecipeProvider(packOutput, lookupProvider));
         // 联动配方
         generator.addProvider(event.includeServer(), new AECSCompatAAERecipeProvider(packOutput, lookupProvider));

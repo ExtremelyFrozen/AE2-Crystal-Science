@@ -1,0 +1,30 @@
+{
+  "type": "ae2cs:mother_rock_growth",
+  "budding": [
+    {
+      "block": "ae2cs:meteor_budding_rock"
+    }
+  ],
+  "products": {
+    "crystal": {
+      "id": "ae2cs:meteor_crystal"
+    },
+    "dust": {
+      "id": "ae2:sky_dust"
+    }
+  },
+  "stages": {
+    "cluster": {
+      "id": "ae2cs:meteor_crystal_cluster"
+    },
+    "large": {
+      "id": "ae2cs:meteor_large_crystal_bud"
+    },
+    "medium": {
+      "id": "ae2cs:meteor_medium_crystal_bud"
+    },
+    "small": {
+      "id": "ae2cs:meteor_small_crystal_bud"
+    }
+  }
+}

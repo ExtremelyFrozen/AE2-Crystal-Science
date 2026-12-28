@@ -1,0 +1,27 @@
+{
+  "type": "ae2cs:mother_rock_growth",
+  "budding": [
+    {
+      "block": "create_crystal_industry:flammable_ice_budding"
+    }
+  ],
+  "products": {
+    "crystal": {
+      "id": "create_crystal_industry:flammable_ice"
+    }
+  },
+  "stages": {
+    "cluster": {
+      "id": "create_crystal_industry:flammable_ice_cluster"
+    },
+    "large": {
+      "id": "create_crystal_industry:flammable_ice_large_bud"
+    },
+    "medium": {
+      "id": "create_crystal_industry:flammable_ice_medium_bud"
+    },
+    "small": {
+      "id": "create_crystal_industry:flammable_ice_small_bud"
+    }
+  }
+}

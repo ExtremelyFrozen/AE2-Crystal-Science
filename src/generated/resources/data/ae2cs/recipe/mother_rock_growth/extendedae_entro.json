@@ -1,0 +1,51 @@
+{
+  "type": "ae2cs:mother_rock_growth",
+  "budding": [
+    {
+      "block": "extendedae:entro_budding_fully"
+    },
+    {
+      "block": "extendedae:entro_budding_mostly",
+      "decay": {
+        "chance": 0.1,
+        "result": "extendedae:entro_budding_half"
+      }
+    },
+    {
+      "block": "extendedae:entro_budding_half",
+      "decay": {
+        "chance": 0.1,
+        "result": "extendedae:entro_budding_hardly"
+      }
+    },
+    {
+      "block": "extendedae:entro_budding_hardly",
+      "decay": {
+        "chance": 0.1,
+        "result": "ae2:quartz_block"
+      }
+    }
+  ],
+  "products": {
+    "crystal": {
+      "id": "extendedae:entro_crystal"
+    },
+    "dust": {
+      "id": "extendedae:entro_dust"
+    }
+  },
+  "stages": {
+    "cluster": {
+      "id": "extendedae:entro_cluster"
+    },
+    "large": {
+      "id": "extendedae:entro_cluster_large"
+    },
+    "medium": {
+      "id": "extendedae:entro_cluster_medium"
+    },
+    "small": {
+      "id": "extendedae:entro_cluster_small"
+    }
+  }
+}

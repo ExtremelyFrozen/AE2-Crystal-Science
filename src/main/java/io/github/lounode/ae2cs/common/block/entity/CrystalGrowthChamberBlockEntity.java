@@ -9,6 +9,8 @@ import io.github.lounode.ae2cs.common.machine.component.AppEngInvComponent;
 import io.github.lounode.ae2cs.common.machine.component.InvPort;
 import io.github.lounode.ae2cs.common.machine.component.SideConfigComponent;
 import io.github.lounode.ae2cs.common.recipe.crystal_growth.CrystalGrowthRules;
+import io.github.lounode.ae2cs.common.recipe.mother_rock_growth.MotherRockGrowthRecipe;
+import io.github.lounode.ae2cs.common.recipe.mother_rock_growth.MotherRockGrowthRules;
 import io.github.lounode.ae2cs.integration.dataenergistics.production.CrystalScienceProduction;
 import io.github.lounode.ae2cs.integration.growthaccelerator.GrowthAcceleratorCompat;
 
@@ -125,7 +127,7 @@ public class CrystalGrowthChamberBlockEntity extends AENetworkedSelfPoweredBlock
             // 这里限定只允许水晶种子进入，但不限制输出，以便UI中能手动拿取任意物品
             @Override
             public boolean allowInsert(InternalInventory inv, int slot, ItemStack stack) {
-                return stack != null && !stack.isEmpty() && (accelerator ? isAcceleratorInput(stack) : CrystalGrowthRules.canEnterGrowthSlot(level, stack));
+                return stack != null && !stack.isEmpty() && (accelerator ? isAcceleratorInput(level, stack) : CrystalGrowthRules.canEnterGrowthSlot(level, stack));
             }
         });
 
@@ -133,7 +135,7 @@ public class CrystalGrowthChamberBlockEntity extends AENetworkedSelfPoweredBlock
 
             @Override
             public boolean allowInsert(InternalInventory inv, int slot, ItemStack stack) {
-                return stack != null && !stack.isEmpty() && (accelerator ? isAcceleratorInput(stack) : CrystalGrowthRules.canEnterGrowthSlot(level, stack));
+                return stack != null && !stack.isEmpty() && (accelerator ? isAcceleratorInput(level, stack) : CrystalGrowthRules.canEnterGrowthSlot(level, stack));
             }
 
             @Override
@@ -182,20 +184,11 @@ public class CrystalGrowthChamberBlockEntity extends AENetworkedSelfPoweredBlock
 
         ItemStack stack = getInternalInventory().getStackInSlot(0);
         Block block = stack.isEmpty() ? null : Block.byItem(stack.getItem());
-        acceleratorDisplayBlock = block != null && isAcceleratorDisplayBlock(block, stack) ? block : null;
+        acceleratorDisplayBlock = block != null && isAcceleratorDisplayBlock(level, block, stack) ? block : null;
     }
 
-    private static boolean isAcceleratorDisplayBlock(Block block, ItemStack stack) {
-        if (isAcceleratorInput(stack) || knownForeignMotherRock(block) != null) {
-            return true;
-        }
-        // The final decay products are inert, but remain in the machine until collected.
-        // Keep their actual baked block model visible in the top opening.
-        if (block == AEBlocks.QUARTZ_BLOCK.block()) {
-            return true;
-        }
-        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
-        return id.toString().equals("ae2lt:overload_crystal_block") || id.toString().equals("appgen:ember_block") || id.toString().equals("neoecoae:energized_crystal_block") || id.toString().equals("extendedae_plus:lattra_crystal_block");
+    private static boolean isAcceleratorDisplayBlock(@Nullable Level level, Block block, ItemStack stack) {
+        return isAcceleratorInput(level, stack) || MotherRockGrowthRules.isDecayTarget(level, block);
     }
 
     @Nullable
@@ -204,7 +197,7 @@ public class CrystalGrowthChamberBlockEntity extends AENetworkedSelfPoweredBlock
     }
 
     public boolean hasAcceleratorCatalyst() {
-        return acceleratorDisplayBlock != null && isAcceleratorInput(acceleratorDisplayBlock.asItem().getDefaultInstance());
+        return acceleratorDisplayBlock != null && isAcceleratorInput(level, acceleratorDisplayBlock.asItem().getDefaultInstance());
     }
 
     /* 对外返回升级仓 */
@@ -336,14 +329,19 @@ public class CrystalGrowthChamberBlockEntity extends AENetworkedSelfPoweredBlock
         return getBlockState().is(AECSBlocks.CRYSTAL_GROWTH_ACCELERATOR_BLOCK.get());
     }
 
-    static boolean isAcceleratorInput(ItemStack stack) {
+    static boolean isAcceleratorInput(@Nullable Level level, ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return false;
+        }
         Block block = Block.byItem(stack.getItem());
-        return block instanceof io.github.lounode.ae2cs.common.block.CrystalMotherRockBlock || block instanceof BuddingCertusQuartzBlock || block == Blocks.BUDDING_AMETHYST || (knownForeignMotherRock(block) != null && !isInactiveDataCrystal(block));
+        if (isBuiltinMotherRock(block)) {
+            return true;
+        }
+        return MotherRockGrowthRules.findRecipe(level, block) != null;
     }
 
-    private static boolean isInactiveDataCrystal(Block block) {
-        return BuiltInRegistries.BLOCK.getKey(block).toString()
-                .equals("data_energistics:budding_data_crystal_0");
+    private static boolean isBuiltinMotherRock(Block block) {
+        return block instanceof io.github.lounode.ae2cs.common.block.CrystalMotherRockBlock || block instanceof BuddingCertusQuartzBlock || block == Blocks.BUDDING_AMETHYST;
     }
 
     private void serverTickAccelerator() {
@@ -355,7 +353,7 @@ public class CrystalGrowthChamberBlockEntity extends AENetworkedSelfPoweredBlock
         if (workTickCountDown > 0) return;
         workTickCountDown = getWorkInterval();
 
-        if (!isAcceleratorInput(stack)) {
+        if (!isAcceleratorInput(level, stack)) {
             return;
         }
 
@@ -370,7 +368,7 @@ public class CrystalGrowthChamberBlockEntity extends AENetworkedSelfPoweredBlock
         }
 
         extractAEPower(energyCost, Actionable.MODULATE);
-        var decay = motherRockDecay(block);
+        var decay = motherRockDecay(level, block);
         ItemStack degraded = decay != null && decay.roll(level.getRandom()) ? new ItemStack(decay.result(), stack.getCount()) : ItemStack.EMPTY;
         if (!degraded.isEmpty()) {
             getInternalInventory().setItemDirect(0, degraded);
@@ -386,29 +384,27 @@ public class CrystalGrowthChamberBlockEntity extends AENetworkedSelfPoweredBlock
             return motherRock.forceTopGrowth((net.minecraft.server.level.ServerLevel) level, worldPosition,
                     acceleratorTargetStage);
         }
-        if (block instanceof BuddingCertusQuartzBlock) {
-            return growUp(
-                    AEBlocks.SMALL_QUARTZ_BUD.block(),
-                    AEBlocks.MEDIUM_QUARTZ_BUD.block(),
-                    AEBlocks.LARGE_QUARTZ_BUD.block(),
-                    AEBlocks.QUARTZ_CLUSTER.block(),
-                    acceleratorTargetStage);
-        }
-        if (block == Blocks.BUDDING_AMETHYST) {
-            return growUp(
-                    Blocks.SMALL_AMETHYST_BUD,
-                    Blocks.MEDIUM_AMETHYST_BUD,
-                    Blocks.LARGE_AMETHYST_BUD,
-                    Blocks.AMETHYST_CLUSTER,
-                    acceleratorTargetStage);
-        }
 
-        ForeignMotherRock foreign = knownForeignMotherRock(block);
-        return foreign != null && growUp(foreign.small(), foreign.medium(), foreign.large(), foreign.cluster(),
+        MotherRockGrowthRecipe recipe = motherRecipe(block);
+        if (recipe == null) {
+            return false;
+        }
+        MotherRockGrowthRecipe.Stages stages = recipe.stages();
+        return growUp(
+                MotherRockGrowthRules.block(stages.small()),
+                MotherRockGrowthRules.block(stages.medium()),
+                MotherRockGrowthRules.block(stages.large()),
+                MotherRockGrowthRules.block(stages.cluster()),
                 acceleratorTargetStage);
     }
 
-    private boolean growUp(Block small, Block medium, Block large, Block cluster, int targetStage) {
+    private @Nullable MotherRockGrowthRecipe motherRecipe(Block block) {
+        var holder = MotherRockGrowthRules.findRecipe(level, block);
+        return holder == null ? null : holder.value();
+    }
+
+    private boolean growUp(@Nullable Block small, @Nullable Block medium, @Nullable Block large, @Nullable Block cluster,
+                           int targetStage) {
         if (small == null || medium == null || large == null || cluster == null || level == null) {
             return false;
         }
@@ -436,7 +432,8 @@ public class CrystalGrowthChamberBlockEntity extends AENetworkedSelfPoweredBlock
         }
 
         BlockState nextState = nextStage.defaultBlockState();
-        if (!nextState.hasProperty(net.minecraft.world.level.block.AmethystClusterBlock.FACING) || !nextState.hasProperty(net.minecraft.world.level.block.AmethystClusterBlock.WATERLOGGED)) {
+        if (!nextState.hasProperty(net.minecraft.world.level.block.AmethystClusterBlock.FACING) ||
+                !nextState.hasProperty(net.minecraft.world.level.block.AmethystClusterBlock.WATERLOGGED)) {
             return false;
         }
         nextState = nextState
@@ -451,167 +448,18 @@ public class CrystalGrowthChamberBlockEntity extends AENetworkedSelfPoweredBlock
         return state.is(block) && state.hasProperty(net.minecraft.world.level.block.AmethystClusterBlock.FACING) && state.getValue(net.minecraft.world.level.block.AmethystClusterBlock.FACING) == Direction.UP;
     }
 
-    @Nullable
-    private static ForeignMotherRock knownForeignMotherRock(Block block) {
-        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
-        if (id.getNamespace().equals("create_crystal_industry") && id.getPath().endsWith("_budding") && !id.getPath().equals("fluix_budding")) {
-            String family = id.getPath().substring(0, id.getPath().length() - "_budding".length());
-            return new ForeignMotherRock(
-                    "create_crystal_industry:" + family + "_small_bud",
-                    "create_crystal_industry:" + family + "_medium_bud",
-                    "create_crystal_industry:" + family + "_large_bud",
-                    "create_crystal_industry:" + family + "_cluster",
-                    null,
-                    0);
+    static ItemStack growthProduct(@Nullable Level level, Block block, int stage) {
+        if (stage < 0 || stage > 3) {
+            return ItemStack.EMPTY;
         }
-        return switch (id.toString()) {
-            case "extendedae:entro_budding_fully", "extendedae:entro_budding_mostly", "extendedae:entro_budding_half", "extendedae:entro_budding_hardly" -> new ForeignMotherRock(
-                    "extendedae:entro_cluster_small",
-                    "extendedae:entro_cluster_medium",
-                    "extendedae:entro_cluster_large",
-                    "extendedae:entro_cluster",
-                    degradedEntro(id.getPath()),
-                    10);
-            case "ae2lt:flawless_budding_overload_crystal", "ae2lt:flawed_budding_overload_crystal", "ae2lt:cracked_budding_overload_crystal", "ae2lt:damaged_budding_overload_crystal" -> new ForeignMotherRock(
-                    "ae2lt:small_overload_crystal_bud",
-                    "ae2lt:medium_overload_crystal_bud",
-                    "ae2lt:large_overload_crystal_bud",
-                    "ae2lt:overload_crystal_cluster",
-                    degradedOverload(id.getPath()),
-                    12);
-            case "appgen:budding_ember_flawless", "appgen:budding_ember_flawed", "appgen:budding_ember_chipped", "appgen:budding_ember_damaged" -> new ForeignMotherRock(
-                    "appgen:ember_bud_small",
-                    "appgen:ember_bud_medium",
-                    "appgen:ember_bud_large",
-                    "appgen:ember_cluster",
-                    degradedEmber(id.getPath()),
-                    10);
-            case "extendedae_plus:lattra_budding_fully", "extendedae_plus:lattra_budding_mostly", "extendedae_plus:lattra_budding_half", "extendedae_plus:lattra_budding_hardly" -> new ForeignMotherRock(
-                    "extendedae_plus:lattra_crystal_bud_small",
-                    "extendedae_plus:lattra_crystal_bud_medium",
-                    "extendedae_plus:lattra_crystal_bud_large",
-                    "extendedae_plus:lattra_crystal_cluster",
-                    degradedLattra(id.getPath()),
-                    10);
-            case "data_energistics:budding_data_crystal_0", "data_energistics:budding_data_crystal_1", "data_energistics:budding_data_crystal_2", "data_energistics:budding_data_crystal_3", "data_energistics:budding_data_crystal_4" -> new ForeignMotherRock(
-                    "data_energistics:small_data_crystal_bud",
-                    "data_energistics:medium_data_crystal_bud",
-                    "data_energistics:large_data_crystal_bud",
-                    "data_energistics:data_crystal_cluster",
-                    degradedDataCrystal(id.getPath()),
-                    12);
-            case "neoecoae:flawless_budding_energized_crystal", "neoecoae:flawed_budding_energized_crystal", "neoecoae:chipped_budding_energized_crystal", "neoecoae:damaged_budding_energized_crystal" -> new ForeignMotherRock(
-                    "neoecoae:small_energized_crystal_bud",
-                    "neoecoae:medium_energized_crystal_bud",
-                    "neoecoae:large_energized_crystal_bud",
-                    "neoecoae:energized_crystal_cluster",
-                    degradedEnergizedCrystal(id.getPath()),
-                    12);
-            default -> null;
-        };
-    }
-
-    @Nullable
-    private static String degradedEntro(String path) {
-        return switch (path) {
-            case "entro_budding_fully" -> "extendedae:entro_budding_mostly";
-            case "entro_budding_mostly" -> "extendedae:entro_budding_half";
-            case "entro_budding_half" -> "extendedae:entro_budding_hardly";
-            case "entro_budding_hardly" -> "ae2:quartz_block";
-            default -> null;
-        };
-    }
-
-    @Nullable
-    private static String degradedOverload(String path) {
-        return switch (path) {
-            case "flawless_budding_overload_crystal" -> null;
-            case "flawed_budding_overload_crystal" -> "ae2lt:cracked_budding_overload_crystal";
-            case "cracked_budding_overload_crystal" -> "ae2lt:damaged_budding_overload_crystal";
-            case "damaged_budding_overload_crystal" -> "ae2lt:overload_crystal_block";
-            default -> null;
-        };
-    }
-
-    @Nullable
-    private static String degradedEmber(String path) {
-        return switch (path) {
-            case "budding_ember_flawless" -> null;
-            case "budding_ember_flawed" -> "appgen:budding_ember_chipped";
-            case "budding_ember_chipped" -> "appgen:budding_ember_damaged";
-            case "budding_ember_damaged" -> "appgen:ember_block";
-            default -> null;
-        };
-    }
-
-    @Nullable
-    private static String degradedLattra(String path) {
-        return switch (path) {
-            case "lattra_budding_fully" -> null;
-            case "lattra_budding_mostly" -> "extendedae_plus:lattra_budding_half";
-            case "lattra_budding_half" -> "extendedae_plus:lattra_budding_hardly";
-            case "lattra_budding_hardly" -> "extendedae_plus:lattra_crystal_block";
-            default -> null;
-        };
-    }
-
-    @Nullable
-    private static String degradedDataCrystal(String path) {
-        return switch (path) {
-            case "budding_data_crystal_4", "budding_data_crystal_0" -> null;
-            case "budding_data_crystal_3" -> "data_energistics:budding_data_crystal_2";
-            case "budding_data_crystal_2" -> "data_energistics:budding_data_crystal_1";
-            case "budding_data_crystal_1" -> "data_energistics:budding_data_crystal_0";
-            default -> null;
-        };
-    }
-
-    @Nullable
-    private static String degradedEnergizedCrystal(String path) {
-        return switch (path) {
-            case "flawless_budding_energized_crystal" -> null;
-            case "flawed_budding_energized_crystal" -> "neoecoae:chipped_budding_energized_crystal";
-            case "chipped_budding_energized_crystal" -> "neoecoae:damaged_budding_energized_crystal";
-            case "damaged_budding_energized_crystal" -> "neoecoae:energized_crystal_block";
-            default -> null;
-        };
-    }
-
-    private record ForeignMotherRock(String smallId, String mediumId, String largeId, String clusterId,
-                                     @Nullable String degradedId, int decayChance) {
-
-        @Nullable
-        Block small() {
-            return block(smallId);
+        MotherRockGrowthRecipe recipe = motherRecipeStatic(level, block);
+        if (recipe != null) {
+            return MotherRockGrowthRules.itemStack(recipe.stages().get(stage));
         }
-
-        @Nullable
-        Block medium() {
-            return block(mediumId);
-        }
-
-        @Nullable
-        Block large() {
-            return block(largeId);
-        }
-
-        @Nullable
-        Block cluster() {
-            return block(clusterId);
-        }
-
-        @Nullable
-        Block degraded() {
-            return degradedId == null ? null : block(degradedId);
-        }
-
-        @Nullable
-        private static Block block(String id) {
-            return BuiltInRegistries.BLOCK.getOptional(ResourceLocation.parse(id)).orElse(null);
-        }
+        return legacyGrowthProduct(block, stage);
     }
 
-    static ItemStack growthProduct(Block block, int stage) {
+    private static ItemStack legacyGrowthProduct(Block block, int stage) {
         Block result;
         if (block instanceof io.github.lounode.ae2cs.common.block.CrystalMotherRockBlock rock) {
             var stages = rock.growthSequence().stageIds();
@@ -631,48 +479,50 @@ public class CrystalGrowthChamberBlockEntity extends AENetworkedSelfPoweredBlock
                 default -> Blocks.AMETHYST_CLUSTER;
             };
         } else {
-            var foreign = knownForeignMotherRock(block);
-            if (foreign == null) return ItemStack.EMPTY;
-            result = switch (stage) {
-                case 0 -> foreign.small();
-                case 1 -> foreign.medium();
-                case 2 -> foreign.large();
-                default -> foreign.cluster();
-            };
+            return ItemStack.EMPTY;
         }
         return result == null ? ItemStack.EMPTY : new ItemStack(result);
     }
 
-    record MotherRockDecay(Block result, int chance) {
+    private static @Nullable MotherRockGrowthRecipe motherRecipeStatic(@Nullable Level level, Block block) {
+        var holder = MotherRockGrowthRules.findRecipe(level, block);
+        return holder == null ? null : holder.value();
+    }
+
+    record MotherRockDecay(Block result, double chance) {
 
         boolean roll(net.minecraft.util.RandomSource random) {
-            return random.nextInt(chance) == 0;
+            return random.nextDouble() < chance;
         }
     }
 
     @Nullable
-    static MotherRockDecay motherRockDecay(Block block) {
-        Block degraded = null;
-        int chance = 0;
-
-        if (block == AEBlocks.FLAWED_BUDDING_QUARTZ.block()) {
-            degraded = AEBlocks.CHIPPED_BUDDING_QUARTZ.block();
-            chance = BuddingCertusQuartzBlock.DECAY_CHANCE;
-        } else if (block == AEBlocks.CHIPPED_BUDDING_QUARTZ.block()) {
-            degraded = AEBlocks.DAMAGED_BUDDING_QUARTZ.block();
-            chance = BuddingCertusQuartzBlock.DECAY_CHANCE;
-        } else if (block == AEBlocks.DAMAGED_BUDDING_QUARTZ.block()) {
-            degraded = AEBlocks.QUARTZ_BLOCK.block();
-            chance = BuddingCertusQuartzBlock.DECAY_CHANCE;
-        } else {
-            ForeignMotherRock foreign = knownForeignMotherRock(block);
-            if (foreign != null && foreign.degraded() != null) {
-                degraded = foreign.degraded();
-                chance = foreign.decayChance();
+    static MotherRockDecay motherRockDecay(@Nullable Level level, Block block) {
+        ResourceLocation blockId = BuiltInRegistries.BLOCK.getKey(block);
+        MotherRockGrowthRecipe recipe = motherRecipeStatic(level, block);
+        if (recipe != null) {
+            MotherRockGrowthRecipe.Decay decay = recipe.decayFor(blockId);
+            if (decay == null || decay.chance() <= 0.0D) {
+                return null;
             }
+            Block result = MotherRockGrowthRules.block(decay.result());
+            return result == null ? null : new MotherRockDecay(result, decay.chance());
         }
 
-        return degraded == null || chance <= 0 ? null : new MotherRockDecay(degraded, chance);
+        // Keep vanilla/AE2 behavior available while recipes are not yet loaded.
+        Block degraded = null;
+        double chance = 0.0D;
+        if (block == AEBlocks.FLAWED_BUDDING_QUARTZ.block()) {
+            degraded = AEBlocks.CHIPPED_BUDDING_QUARTZ.block();
+            chance = 1.0D / BuddingCertusQuartzBlock.DECAY_CHANCE;
+        } else if (block == AEBlocks.CHIPPED_BUDDING_QUARTZ.block()) {
+            degraded = AEBlocks.DAMAGED_BUDDING_QUARTZ.block();
+            chance = 1.0D / BuddingCertusQuartzBlock.DECAY_CHANCE;
+        } else if (block == AEBlocks.DAMAGED_BUDDING_QUARTZ.block()) {
+            degraded = AEBlocks.QUARTZ_BLOCK.block();
+            chance = 1.0D / BuddingCertusQuartzBlock.DECAY_CHANCE;
+        }
+        return degraded == null || chance <= 0.0D ? null : new MotherRockDecay(degraded, chance);
     }
 
     /**

@@ -1,0 +1,27 @@
+{
+  "type": "ae2cs:mother_rock_growth",
+  "budding": [
+    {
+      "block": "create_crystal_industry:raw_copper_budding"
+    }
+  ],
+  "products": {
+    "crystal": {
+      "id": "minecraft:raw_copper"
+    }
+  },
+  "stages": {
+    "cluster": {
+      "id": "create_crystal_industry:raw_copper_cluster"
+    },
+    "large": {
+      "id": "create_crystal_industry:raw_copper_large_bud"
+    },
+    "medium": {
+      "id": "create_crystal_industry:raw_copper_medium_bud"
+    },
+    "small": {
+      "id": "create_crystal_industry:raw_copper_small_bud"
+    }
+  }
+}

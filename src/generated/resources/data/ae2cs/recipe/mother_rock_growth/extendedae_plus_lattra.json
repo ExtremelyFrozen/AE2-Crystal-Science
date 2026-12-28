@@ -1,0 +1,51 @@
+{
+  "type": "ae2cs:mother_rock_growth",
+  "budding": [
+    {
+      "block": "extendedae_plus:lattra_budding_fully"
+    },
+    {
+      "block": "extendedae_plus:lattra_budding_mostly",
+      "decay": {
+        "chance": 0.1,
+        "result": "extendedae_plus:lattra_budding_half"
+      }
+    },
+    {
+      "block": "extendedae_plus:lattra_budding_half",
+      "decay": {
+        "chance": 0.1,
+        "result": "extendedae_plus:lattra_budding_hardly"
+      }
+    },
+    {
+      "block": "extendedae_plus:lattra_budding_hardly",
+      "decay": {
+        "chance": 0.1,
+        "result": "extendedae_plus:lattra_crystal_block"
+      }
+    }
+  ],
+  "products": {
+    "crystal": {
+      "id": "extendedae_plus:lattra_crystal"
+    },
+    "dust": {
+      "id": "extendedae_plus:lattra_dust"
+    }
+  },
+  "stages": {
+    "cluster": {
+      "id": "extendedae_plus:lattra_crystal_cluster"
+    },
+    "large": {
+      "id": "extendedae_plus:lattra_crystal_bud_large"
+    },
+    "medium": {
+      "id": "extendedae_plus:lattra_crystal_bud_medium"
+    },
+    "small": {
+      "id": "extendedae_plus:lattra_crystal_bud_small"
+    }
+  }
+}

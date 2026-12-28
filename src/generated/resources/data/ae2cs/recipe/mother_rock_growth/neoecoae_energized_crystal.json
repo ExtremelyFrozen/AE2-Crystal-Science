@@ -1,0 +1,51 @@
+{
+  "type": "ae2cs:mother_rock_growth",
+  "budding": [
+    {
+      "block": "neoecoae:flawless_budding_energized_crystal"
+    },
+    {
+      "block": "neoecoae:flawed_budding_energized_crystal",
+      "decay": {
+        "chance": 0.08333333333333333,
+        "result": "neoecoae:chipped_budding_energized_crystal"
+      }
+    },
+    {
+      "block": "neoecoae:chipped_budding_energized_crystal",
+      "decay": {
+        "chance": 0.08333333333333333,
+        "result": "neoecoae:damaged_budding_energized_crystal"
+      }
+    },
+    {
+      "block": "neoecoae:damaged_budding_energized_crystal",
+      "decay": {
+        "chance": 0.08333333333333333,
+        "result": "neoecoae:energized_crystal_block"
+      }
+    }
+  ],
+  "products": {
+    "crystal": {
+      "id": "neoecoae:energized_crystal"
+    },
+    "dust": {
+      "id": "neoecoae:energized_crystal_dust"
+    }
+  },
+  "stages": {
+    "cluster": {
+      "id": "neoecoae:energized_crystal_cluster"
+    },
+    "large": {
+      "id": "neoecoae:large_energized_crystal_bud"
+    },
+    "medium": {
+      "id": "neoecoae:medium_energized_crystal_bud"
+    },
+    "small": {
+      "id": "neoecoae:small_energized_crystal_bud"
+    }
+  }
+}

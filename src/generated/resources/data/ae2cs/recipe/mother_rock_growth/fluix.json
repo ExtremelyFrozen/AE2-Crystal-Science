@@ -1,0 +1,30 @@
+{
+  "type": "ae2cs:mother_rock_growth",
+  "budding": [
+    {
+      "block": "ae2cs:fluix_budding_rock"
+    }
+  ],
+  "products": {
+    "crystal": {
+      "id": "ae2:fluix_crystal"
+    },
+    "dust": {
+      "id": "ae2:fluix_dust"
+    }
+  },
+  "stages": {
+    "cluster": {
+      "id": "ae2cs:fluix_crystal_cluster"
+    },
+    "large": {
+      "id": "ae2cs:fluix_large_crystal_bud"
+    },
+    "medium": {
+      "id": "ae2cs:fluix_medium_crystal_bud"
+    },
+    "small": {
+      "id": "ae2cs:fluix_small_crystal_bud"
+    }
+  }
+}
