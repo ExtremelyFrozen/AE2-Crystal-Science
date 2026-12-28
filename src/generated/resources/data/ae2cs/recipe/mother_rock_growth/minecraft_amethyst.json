@@ -1,0 +1,27 @@
+{
+  "type": "ae2cs:mother_rock_growth",
+  "budding": [
+    {
+      "block": "minecraft:budding_amethyst"
+    }
+  ],
+  "products": {
+    "crystal": {
+      "id": "minecraft:amethyst_shard"
+    }
+  },
+  "stages": {
+    "cluster": {
+      "id": "minecraft:amethyst_cluster"
+    },
+    "large": {
+      "id": "minecraft:large_amethyst_bud"
+    },
+    "medium": {
+      "id": "minecraft:medium_amethyst_bud"
+    },
+    "small": {
+      "id": "minecraft:small_amethyst_bud"
+    }
+  }
+}

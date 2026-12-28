@@ -1,0 +1,51 @@
+{
+  "type": "ae2cs:mother_rock_growth",
+  "budding": [
+    {
+      "block": "appgen:budding_ember_flawless"
+    },
+    {
+      "block": "appgen:budding_ember_flawed",
+      "decay": {
+        "chance": 0.1,
+        "result": "appgen:budding_ember_chipped"
+      }
+    },
+    {
+      "block": "appgen:budding_ember_chipped",
+      "decay": {
+        "chance": 0.1,
+        "result": "appgen:budding_ember_damaged"
+      }
+    },
+    {
+      "block": "appgen:budding_ember_damaged",
+      "decay": {
+        "chance": 0.1,
+        "result": "appgen:ember_block"
+      }
+    }
+  ],
+  "products": {
+    "crystal": {
+      "id": "appgen:ember_crystal"
+    },
+    "dust": {
+      "id": "appgen:ember_dust"
+    }
+  },
+  "stages": {
+    "cluster": {
+      "id": "appgen:ember_cluster"
+    },
+    "large": {
+      "id": "appgen:ember_bud_large"
+    },
+    "medium": {
+      "id": "appgen:ember_bud_medium"
+    },
+    "small": {
+      "id": "appgen:ember_bud_small"
+    }
+  }
+}

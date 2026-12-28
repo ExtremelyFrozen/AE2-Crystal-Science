@@ -1,0 +1,30 @@
+{
+  "type": "ae2cs:mother_rock_growth",
+  "budding": [
+    {
+      "block": "create_crystal_industry:diamond_budding"
+    }
+  ],
+  "products": {
+    "crystal": {
+      "id": "minecraft:diamond"
+    },
+    "dust": {
+      "id": "appflux:diamond_dust"
+    }
+  },
+  "stages": {
+    "cluster": {
+      "id": "create_crystal_industry:diamond_cluster"
+    },
+    "large": {
+      "id": "create_crystal_industry:diamond_large_bud"
+    },
+    "medium": {
+      "id": "create_crystal_industry:diamond_medium_bud"
+    },
+    "small": {
+      "id": "create_crystal_industry:diamond_small_bud"
+    }
+  }
+}

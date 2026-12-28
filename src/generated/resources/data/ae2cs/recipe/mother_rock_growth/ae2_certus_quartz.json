@@ -1,0 +1,51 @@
+{
+  "type": "ae2cs:mother_rock_growth",
+  "budding": [
+    {
+      "block": "ae2:flawless_budding_quartz"
+    },
+    {
+      "block": "ae2:flawed_budding_quartz",
+      "decay": {
+        "chance": 0.1,
+        "result": "ae2:chipped_budding_quartz"
+      }
+    },
+    {
+      "block": "ae2:chipped_budding_quartz",
+      "decay": {
+        "chance": 0.1,
+        "result": "ae2:damaged_budding_quartz"
+      }
+    },
+    {
+      "block": "ae2:damaged_budding_quartz",
+      "decay": {
+        "chance": 0.1,
+        "result": "ae2:quartz_block"
+      }
+    }
+  ],
+  "products": {
+    "crystal": {
+      "id": "ae2:certus_quartz_crystal"
+    },
+    "dust": {
+      "id": "ae2:certus_quartz_dust"
+    }
+  },
+  "stages": {
+    "cluster": {
+      "id": "ae2:quartz_cluster"
+    },
+    "large": {
+      "id": "ae2:large_quartz_bud"
+    },
+    "medium": {
+      "id": "ae2:medium_quartz_bud"
+    },
+    "small": {
+      "id": "ae2:small_quartz_bud"
+    }
+  }
+}

@@ -8,6 +8,7 @@ import io.github.lounode.ae2cs.common.recipe.crystal_aggregator.ResonatingAggreg
 import io.github.lounode.ae2cs.common.recipe.crystal_growth.CrystalGrowthRecipe;
 import io.github.lounode.ae2cs.common.recipe.crystal_infuser.CrystalInfuserRecipe;
 import io.github.lounode.ae2cs.common.recipe.crystal_pulverizer.CrystalPulverizerRecipe;
+import io.github.lounode.ae2cs.common.recipe.mother_rock_growth.MotherRockGrowthRecipe;
 import io.github.lounode.ae2cs.common.recipe.pulse_centrifuge.PulseCentrifugeRecipe;
 
 import net.minecraft.core.registries.Registries;
@@ -41,6 +42,9 @@ public class AECSRecipeTypes {
 
     public static final Supplier<RecipeType<CrystalGrowthRecipe>> CRYSTAL_GROWTH = RECIPE_TYPES.register("crystal_growth",
             () -> RecipeType.simple(AE2CrystalScience.makeId("crystal_growth")));
+
+    public static final Supplier<RecipeType<MotherRockGrowthRecipe>> MOTHER_ROCK_GROWTH = RECIPE_TYPES.register("mother_rock_growth",
+            () -> RecipeType.simple(AE2CrystalScience.makeId("mother_rock_growth")));
 
     public static void register(IEventBus modEventBus) {
         RECIPE_TYPES.register(modEventBus);

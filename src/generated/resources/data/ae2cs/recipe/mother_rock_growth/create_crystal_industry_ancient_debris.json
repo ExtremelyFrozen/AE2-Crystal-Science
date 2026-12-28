@@ -1,0 +1,27 @@
+{
+  "type": "ae2cs:mother_rock_growth",
+  "budding": [
+    {
+      "block": "create_crystal_industry:ancient_debris_budding"
+    }
+  ],
+  "products": {
+    "crystal": {
+      "id": "minecraft:netherite_scrap"
+    }
+  },
+  "stages": {
+    "cluster": {
+      "id": "create_crystal_industry:ancient_debris_cluster"
+    },
+    "large": {
+      "id": "create_crystal_industry:ancient_debris_large_bud"
+    },
+    "medium": {
+      "id": "create_crystal_industry:ancient_debris_medium_bud"
+    },
+    "small": {
+      "id": "create_crystal_industry:ancient_debris_small_bud"
+    }
+  }
+}

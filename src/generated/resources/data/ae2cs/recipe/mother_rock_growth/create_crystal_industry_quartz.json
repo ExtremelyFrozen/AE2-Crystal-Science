@@ -1,0 +1,30 @@
+{
+  "type": "ae2cs:mother_rock_growth",
+  "budding": [
+    {
+      "block": "create_crystal_industry:quartz_budding"
+    }
+  ],
+  "products": {
+    "crystal": {
+      "id": "minecraft:quartz"
+    },
+    "dust": {
+      "id": "ae2cs:nether_quartz_dust"
+    }
+  },
+  "stages": {
+    "cluster": {
+      "id": "create_crystal_industry:quartz_cluster"
+    },
+    "large": {
+      "id": "create_crystal_industry:quartz_large_bud"
+    },
+    "medium": {
+      "id": "create_crystal_industry:quartz_medium_bud"
+    },
+    "small": {
+      "id": "create_crystal_industry:quartz_small_bud"
+    }
+  }
+}
