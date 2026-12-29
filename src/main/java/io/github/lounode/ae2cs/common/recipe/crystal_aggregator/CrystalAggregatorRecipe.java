@@ -7,6 +7,7 @@ import io.github.lounode.ae2cs.common.recipe.input.ThreeItemStackRecipeInput;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -29,7 +30,7 @@ public class CrystalAggregatorRecipe implements Recipe<ThreeItemStackRecipeInput
     private final SizedIngredient inputA;
     private final SizedIngredient inputB;
     private final SizedIngredient inputC;
-    private final ItemStack result;
+    private final ItemStackTemplate result;
     private final SizedFluidIngredient fluidInput;
     private final FluidStack fluidOutput;
     private final int energyCost;
@@ -38,12 +39,12 @@ public class CrystalAggregatorRecipe implements Recipe<ThreeItemStackRecipeInput
     private final List<SizedIngredient> effective;
 
     public CrystalAggregatorRecipe(SizedIngredient inputA, SizedIngredient inputB, SizedIngredient inputC,
-                                   ItemStack result, int energyCost) {
+                                   ItemStackTemplate result, int energyCost) {
         this(inputA, inputB, inputC, result, null, FluidStack.EMPTY, energyCost);
     }
 
     public CrystalAggregatorRecipe(SizedIngredient inputA, SizedIngredient inputB, SizedIngredient inputC,
-                                   ItemStack result, SizedFluidIngredient fluidInput, FluidStack fluidOutput,
+                                   ItemStackTemplate result, SizedFluidIngredient fluidInput, FluidStack fluidOutput,
                                    int energyCost) {
         this.inputA = inputA;
         this.inputB = inputB;
@@ -78,6 +79,10 @@ public class CrystalAggregatorRecipe implements Recipe<ThreeItemStackRecipeInput
     }
 
     public ItemStack result() {
+        return result.create();
+    }
+
+    public ItemStackTemplate resultTemplate() {
         return result;
     }
 
@@ -164,11 +169,11 @@ public class CrystalAggregatorRecipe implements Recipe<ThreeItemStackRecipeInput
 
     @Override
     public @NotNull ItemStack assemble(@NotNull ThreeItemStackRecipeInput in) {
-        return result.copy();
+        return result.create();
     }
 
     public @NotNull ItemStack getResultItem(HolderLookup.@NotNull Provider registries) {
-        return result;
+        return result.create();
     }
 
     public @NotNull NonNullList<Ingredient> getIngredients() {

@@ -139,7 +139,7 @@ public class CrystalPulverizerRecipeBuilder implements RecipeBuilder {
             }
         }
 
-        var recipe = new CrystalPulverizerRecipe(this.input, this.result.create(), this.energyCost);
+        var recipe = new CrystalPulverizerRecipe(this.input, this.result, this.energyCost);
         output.accept(id, recipe, adv.build(advancementId));
     }
 

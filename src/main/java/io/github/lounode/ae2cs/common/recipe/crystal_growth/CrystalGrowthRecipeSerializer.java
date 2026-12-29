@@ -15,26 +15,15 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;public final class CrystalGrowthRecipeSerializer {
 
-    private static final Codec<ItemStack> ITEM_STACK_CODEC = ItemStackTemplate.CODEC.xmap(
-            ItemStackTemplate::create,
-            ItemStackTemplate::fromNonEmptyStack);
-
-    private static final Codec<ItemStack> RESULT_CODEC = ITEM_STACK_CODEC.validate(stack -> {
-        if (stack.isEmpty() || stack.getCount() <= 0) {
-            return DataResult.error(() -> "Crystal growth result must be non-empty");
-        }
-        return DataResult.success(stack);
-    });
-
     private static final Codec<CrystalGrowthRecipe.Stage> STAGE_CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.intRange(1, 99).fieldOf("percent").forGetter(CrystalGrowthRecipe.Stage::percent),
-            ITEM_STACK_CODEC.fieldOf("item").forGetter(CrystalGrowthRecipe.Stage::item))
+            ItemStackTemplate.CODEC.fieldOf("item").forGetter(CrystalGrowthRecipe.Stage::itemTemplate))
             .apply(instance, CrystalGrowthRecipe.Stage::new));
 
     private static final Codec<List<CrystalGrowthRecipe.Stage>> STAGES_CODEC = STAGE_CODEC.listOf().validate(stages -> {
         int previousPercent = 0;
         for (CrystalGrowthRecipe.Stage stage : stages) {
-            if (stage.item().isEmpty() || stage.item().getCount() != 1) {
+            if (stage.itemTemplate().count() != 1) {
                 return DataResult.error(() -> "Crystal growth stage item must be a single non-empty item");
             }
             if (stage.percent() <= previousPercent) {
@@ -47,7 +36,7 @@ import java.util.List;public final class CrystalGrowthRecipeSerializer {
 
     public static final MapCodec<CrystalGrowthRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Ingredient.CODEC.fieldOf("ingredient").forGetter(CrystalGrowthRecipe::ingredient),
-            RESULT_CODEC.fieldOf("result").forGetter(CrystalGrowthRecipe::result),
+            ItemStackTemplate.CODEC.fieldOf("result").forGetter(CrystalGrowthRecipe::resultTemplate),
             Codec.intRange(1, Integer.MAX_VALUE).optionalFieldOf("ticks", CrystalGrowthRecipe.DEFAULT_TICKS)
                     .forGetter(CrystalGrowthRecipe::ticks),
             STAGES_CODEC.optionalFieldOf("stages", List.of()).forGetter(CrystalGrowthRecipe::stages),
@@ -57,23 +46,23 @@ import java.util.List;public final class CrystalGrowthRecipeSerializer {
     public static final StreamCodec<RegistryFriendlyByteBuf, CrystalGrowthRecipe> STREAM_CODEC = StreamCodec.of(
             (buf, recipe) -> {
                 Ingredient.CONTENTS_STREAM_CODEC.encode(buf, recipe.ingredient());
-                ItemStack.STREAM_CODEC.encode(buf, recipe.result());
+                ItemStackTemplate.STREAM_CODEC.encode(buf, recipe.resultTemplate());
                 buf.writeVarInt(recipe.ticks());
                 buf.writeVarInt(recipe.stages().size());
                 for (CrystalGrowthRecipe.Stage stage : recipe.stages()) {
                     buf.writeVarInt(stage.percent());
-                    ItemStack.STREAM_CODEC.encode(buf, stage.item());
+                    ItemStackTemplate.STREAM_CODEC.encode(buf, stage.itemTemplate());
                 }
                 buf.writeVarInt(recipe.priority());
             },
             buf -> {
                 Ingredient ingredient = Ingredient.CONTENTS_STREAM_CODEC.decode(buf);
-                ItemStack result = ItemStack.STREAM_CODEC.decode(buf);
+                ItemStackTemplate result = ItemStackTemplate.STREAM_CODEC.decode(buf);
                 int ticks = buf.readVarInt();
                 int stageCount = buf.readVarInt();
                 List<CrystalGrowthRecipe.Stage> stages = new java.util.ArrayList<>(stageCount);
                 for (int i = 0; i < stageCount; i++) {
-                    stages.add(new CrystalGrowthRecipe.Stage(buf.readVarInt(), ItemStack.STREAM_CODEC.decode(buf)));
+                    stages.add(new CrystalGrowthRecipe.Stage(buf.readVarInt(), ItemStackTemplate.STREAM_CODEC.decode(buf)));
                 }
                 int priority = buf.readVarInt();
                 return new CrystalGrowthRecipe(ingredient, result, ticks, stages, priority);

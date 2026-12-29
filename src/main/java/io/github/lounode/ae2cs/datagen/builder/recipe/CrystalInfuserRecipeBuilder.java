@@ -19,6 +19,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
@@ -121,7 +122,10 @@ public class CrystalInfuserRecipeBuilder implements RecipeBuilder {
         } else {
             criteria.forEach(advancement::addCriterion);
         }
-        output.accept(id, new CrystalInfuserRecipe(input, results, fluidOutput, energyCost),
+        List<ItemStackTemplate> resultTemplates = results.stream()
+                .map(ItemStackTemplate::fromNonEmptyStack)
+                .toList();
+        output.accept(id, new CrystalInfuserRecipe(input, resultTemplates, fluidOutput, energyCost),
                 advancement.build(recipeId.withPrefix("recipes/")));
     }
 

@@ -5,6 +5,7 @@ import io.github.lounode.ae2cs.common.init.AECSRecipeTypes;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeBookCategories;
@@ -24,26 +25,26 @@ import java.util.List;
 public class CrystalInfuserRecipe implements Recipe<SingleRecipeInput> {
 
     private final SizedIngredient input;
-    private final List<ItemStack> results;
+    private final List<ItemStackTemplate> results;
     private final FluidStack fluidOutput;
     private final int energyCost;
 
-    public CrystalInfuserRecipe(SizedIngredient input, List<ItemStack> results, int energyCost) {
+    public CrystalInfuserRecipe(SizedIngredient input, List<ItemStackTemplate> results, int energyCost) {
         this(input, results, FluidStack.EMPTY, energyCost);
     }
 
-    public CrystalInfuserRecipe(SizedIngredient input, List<ItemStack> results, FluidStack fluidOutput, int energyCost) {
+    public CrystalInfuserRecipe(SizedIngredient input, List<ItemStackTemplate> results, FluidStack fluidOutput, int energyCost) {
         if (input == null || input.count() <= 0) {
             throw new IllegalArgumentException("Crystal infuser input cannot be empty");
         }
-        if (results.isEmpty() || results.size() > 4 || results.stream().anyMatch(ItemStack::isEmpty)) {
+        if (results == null || results.isEmpty() || results.size() > 4 || results.stream().anyMatch(result -> result == null || result.count() <= 0)) {
             throw new IllegalArgumentException("Crystal infuser recipes require 1-4 non-empty results");
         }
         if (energyCost <= 0) {
             throw new IllegalArgumentException("Energy cost must be positive");
         }
         this.input = input;
-        this.results = results.stream().map(ItemStack::copy).toList();
+        this.results = List.copyOf(results);
         this.fluidOutput = fluidOutput == null ? FluidStack.EMPTY : fluidOutput.copy();
         this.energyCost = energyCost;
     }
@@ -53,7 +54,11 @@ public class CrystalInfuserRecipe implements Recipe<SingleRecipeInput> {
     }
 
     public List<ItemStack> results() {
-        return results.stream().map(ItemStack::copy).toList();
+        return results.stream().map(ItemStackTemplate::create).toList();
+    }
+
+    public List<ItemStackTemplate> resultTemplates() {
+        return results;
     }
 
     public FluidStack fluidOutput() {
@@ -71,7 +76,7 @@ public class CrystalInfuserRecipe implements Recipe<SingleRecipeInput> {
 
     @Override
     public @NotNull ItemStack assemble(@NotNull SingleRecipeInput input) {
-        return results.getFirst().copy();
+        return results.getFirst().create();
     }
 
     public boolean canCraftInDimensions(int width, int height) {
@@ -79,7 +84,7 @@ public class CrystalInfuserRecipe implements Recipe<SingleRecipeInput> {
     }
 
     public @NotNull ItemStack getResultItem(HolderLookup.@NotNull Provider registries) {
-        return results.getFirst().copy();
+        return results.getFirst().create();
     }
 
     @Override

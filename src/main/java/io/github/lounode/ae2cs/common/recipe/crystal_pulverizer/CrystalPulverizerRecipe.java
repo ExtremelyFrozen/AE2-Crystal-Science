@@ -5,6 +5,7 @@ import io.github.lounode.ae2cs.common.init.AECSRecipeTypes;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeBookCategories;
@@ -22,16 +23,16 @@ import org.jetbrains.annotations.NotNull;
 public class CrystalPulverizerRecipe implements Recipe<SingleRecipeInput> {
 
     private final SizedIngredient input;
-    private final ItemStack result;
+    private final ItemStackTemplate result;
     private final SizedFluidIngredient fluidInput;
     private final FluidStack fluidOutput;
     private final int energyCost;
 
-    public CrystalPulverizerRecipe(SizedIngredient input, ItemStack result, int energyCost) {
+    public CrystalPulverizerRecipe(SizedIngredient input, ItemStackTemplate result, int energyCost) {
         this(input, result, null, FluidStack.EMPTY, energyCost);
     }
 
-    public CrystalPulverizerRecipe(SizedIngredient input, ItemStack result, SizedFluidIngredient fluidInput,
+    public CrystalPulverizerRecipe(SizedIngredient input, ItemStackTemplate result, SizedFluidIngredient fluidInput,
                                    FluidStack fluidOutput, int energyCost) {
         if (input == null || input.count() <= 0) {
             throw new IllegalArgumentException("Input cannot be empty");
@@ -52,6 +53,10 @@ public class CrystalPulverizerRecipe implements Recipe<SingleRecipeInput> {
     }
 
     public ItemStack result() {
+        return result.create();
+    }
+
+    public ItemStackTemplate resultTemplate() {
         return result;
     }
 
@@ -78,7 +83,7 @@ public class CrystalPulverizerRecipe implements Recipe<SingleRecipeInput> {
 
     @Override
     public @NotNull ItemStack assemble(@NotNull SingleRecipeInput singleRecipeInput) {
-        return result.copy();
+        return result.create();
     }
 
     public boolean canCraftInDimensions(int width, int height) {
@@ -86,7 +91,7 @@ public class CrystalPulverizerRecipe implements Recipe<SingleRecipeInput> {
     }
 
     public @NotNull ItemStack getResultItem(HolderLookup.@NotNull Provider provider) {
-        return result;
+        return result.create();
     }
 
     @Override

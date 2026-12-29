@@ -19,6 +19,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
@@ -124,7 +125,10 @@ public class PulseCentrifugeRecipeBuilder implements RecipeBuilder {
             criteria.forEach(advancement::addCriterion);
         }
 
-        output.accept(id, new PulseCentrifugeRecipe(input, results, fluidOutput, energyCost),
+        List<ItemStackTemplate> resultTemplates = results.stream()
+                .map(ItemStackTemplate::fromNonEmptyStack)
+                .toList();
+        output.accept(id, new PulseCentrifugeRecipe(input, resultTemplates, fluidOutput, energyCost),
                 advancement.build(recipeId.withPrefix("recipes/")));
     }
 

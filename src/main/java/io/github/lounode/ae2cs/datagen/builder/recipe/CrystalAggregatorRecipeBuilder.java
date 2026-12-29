@@ -174,8 +174,8 @@ public class CrystalAggregatorRecipeBuilder implements RecipeBuilder {
         SizedIngredient c = inputs.size() > 2 ? inputs.get(2) : null;
 
         Recipe<?> recipe = factoryRecipe
-                ? new ResonatingAggregatorFactoryRecipe(inputs, result.create(), fluidInput, fluidOutput, energyCost)
-                : new CrystalAggregatorRecipe(a, b, c, result.create(), fluidInput, fluidOutput, energyCost);
+                ? new ResonatingAggregatorFactoryRecipe(inputs, result, fluidInput, fluidOutput, energyCost)
+                : new CrystalAggregatorRecipe(a, b, c, result, fluidInput, fluidOutput, energyCost);
         output.accept(id, recipe, adv.build(advancementId));
     }
 

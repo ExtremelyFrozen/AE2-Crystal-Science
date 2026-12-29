@@ -8,6 +8,7 @@ import io.github.lounode.ae2cs.common.init.AECSRecipeTypes;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeInput;
@@ -25,7 +26,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public record ResonatingAggregatorFactoryRecipe(List<SizedIngredient> required, ItemStack result,
+public record ResonatingAggregatorFactoryRecipe(List<SizedIngredient> required, ItemStackTemplate resultTemplate,
                                                 @Nullable SizedFluidIngredient fluidInput, FluidStack fluidOutput,
                                                 int energyCost)
         implements Recipe<RecipeInput>, AggregatorRecipe {
@@ -37,8 +38,14 @@ public record ResonatingAggregatorFactoryRecipe(List<SizedIngredient> required, 
         if (required.isEmpty() || required.size() > MAX_INPUTS || required.stream().anyMatch(input -> input.count() <= 0)) {
             throw new IllegalArgumentException("Resonating aggregator factory recipes require 1 to 9 nonempty item ingredients");
         }
-        result = result.copy();
+        if (resultTemplate == null || resultTemplate.count() <= 0) {
+            throw new IllegalArgumentException("Resonating aggregator factory result must be non-empty");
+        }
         fluidOutput = fluidOutput.copy();
+    }
+
+    public ItemStack result() {
+        return resultTemplate.create();
     }
 
     @Override
@@ -48,11 +55,11 @@ public record ResonatingAggregatorFactoryRecipe(List<SizedIngredient> required, 
 
     @Override
     public ItemStack assemble(RecipeInput input) {
-        return result.copy();
+        return resultTemplate.create();
     }
 
     public ItemStack getResultItem(HolderLookup.Provider registries) {
-        return result;
+        return resultTemplate.create();
     }
 
     public NonNullList<Ingredient> getIngredients() {

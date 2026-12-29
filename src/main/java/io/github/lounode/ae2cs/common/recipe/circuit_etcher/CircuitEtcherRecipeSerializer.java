@@ -14,15 +14,11 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import org.jetbrains.annotations.NotNull;public final class CircuitEtcherRecipeSerializer {
 
-    private static final Codec<ItemStack> ITEM_STACK_CODEC = ItemStackTemplate.CODEC.xmap(
-            ItemStackTemplate::create,
-            ItemStackTemplate::fromNonEmptyStack);
-
     public static final MapCodec<CircuitEtcherRecipe> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
             SizedIngredient.NESTED_CODEC.optionalFieldOf("input_a").forGetter(r -> java.util.Optional.ofNullable(r.inputA())),
             SizedIngredient.NESTED_CODEC.optionalFieldOf("input_b").forGetter(r -> java.util.Optional.ofNullable(r.inputB())),
             SizedIngredient.NESTED_CODEC.optionalFieldOf("input_c").forGetter(r -> java.util.Optional.ofNullable(r.inputC())),
-            ITEM_STACK_CODEC.fieldOf("result").forGetter(CircuitEtcherRecipe::result),
+            ItemStackTemplate.CODEC.fieldOf("result").forGetter(CircuitEtcherRecipe::resultTemplate),
             Codec.INT.optionalFieldOf("energy_cost", 3200).forGetter(CircuitEtcherRecipe::energyCost)).apply(inst,
                     (a, b, c, result, energyCost) -> new CircuitEtcherRecipe(a.orElse(null), b.orElse(null), c.orElse(null), result, energyCost)));
 
@@ -31,11 +27,11 @@ import org.jetbrains.annotations.NotNull;public final class CircuitEtcherRecipeS
                 ByteBufCodecs.optional(SizedIngredient.STREAM_CODEC).encode(buf, java.util.Optional.ofNullable(recipe.inputA()));
                 ByteBufCodecs.optional(SizedIngredient.STREAM_CODEC).encode(buf, java.util.Optional.ofNullable(recipe.inputB()));
                 ByteBufCodecs.optional(SizedIngredient.STREAM_CODEC).encode(buf, java.util.Optional.ofNullable(recipe.inputC()));
-                ItemStack.STREAM_CODEC.encode(buf, recipe.result());
+                ItemStackTemplate.STREAM_CODEC.encode(buf, recipe.resultTemplate());
                 ByteBufCodecs.VAR_INT.encode(buf, recipe.energyCost());
             }, buf -> new CircuitEtcherRecipe(
                     ByteBufCodecs.optional(SizedIngredient.STREAM_CODEC).decode(buf).orElse(null),
                     ByteBufCodecs.optional(SizedIngredient.STREAM_CODEC).decode(buf).orElse(null),
                     ByteBufCodecs.optional(SizedIngredient.STREAM_CODEC).decode(buf).orElse(null),
-                    ItemStack.STREAM_CODEC.decode(buf), ByteBufCodecs.VAR_INT.decode(buf)));
+                    ItemStackTemplate.STREAM_CODEC.decode(buf), ByteBufCodecs.VAR_INT.decode(buf)));
 }

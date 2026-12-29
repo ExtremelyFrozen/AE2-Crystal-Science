@@ -140,7 +140,7 @@ public class CircuitEtcherRecipeBuilder implements RecipeBuilder {
         SizedIngredient b = inputs.size() > 1 ? inputs.get(1) : null;
         SizedIngredient c = inputs.size() > 2 ? inputs.get(2) : null;
 
-        var recipe = new CircuitEtcherRecipe(a, b, c, result.create(), energyCost);
+        var recipe = new CircuitEtcherRecipe(a, b, c, result, energyCost);
         output.accept(id, recipe, adv.build(advancementId));
     }
 

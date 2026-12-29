@@ -17,28 +17,24 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;public final class CrystalInfuserRecipeSerializer {
 
-    private static final Codec<ItemStack> ITEM_STACK_CODEC = ItemStackTemplate.CODEC.xmap(
-            ItemStackTemplate::create,
-            ItemStackTemplate::fromNonEmptyStack);
-
-    private static final Codec<List<ItemStack>> RESULTS_CODEC = ITEM_STACK_CODEC.listOf().validate(results -> {
+    private static final Codec<List<ItemStackTemplate>> RESULTS_CODEC = ItemStackTemplate.CODEC.listOf().validate(results -> {
         if (results.isEmpty() || results.size() > 4) {
             return DataResult.error(() -> "Crystal infuser recipes require 1-4 results");
         }
         return DataResult.success(results);
     });
-    private static final StreamCodec<RegistryFriendlyByteBuf, List<ItemStack>> RESULTS_STREAM_CODEC = ItemStack.STREAM_CODEC.apply(ByteBufCodecs.list(4));
+    private static final StreamCodec<RegistryFriendlyByteBuf, List<ItemStackTemplate>> RESULTS_STREAM_CODEC = ItemStackTemplate.STREAM_CODEC.apply(ByteBufCodecs.list(4));
 
     public static final MapCodec<CrystalInfuserRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             SizedIngredient.NESTED_CODEC.fieldOf("input").forGetter(CrystalInfuserRecipe::input),
-            RESULTS_CODEC.fieldOf("results").forGetter(CrystalInfuserRecipe::results),
+            RESULTS_CODEC.fieldOf("results").forGetter(CrystalInfuserRecipe::resultTemplates),
             FluidStack.OPTIONAL_CODEC.optionalFieldOf("fluid_output").forGetter(recipe -> recipe.fluidOutput().isEmpty() ? java.util.Optional.empty() : java.util.Optional.of(recipe.fluidOutput())),
             Codec.INT.optionalFieldOf("energy_cost", 200).forGetter(CrystalInfuserRecipe::energyCost))
             .apply(instance, (input, results, fluidOutput, energyCost) -> new CrystalInfuserRecipe(input, results, fluidOutput.orElse(FluidStack.EMPTY), energyCost)));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, CrystalInfuserRecipe> STREAM_CODEC = StreamCodec.composite(
             SizedIngredient.STREAM_CODEC, CrystalInfuserRecipe::input,
-            RESULTS_STREAM_CODEC, CrystalInfuserRecipe::results,
+            RESULTS_STREAM_CODEC, CrystalInfuserRecipe::resultTemplates,
             FluidStack.OPTIONAL_STREAM_CODEC, CrystalInfuserRecipe::fluidOutput,
             ByteBufCodecs.VAR_INT, CrystalInfuserRecipe::energyCost,
             CrystalInfuserRecipe::new);

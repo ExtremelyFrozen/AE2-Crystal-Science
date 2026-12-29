@@ -5,6 +5,7 @@ import io.github.lounode.ae2cs.common.init.AECSRecipeTypes;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -23,35 +24,54 @@ public class CrystalGrowthRecipe implements Recipe<SingleRecipeInput> {
 
     public static final int DEFAULT_TICKS = 600;
 
-    public record Stage(int percent, ItemStack item) {
+    public static final class Stage {
 
-        public Stage {
+        private final int percent;
+        private final ItemStackTemplate item;
+
+        public Stage(int percent, ItemStack item) {
+            this(percent, item == null || item.isEmpty() ? null : ItemStackTemplate.fromNonEmptyStack(item));
+        }
+
+        public Stage(int percent, ItemStackTemplate item) {
             if (percent < 1 || percent > 99) {
                 throw new IllegalArgumentException("Crystal growth stage percent must be between 1 and 99");
             }
-            if (item == null || item.isEmpty() || item.getCount() != 1) {
+            if (item == null || item.count() != 1) {
                 throw new IllegalArgumentException("Crystal growth stage item must be a single non-empty item");
             }
-            item = item.copyWithCount(1);
+            this.percent = percent;
+            this.item = item;
         }
 
-        @Override
+        public int percent() {
+            return percent;
+        }
+
         public ItemStack item() {
-            return item.copy();
+            return item.create();
+        }
+
+        public ItemStackTemplate itemTemplate() {
+            return item;
         }
     }
 
     private final Ingredient ingredient;
-    private final ItemStack result;
+    private final ItemStackTemplate result;
     private final int ticks;
     private final List<Stage> stages;
     private final int priority;
 
     public CrystalGrowthRecipe(Ingredient ingredient, ItemStack result, int ticks, List<Stage> stages, int priority) {
+        this(ingredient, result == null || result.isEmpty() ? null : ItemStackTemplate.fromNonEmptyStack(result), ticks, stages, priority);
+    }
+
+    public CrystalGrowthRecipe(Ingredient ingredient, ItemStackTemplate result, int ticks, List<Stage> stages, int priority) {
         if (ingredient == null) {
             throw new IllegalArgumentException("Crystal growth ingredient cannot be empty");
         }
-        if (result == null || result.isEmpty() || result.getCount() <= 0) {
+        if (result == null || result.count() <= 0) {
             throw new IllegalArgumentException("Crystal growth result must be a non-empty item");
         }
         if (ticks <= 0) {
@@ -67,7 +87,7 @@ public class CrystalGrowthRecipe implements Recipe<SingleRecipeInput> {
         }
 
         this.ingredient = ingredient;
-        this.result = result.copy();
+        this.result = result;
         this.ticks = ticks;
         this.stages = stageList;
         this.priority = priority;
@@ -78,7 +98,11 @@ public class CrystalGrowthRecipe implements Recipe<SingleRecipeInput> {
     }
 
     public ItemStack result() {
-        return result.copy();
+        return result.create();
+    }
+
+    public ItemStackTemplate resultTemplate() {
+        return result;
     }
 
     public int ticks() {
@@ -100,7 +124,7 @@ public class CrystalGrowthRecipe implements Recipe<SingleRecipeInput> {
 
     @Override
     public @NotNull ItemStack assemble(@NotNull SingleRecipeInput input) {
-        return result.copy();
+        return result.create();
     }
 
     public boolean canCraftInDimensions(int width, int height) {
@@ -108,7 +132,7 @@ public class CrystalGrowthRecipe implements Recipe<SingleRecipeInput> {
     }
 
     public @NotNull ItemStack getResultItem(HolderLookup.@NotNull Provider registries) {
-        return result.copy();
+        return result.create();
     }
 
     @Override
