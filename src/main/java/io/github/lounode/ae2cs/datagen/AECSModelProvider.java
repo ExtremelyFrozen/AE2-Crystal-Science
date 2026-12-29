@@ -148,13 +148,22 @@ public class AECSModelProvider extends ModelProvider {
     }
 
     private void genCrystalStage(BlockModelGenerators blockModels, ItemModelGenerators itemModels, Block block) {
-        blockModels.createAmethystCluster(block);
         String path = BuiltInRegistries.BLOCK.getKey(block).getPath();
-        var model = ModelTemplates.FLAT_ITEM.create(
+        String texturePath = path;
+        if ("ender_quartz_crystal_cluster".equals(path) || "meteor_crystal_cluster".equals(path)) {
+            texturePath = path.replace("_crystal_cluster", "_mature_crystal_cluster");
+        }
+        var model = BlockModelGenerators.plainVariant(ModelTemplates.CROSS.create(
+                block,
+                TextureMapping.cross(new Material(AE2CrystalScience.makeId("block/" + texturePath))),
+                blockModels.modelOutput));
+        blockModels.blockStateOutput.accept(
+                MultiVariantGenerator.dispatch(block, model).with(BlockModelGenerators.ROTATIONS_COLUMN_WITH_FACING));
+        var itemModel = ModelTemplates.FLAT_ITEM.create(
                 ModelLocationUtils.getModelLocation(block.asItem()),
-                TextureMapping.layer0(new Material(AE2CrystalScience.makeId("block/" + path))),
+                TextureMapping.layer0(new Material(AE2CrystalScience.makeId("block/" + texturePath))),
                 blockModels.modelOutput);
-        itemModels.itemModelOutput.accept(block.asItem(), ItemModelUtils.plainModel(model));
+        itemModels.itemModelOutput.accept(block.asItem(), ItemModelUtils.plainModel(itemModel));
     }
 
     private void genChargedResonatingGenerator(BlockModelGenerators blockModels) {

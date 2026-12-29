@@ -234,7 +234,7 @@ public class CrystalGrowthChamberBlockEntity extends AENetworkedSelfPoweredBlock
     @Override
     public void loadTag(ValueInput tag) {
         super.loadTag(tag);
-        String upgradeKey = tag.child("upgrades").isPresent() ? "upgrades" : "interface_upgrades";
+        String upgradeKey = tag.childrenList("upgrades").isPresent() ? "upgrades" : "interface_upgrades";
         this.upgrades.readFromNBT(tag, upgradeKey);
         acceleratorTargetStage = tag.getInt("accelerator_target_stage").map(v -> Math.clamp(v, 0, 3)).orElse(3);
     }

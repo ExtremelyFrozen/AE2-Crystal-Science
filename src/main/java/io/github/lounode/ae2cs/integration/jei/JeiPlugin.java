@@ -66,11 +66,12 @@ public class JeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipes(@NotNull IRecipeRegistration registration) {
-        var level = Minecraft.getInstance().level;
-        if (level == null) return;
+        var server = Minecraft.getInstance().getSingleplayerServer();
+        if (server == null) return;
+        var recipeManager = server.getRecipeManager();
 
         {
-            List<RecipeHolder<CircuitEtcherRecipe>> recipes = level.getServer().getRecipeManager()
+            List<RecipeHolder<CircuitEtcherRecipe>> recipes = recipeManager
                     .recipeMap().byType(AECSRecipeTypes.CIRCUIT_ETCHER.get())
                     .stream()
                     .toList();
@@ -79,7 +80,7 @@ public class JeiPlugin implements IModPlugin {
         }
 
         {
-            List<RecipeHolder<CrystalAggregatorRecipe>> recipes = level.getServer().getRecipeManager()
+            List<RecipeHolder<CrystalAggregatorRecipe>> recipes = recipeManager
                     .recipeMap().byType(AECSRecipeTypes.CRYSTAL_AGGREGATOR.get())
                     .stream()
                     .toList();
@@ -88,10 +89,10 @@ public class JeiPlugin implements IModPlugin {
         }
 
         registration.addRecipes(ResonatingAggregatorFactoryRecipeCategory.RECIPE_TYPE,
-                level.getServer().getRecipeManager().recipeMap().byType(AECSRecipeTypes.RESONATING_AGGREGATOR_FACTORY.get()).stream().toList());
+                recipeManager.recipeMap().byType(AECSRecipeTypes.RESONATING_AGGREGATOR_FACTORY.get()).stream().toList());
 
         {
-            List<RecipeHolder<CrystalPulverizerRecipe>> recipes = level.getServer().getRecipeManager()
+            List<RecipeHolder<CrystalPulverizerRecipe>> recipes = recipeManager
                     .recipeMap().byType(AECSRecipeTypes.CRYSTAL_PULVERIZER.get())
                     .stream()
                     .toList();
@@ -100,10 +101,10 @@ public class JeiPlugin implements IModPlugin {
         }
 
         registration.addRecipes(EntropyVariationReactionChamberRecipeCategory.RECIPE_TYPE,
-                level.getServer().getRecipeManager().recipeMap().byType(AERecipeTypes.ENTROPY).stream().toList());
+                recipeManager.recipeMap().byType(AERecipeTypes.ENTROPY).stream().toList());
 
         {
-            List<RecipeHolder<CrystalInfuserRecipe>> recipes = level.getServer().getRecipeManager()
+            List<RecipeHolder<CrystalInfuserRecipe>> recipes = recipeManager
                     .recipeMap().byType(AECSRecipeTypes.CRYSTAL_INFUSER.get())
                     .stream()
                     .toList();
@@ -112,7 +113,7 @@ public class JeiPlugin implements IModPlugin {
         }
 
         {
-            List<RecipeHolder<PulseCentrifugeRecipe>> recipes = level.getServer().getRecipeManager()
+            List<RecipeHolder<PulseCentrifugeRecipe>> recipes = recipeManager
                     .recipeMap().byType(AECSRecipeTypes.PULSE_CENTRIFUGE.get())
                     .stream()
                     .toList();
@@ -122,7 +123,7 @@ public class JeiPlugin implements IModPlugin {
 
         {
             registration.addRecipes(CrystalGrowthCategory.RECIPE_TYPE,
-                    level.getServer().getRecipeManager().recipeMap().byType(AECSRecipeTypes.CRYSTAL_GROWTH.get()).stream().toList());
+                    recipeManager.recipeMap().byType(AECSRecipeTypes.CRYSTAL_GROWTH.get()).stream().toList());
         }
     }
 

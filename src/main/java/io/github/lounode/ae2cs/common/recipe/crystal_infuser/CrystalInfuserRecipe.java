@@ -97,6 +97,11 @@ public class CrystalInfuserRecipe implements Recipe<SingleRecipeInput> {
         return AECSRecipeTypes.CRYSTAL_INFUSER.get();
     }
     @Override
+    public boolean isSpecial() {
+        return true;
+    }
+
+    @Override
     public boolean showNotification() {
         return false;
     }

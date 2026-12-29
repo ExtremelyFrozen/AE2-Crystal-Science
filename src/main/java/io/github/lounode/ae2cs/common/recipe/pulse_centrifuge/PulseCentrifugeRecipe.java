@@ -97,6 +97,11 @@ public class PulseCentrifugeRecipe implements Recipe<SingleRecipeInput> {
         return AECSRecipeTypes.PULSE_CENTRIFUGE.get();
     }
     @Override
+    public boolean isSpecial() {
+        return true;
+    }
+
+    @Override
     public boolean showNotification() {
         return false;
     }

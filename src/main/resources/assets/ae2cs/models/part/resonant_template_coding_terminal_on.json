@@ -2,7 +2,8 @@
   "textures": {
     "lightsBright": "ae2cs:part/resonant_template_coding_terminal/bright",
     "lightsMedium": "ae2cs:part/resonant_template_coding_terminal/medium",
-    "lightsDark": "ae2cs:part/resonant_template_coding_terminal/dark"
+    "lightsDark": "ae2cs:part/resonant_template_coding_terminal/dark",
+    "particle": "ae2cs:part/resonant_template_coding_terminal/base"
   },
   "elements": [
     {

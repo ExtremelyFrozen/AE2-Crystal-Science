@@ -196,6 +196,11 @@ public class CrystalAggregatorRecipe implements Recipe<ThreeItemStackRecipeInput
         return AECSRecipeSerializers.CRYSTAL_AGGREGATOR.get();
     }
     @Override
+    public boolean isSpecial() {
+        return true;
+    }
+
+    @Override
     public boolean showNotification() {
         return false;
     }

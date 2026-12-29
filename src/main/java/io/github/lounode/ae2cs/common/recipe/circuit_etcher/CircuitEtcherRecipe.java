@@ -176,6 +176,11 @@ public class CircuitEtcherRecipe implements Recipe<ThreeItemStackRecipeInput> {
         return AECSRecipeSerializers.CIRCUIT_ETCHER.get();
     }
     @Override
+    public boolean isSpecial() {
+        return true;
+    }
+
+    @Override
     public boolean showNotification() {
         return false;
     }

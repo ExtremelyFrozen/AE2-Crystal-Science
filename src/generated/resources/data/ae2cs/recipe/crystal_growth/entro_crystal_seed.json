@@ -2,7 +2,6 @@
   "type": "ae2cs:crystal_growth",
   "ingredient": "ae2cs:entro_crystal_seed",
   "result": {
-    "count": 1,
     "id": "ae2cs:purified_entro_crystal"
   }
 }

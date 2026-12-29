@@ -177,6 +177,11 @@ public class MotherRockGrowthRecipe implements Recipe<SingleRecipeInput> {
         return AECSRecipeTypes.MOTHER_ROCK_GROWTH.get();
     }
     @Override
+    public boolean isSpecial() {
+        return true;
+    }
+
+    @Override
     public boolean showNotification() {
         return false;
     }

@@ -104,6 +104,11 @@ public class CrystalPulverizerRecipe implements Recipe<SingleRecipeInput> {
         return AECSRecipeTypes.CRYSTAL_PULVERIZER.get();
     }
     @Override
+    public boolean isSpecial() {
+        return true;
+    }
+
+    @Override
     public boolean showNotification() {
         return false;
     }

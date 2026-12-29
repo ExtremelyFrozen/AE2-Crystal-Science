@@ -82,6 +82,11 @@ public record ResonatingAggregatorFactoryRecipe(List<SizedIngredient> required, 
         return AECSRecipeSerializers.RESONATING_AGGREGATOR_FACTORY.get();
     }
     @Override
+    public boolean isSpecial() {
+        return true;
+    }
+
+    @Override
     public boolean showNotification() {
         return false;
     }
