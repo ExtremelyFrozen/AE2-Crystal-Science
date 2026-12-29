@@ -14,7 +14,9 @@ import appeng.api.networking.energy.IEnergyService;
 import appeng.me.energy.StoredEnergyAmount;
 
 import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class EnergyComponent extends NetworkMachineComponent implements IAEPowerStorage {
 
@@ -50,15 +52,15 @@ public class EnergyComponent extends NetworkMachineComponent implements IAEPower
     }
 
     @Override
-    public void writeNbt(CompoundTag tag, HolderLookup.Provider registries) {
-        super.writeNbt(tag, registries);
-        tag.putDouble("stored_energy", this.storedEnergy.getAmount());
+    public void writeNbt(ValueOutput data) {
+        super.writeNbt(data);
+        data.putDouble("stored_energy", this.storedEnergy.getAmount());
     }
 
     @Override
-    public void readNbt(CompoundTag tag, HolderLookup.Provider registries) {
-        super.readNbt(tag, registries);
-        this.storedEnergy.setStored(tag.getDouble("stored_energy"));
+    public void readNbt(ValueInput input) {
+        super.readNbt(input);
+        this.storedEnergy.setStored(input.getDoubleOr("stored_energy", 0));
     }
 
     @Override
@@ -128,7 +130,7 @@ public class EnergyComponent extends NetworkMachineComponent implements IAEPower
         return this.storedEnergy.extract(amt, mode == Actionable.MODULATE);
     }
 
-    public ForgeEnergyAdapterUpgrade getForgeEnergyAdapter() {
+    public EnergyHandler getForgeEnergyAdapter() {
         return new ForgeEnergyAdapterUpgrade(this, this.accessRestriction);
     }
 }

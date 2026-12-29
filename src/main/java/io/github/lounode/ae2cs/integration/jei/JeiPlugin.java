@@ -22,7 +22,7 @@ import io.github.lounode.ae2cs.integration.RecipeViewerNavigation;
 import appeng.recipes.AERecipeTypes;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -39,13 +39,15 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
+import mezz.jei.api.recipe.types.IRecipeType;
+
 @mezz.jei.api.JeiPlugin
 public class JeiPlugin implements IModPlugin {
 
     private static IJeiRuntime runtime;
 
     @Override
-    public @NotNull ResourceLocation getPluginUid() {
+    public @NotNull Identifier getPluginUid() {
         return AE2CrystalScience.makeId("jei_plugin");
     }
 
@@ -68,8 +70,8 @@ public class JeiPlugin implements IModPlugin {
         if (level == null) return;
 
         {
-            List<RecipeHolder<CircuitEtcherRecipe>> recipes = level.getRecipeManager()
-                    .getAllRecipesFor(AECSRecipeTypes.CIRCUIT_ETCHER.get())
+            List<RecipeHolder<CircuitEtcherRecipe>> recipes = level.getServer().getRecipeManager()
+                    .recipeMap().byType(AECSRecipeTypes.CIRCUIT_ETCHER.get())
                     .stream()
                     .toList();
 
@@ -77,8 +79,8 @@ public class JeiPlugin implements IModPlugin {
         }
 
         {
-            List<RecipeHolder<CrystalAggregatorRecipe>> recipes = level.getRecipeManager()
-                    .getAllRecipesFor(AECSRecipeTypes.CRYSTAL_AGGREGATOR.get())
+            List<RecipeHolder<CrystalAggregatorRecipe>> recipes = level.getServer().getRecipeManager()
+                    .recipeMap().byType(AECSRecipeTypes.CRYSTAL_AGGREGATOR.get())
                     .stream()
                     .toList();
 
@@ -86,11 +88,11 @@ public class JeiPlugin implements IModPlugin {
         }
 
         registration.addRecipes(ResonatingAggregatorFactoryRecipeCategory.RECIPE_TYPE,
-                level.getRecipeManager().getAllRecipesFor(AECSRecipeTypes.RESONATING_AGGREGATOR_FACTORY.get()).stream().toList());
+                level.getServer().getRecipeManager().recipeMap().byType(AECSRecipeTypes.RESONATING_AGGREGATOR_FACTORY.get()).stream().toList());
 
         {
-            List<RecipeHolder<CrystalPulverizerRecipe>> recipes = level.getRecipeManager()
-                    .getAllRecipesFor(AECSRecipeTypes.CRYSTAL_PULVERIZER.get())
+            List<RecipeHolder<CrystalPulverizerRecipe>> recipes = level.getServer().getRecipeManager()
+                    .recipeMap().byType(AECSRecipeTypes.CRYSTAL_PULVERIZER.get())
                     .stream()
                     .toList();
 
@@ -98,11 +100,11 @@ public class JeiPlugin implements IModPlugin {
         }
 
         registration.addRecipes(EntropyVariationReactionChamberRecipeCategory.RECIPE_TYPE,
-                level.getRecipeManager().getAllRecipesFor(AERecipeTypes.ENTROPY).stream().toList());
+                level.getServer().getRecipeManager().recipeMap().byType(AERecipeTypes.ENTROPY).stream().toList());
 
         {
-            List<RecipeHolder<CrystalInfuserRecipe>> recipes = level.getRecipeManager()
-                    .getAllRecipesFor(AECSRecipeTypes.CRYSTAL_INFUSER.get())
+            List<RecipeHolder<CrystalInfuserRecipe>> recipes = level.getServer().getRecipeManager()
+                    .recipeMap().byType(AECSRecipeTypes.CRYSTAL_INFUSER.get())
                     .stream()
                     .toList();
 
@@ -110,8 +112,8 @@ public class JeiPlugin implements IModPlugin {
         }
 
         {
-            List<RecipeHolder<PulseCentrifugeRecipe>> recipes = level.getRecipeManager()
-                    .getAllRecipesFor(AECSRecipeTypes.PULSE_CENTRIFUGE.get())
+            List<RecipeHolder<PulseCentrifugeRecipe>> recipes = level.getServer().getRecipeManager()
+                    .recipeMap().byType(AECSRecipeTypes.PULSE_CENTRIFUGE.get())
                     .stream()
                     .toList();
 
@@ -120,7 +122,7 @@ public class JeiPlugin implements IModPlugin {
 
         {
             registration.addRecipes(CrystalGrowthCategory.RECIPE_TYPE,
-                    level.getRecipeManager().getAllRecipesFor(AECSRecipeTypes.CRYSTAL_GROWTH.get()));
+                    level.getServer().getRecipeManager().recipeMap().byType(AECSRecipeTypes.CRYSTAL_GROWTH.get()).stream().toList());
         }
     }
 
@@ -163,15 +165,6 @@ public class JeiPlugin implements IModPlugin {
                 EntropyVariationReactionChamberMenu.class,
                 AECSMenus.ENTROPY_VARIATION_REACTION_CHAMBER_MENU.get(),
                 EntropyVariationReactionChamberRecipeCategory.RECIPE_TYPE));
-
-        var jeiHelpers = registration.getJeiHelpers();
-        var menuType = java.util.Objects.requireNonNull(AECSMenus.RESONANT_TEMPLATE_CODING_TERM_MENU.get());
-        var transferHelper = java.util.Objects.requireNonNull(registration.getTransferHelper());
-        var ingredientVisibility = java.util.Objects.requireNonNull(jeiHelpers.getIngredientVisibility());
-        registration.addUniversalRecipeTransferHandler(new ResonantEncodePatternTransferHandler(
-                menuType,
-                transferHelper,
-                ingredientVisibility));
     }
 
     @Override
@@ -184,7 +177,7 @@ public class JeiPlugin implements IModPlugin {
             return;
         }
 
-        List<RecipeType<?>> recipeTypes = switch (category) {
+        List<IRecipeType<?>> recipeTypes = switch (category) {
             case CIRCUIT_ETCHER -> List.of(CircuitEtcherRecipeCategory.RECIPE_TYPE);
             case CRYSTAL_AGGREGATOR -> List.of(CrystalAggregatorRecipeCategory.RECIPE_TYPE);
             case RESONATING_AGGREGATOR_FACTORY -> List.of(ResonatingAggregatorFactoryRecipeCategory.RECIPE_TYPE, CrystalAggregatorRecipeCategory.RECIPE_TYPE);

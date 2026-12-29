@@ -16,6 +16,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.common.Tags;
 
@@ -25,21 +26,21 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.CompletableFuture;
 
+import static net.neoforged.neoforge.common.conditions.NeoForgeConditions.modLoaded;
+
 public class AECSCompatAGRecipeProvider extends AECSRecipeProvider {
 
-    public AECSCompatAGRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-        super(output, registries);
+    public AECSCompatAGRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
+        super(registries, output);
     }
 
-    @Override
-    public @NotNull String getName() {
-        return "AECS AG Compat Recipes";
-    }
+    
 
     @Override
-    protected void buildRecipes(@NotNull RecipeOutput originalOut, HolderLookup.@NotNull Provider registries) {
+    protected void buildRecipes() {
+        var recipeOutput = this.output;
+        var originalOut = recipeOutput;
         var compatOut = originalOut.withConditions(modLoaded(AECSConstants.AG_ID));
-        super.buildRecipes(compatOut, registries);
 
         stonecutterResultFromItem(compatOut, RecipeCategory.MISC, AGSingletons.ORIGINATION_PRESS, AECSItems.BLANK_PRINT_PRESS);
 
@@ -89,5 +90,21 @@ public class AECSCompatAGRecipeProvider extends AECSRecipeProvider {
                 .require(Tags.Items.STORAGE_BLOCKS_REDSTONE, 4)
                 .require(AECSTags.Items.STORAGE_BLOCK_SILICON, 4)
                 .save(compatOut);
+    }
+
+    public static class Runner extends RecipeProvider.Runner {
+        public Runner(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+            super(output, lookupProvider);
+        }
+
+        @Override
+        protected RecipeProvider createRecipeProvider(HolderLookup.Provider provider, RecipeOutput output) {
+            return new AECSCompatAGRecipeProvider(provider, output);
+        }
+
+        @Override
+        public String getName() {
+            return "AECS AG Compat Recipes";
+        }
     }
 }

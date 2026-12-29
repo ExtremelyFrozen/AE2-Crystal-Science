@@ -7,11 +7,12 @@ import io.github.lounode.ae2cs.datagen.builder.recipe.CrystalPulverizerRecipeBui
 
 import appeng.core.definitions.AEBlocks;
 import appeng.core.definitions.AEItems;
-import appeng.datagen.providers.tags.ConventionTags;
+import appeng.core.ConventionTags;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
@@ -22,18 +23,15 @@ import java.util.concurrent.CompletableFuture;
 
 public class AECSPulverizerRecipeProvider extends AECSRecipeProvider {
 
-    public AECSPulverizerRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-        super(output, registries);
+    public AECSPulverizerRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
+        super(registries, output);
     }
 
-    @Override
-    public @NotNull String getName() {
-        return "AECS Pulverizer Recipes";
-    }
+    
 
     @Override
-    protected void buildRecipes(@NotNull RecipeOutput recipeOutput, HolderLookup.@NotNull Provider registries) {
-        super.buildRecipes(recipeOutput, registries);
+    protected void buildRecipes() {
+        var recipeOutput = this.output;
 
         CrystalPulverizerRecipeBuilder.pulverizing(AECSItems.FLOUR, 2, 8000)
                 .require(Tags.Items.CROPS_WHEAT, 1)
@@ -106,5 +104,21 @@ public class AECSPulverizerRecipeProvider extends AECSRecipeProvider {
         CrystalPulverizerRecipeBuilder.pulverizing(AEItems.CERTUS_QUARTZ_CRYSTAL, 6, 8000)
                 .require(AECSTags.Items.ORES_CERTUS_QUARTZ, 1)
                 .save(recipeOutput);
+    }
+
+    public static class Runner extends RecipeProvider.Runner {
+        public Runner(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+            super(output, lookupProvider);
+        }
+
+        @Override
+        protected RecipeProvider createRecipeProvider(HolderLookup.Provider provider, RecipeOutput output) {
+            return new AECSPulverizerRecipeProvider(provider, output);
+        }
+
+        @Override
+        public String getName() {
+            return "AECS Pulverizer Recipes";
+        }
     }
 }

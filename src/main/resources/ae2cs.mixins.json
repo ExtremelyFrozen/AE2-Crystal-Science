@@ -4,13 +4,7 @@
   "mixins": [
     "CableBusBlockEntityMixin",
     "GridNodeMixin",
-    "EnderEmitterConnectionMixin",
     "GrowthAcceleratorBlockEntityMixin",
-    "IngredientMixin",
-    "crystalindustry.CreateCrystalIndustryFluixMixin",
-    "gravitytech.GravityTechQuantumControllerBlockMixin",
-    "looptech.LoopTechHubBlockMixin",
-    "looptech.LoopTechLoopControllerBlockMixin",
     "PatternAccessTermMenuMixin"
   ],
   "client": [

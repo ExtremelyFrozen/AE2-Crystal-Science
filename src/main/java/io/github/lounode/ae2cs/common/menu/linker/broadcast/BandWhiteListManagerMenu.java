@@ -10,8 +10,10 @@ import io.github.lounode.ae2cs.util.ServerUtil;
 
 import appeng.api.storage.ISubMenuHost;
 import appeng.menu.AEBaseMenu;
+import appeng.menu.guisync.ClientActionKey;
 import appeng.menu.guisync.GuiSync;
 
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,7 +29,7 @@ import java.util.UUID;
  */
 public class BandWhiteListManagerMenu extends AEBaseMenu implements CustomReturnableSubMenu {
 
-    private static final String changeWhiteListStateAction = "change_white_list_state";
+    private static final ClientActionKey<UUID> changeWhiteListStateAction = new ClientActionKey<>("change_white_list_state");
 
     private final EnderBroadcasterBlockEntity host;
     private final BroadcastFrequencyBand band;
@@ -44,7 +46,7 @@ public class BandWhiteListManagerMenu extends AEBaseMenu implements CustomReturn
         this.host = host;
         this.band = FrequencyBandManager.getBand(this.host.getBandName());
 
-        registerClientAction(changeWhiteListStateAction, UUID.class, this::onChangeWhiteListStateAction);
+        registerClientAction(changeWhiteListStateAction, UUIDUtil.STREAM_CODEC, this::onChangeWhiteListStateAction);
     }
 
     public void sendChangeWhiteListStateAction(UUID playerId) {
@@ -52,7 +54,7 @@ public class BandWhiteListManagerMenu extends AEBaseMenu implements CustomReturn
     }
 
     private void onChangeWhiteListStateAction(UUID playerId) {
-        MinecraftServer server = getPlayer().getServer();
+        MinecraftServer server = getPlayer().level().getServer();
         UUID ownerId = band.getOwner();
         if (ownerId.equals(getPlayer().getUUID())) {
             if (!ownerId.equals(playerId)) {
@@ -62,13 +64,13 @@ public class BandWhiteListManagerMenu extends AEBaseMenu implements CustomReturn
                     band.addToWhiteList(playerId);
             }
         } else {
-            getPlayer().displayClientMessage(Component.translatable("ae2cs.msg.frequency_manager.you_not_owner"), true);
+            getPlayer().sendOverlayMessage(Component.translatable("ae2cs.msg.frequency_manager.you_not_owner"));
         }
     }
 
     @Override
     public void broadcastChanges() {
-        MinecraftServer server = getPlayer().getServer();
+        MinecraftServer server = getPlayer().level().getServer();
         if (server != null) {
             // 白名单信息
             LinkedHashMap<UUID, String> wlMap = new LinkedHashMap<>();
@@ -87,7 +89,7 @@ public class BandWhiteListManagerMenu extends AEBaseMenu implements CustomReturn
                 if (id.equals(owner)) continue;
                 if (wl.contains(id)) continue;
 
-                otherMap.put(id, sp.getGameProfile().getName());
+                otherMap.put(id, sp.getGameProfile().name());
             }
             this.otherPlayerInfo = new ServerPlayerInfo(otherMap);
         }

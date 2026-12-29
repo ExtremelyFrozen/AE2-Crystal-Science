@@ -18,10 +18,10 @@ public class AECSJadePlugin implements IWailaPlugin {
 
     @Override
     public void register(IWailaCommonRegistration registration) {
-        registration.registerBlockDataProvider(EnderEmitterDataProvider.INSTANCE, EnderEmitterBlock.class);
-        registration.registerBlockDataProvider(EnderBroadcasterDataProvider.INSTANCE, EnderBroadcasterBlockEntity.class);
-        registration.registerBlockDataProvider(MirrorPatternProviderDataProvider.INSTANCE, MirrorPatternProviderBlockEntity.class);
-        registration.registerBlockDataProvider(ChargedResonatingGeneratorDataProvider.INSTANCE, ChargedResonatingGeneratorBlockEntity.class);
+        registration.registerBlockDataProvider(EnderEmitterDataProviderServerDataProvider.INSTANCE, EnderEmitterBlock.class);
+        registration.registerBlockDataProvider(EnderBroadcasterDataProviderServerDataProvider.INSTANCE, EnderBroadcasterBlockEntity.class);
+        registration.registerBlockDataProvider(MirrorPatternProviderDataProviderServerDataProvider.INSTANCE, MirrorPatternProviderBlockEntity.class);
+        registration.registerBlockDataProvider(ChargedResonatingGeneratorDataProviderServerDataProvider.INSTANCE, ChargedResonatingGeneratorBlockEntity.class);
     }
 
     @Override

@@ -18,12 +18,13 @@ import appeng.util.CraftingRecipeUtil;
 
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
@@ -42,6 +43,9 @@ public final class ResonantPatternEncodingTransferHelper {
 
     private ResonantPatternEncodingTransferHelper() {}
 
+    private static List<ItemStack> ingredientStacks(Ingredient ingredient) {
+        return ingredient.items().map(holder -> new ItemStack(holder.value())).toList();
+    }
     public static void encodeCraftingRecipe(ResonantTemplateCodingTermMenu menu, RecipeHolder<?> recipe,
                                             List<List<GenericStack>> genericIngredients, Predicate<ItemStack> visiblePredicate) {
         if (!menu.pullProcessingRecipeInputs) {
@@ -59,9 +63,13 @@ public final class ResonantPatternEncodingTransferHelper {
         NonNullList<ItemStack> encodedInputs = NonNullList.withSize(menu.getCraftingGridSlots().length,
                 ItemStack.EMPTY);
         if (recipe != null) {
-            NonNullList<Ingredient> ingredients3x3 = CraftingRecipeUtil.ensure3by3CraftingMatrix(recipe.value());
+            List<Optional<Ingredient>> ingredients3x3 = CraftingRecipeUtil.ensure3by3CraftingMatrix(recipe.value());
             for (int slot = 0; slot < ingredients3x3.size(); slot++) {
-                Ingredient ingredient = ingredients3x3.get(slot);
+                Optional<Ingredient> maybeIngredient = ingredients3x3.get(slot);
+                if (maybeIngredient.isEmpty()) {
+                    continue;
+                }
+                Ingredient ingredient = maybeIngredient.get();
                 if (ingredient.isEmpty()) {
                     continue;
                 }
@@ -73,12 +81,13 @@ public final class ResonantPatternEncodingTransferHelper {
                         .map(AEItemKey.class::cast)
                         .map(AEItemKey::toStack);
                 ItemStack bestIngredient = bestNetworkIngredient.orElseGet(() -> {
-                    for (ItemStack stack : ingredient.getItems()) {
+                    for (ItemStack stack : ingredientStacks(ingredient)) {
                         if (visiblePredicate.test(stack)) {
                             return stack;
                         }
                     }
-                    return ingredient.getItems()[0];
+                    List<ItemStack> stacks = ingredientStacks(ingredient);
+                    return stacks.isEmpty() ? ItemStack.EMPTY : stacks.get(0);
                 });
                 encodedInputs.set(slot, bestIngredient);
             }
@@ -110,15 +119,12 @@ public final class ResonantPatternEncodingTransferHelper {
 
     public static void transferCraftingRecipeToRealGrid(ResonantTemplateCodingTermMenu menu, RecipeHolder<?> recipe,
                                                         Predicate<ItemStack> visiblePredicate, boolean craftMissing) {
-        ResourceLocation recipeId = recipe != null ? recipe.id() : null;
-        if (recipeId != null && menu.getPlayer().level().getRecipeManager().byKey(recipeId).isEmpty()) {
-            AELog.debug("Cannot send recipe id %s to server because it's transient", recipeId);
-            recipeId = null;
-        }
+        net.minecraft.resources.ResourceKey<net.minecraft.world.item.crafting.Recipe<?>> recipeId =
+                recipe != null ? recipe.id() : null;
 
         NonNullList<ItemStack> templateItems = findGoodTemplateItems(menu, recipe, visiblePredicate);
         ServerboundPacket packet = new FillCraftingGridFromRecipePacket(recipeId, templateItems, craftMissing);
-        PacketDistributor.sendToServer((CustomPacketPayload) packet);
+        ClientPacketDistributor.sendToServer((CustomPacketPayload) packet);
     }
 
     public static boolean encodeCraftingLikeRecipeToRealGrid(ResonantTemplateCodingTermMenu menu,
@@ -173,9 +179,13 @@ public final class ResonantPatternEncodingTransferHelper {
             return templateItems;
         }
 
-        NonNullList<Ingredient> ingredients3x3 = CraftingRecipeUtil.ensure3by3CraftingMatrix(recipe.value());
+        List<Optional<Ingredient>> ingredients3x3 = CraftingRecipeUtil.ensure3by3CraftingMatrix(recipe.value());
         for (int slot = 0; slot < ingredients3x3.size() && slot < templateItems.size(); slot++) {
-            Ingredient ingredient = ingredients3x3.get(slot);
+            Optional<Ingredient> maybeIngredient = ingredients3x3.get(slot);
+            if (maybeIngredient.isEmpty()) {
+                continue;
+            }
+            Ingredient ingredient = maybeIngredient.get();
             if (ingredient.isEmpty()) {
                 continue;
             }
@@ -187,12 +197,13 @@ public final class ResonantPatternEncodingTransferHelper {
                     .map(AEItemKey.class::cast)
                     .map(AEItemKey::toStack);
             ItemStack bestIngredient = bestNetworkIngredient.orElseGet(() -> {
-                for (ItemStack stack : ingredient.getItems()) {
+                for (ItemStack stack : ingredientStacks(ingredient)) {
                     if (visiblePredicate.test(stack)) {
                         return stack;
                     }
                 }
-                return ingredient.getItems()[0];
+                List<ItemStack> stacks = ingredientStacks(ingredient);
+                    return stacks.isEmpty() ? ItemStack.EMPTY : stacks.get(0);
             });
             templateItems.set(slot, bestIngredient);
         }
@@ -325,7 +336,7 @@ public final class ResonantPatternEncodingTransferHelper {
     }
 
     private static void sendSetFilter(FakeSlot slot, ItemStack stack) {
-        PacketDistributor.sendToServer((CustomPacketPayload) new InventoryActionPacket(
+        ClientPacketDistributor.sendToServer((CustomPacketPayload) new InventoryActionPacket(
                 InventoryAction.SET_FILTER, slot.index, stack));
     }
 

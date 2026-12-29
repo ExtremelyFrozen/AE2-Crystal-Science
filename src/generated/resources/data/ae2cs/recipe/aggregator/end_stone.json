@@ -3,15 +3,15 @@
   "energy_cost": 51200,
   "input_a": {
     "count": 16,
-    "tag": "c:dusts/ender_pearl"
+    "ingredient": "#c:dusts/ender_pearl"
   },
   "input_b": {
     "count": 32,
-    "item": "minecraft:sand"
+    "ingredient": "minecraft:sand"
   },
   "input_c": {
     "count": 32,
-    "item": "minecraft:cobblestone"
+    "ingredient": "minecraft:cobblestone"
   },
   "result": {
     "count": 64,

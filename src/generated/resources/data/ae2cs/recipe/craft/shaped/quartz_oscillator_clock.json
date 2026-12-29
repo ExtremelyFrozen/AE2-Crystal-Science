@@ -2,24 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "a": {
-      "item": "minecraft:comparator"
-    },
-    "b": {
-      "item": "ae2:level_emitter"
-    },
-    "c": {
-      "item": "ae2:toggle_bus"
-    },
-    "d": {
-      "item": "ae2cs:simple_pattern_provider"
-    },
-    "e": {
-      "item": "ae2cs:resonating_processor"
-    },
-    "f": {
-      "item": "minecraft:clock"
-    }
+    "a": "minecraft:comparator",
+    "b": "ae2:level_emitter",
+    "c": "ae2:toggle_bus",
+    "d": "ae2cs:simple_pattern_provider",
+    "e": "ae2cs:resonating_processor",
+    "f": "minecraft:clock"
   },
   "pattern": [
     "aba",
@@ -27,7 +15,6 @@
     "efe"
   ],
   "result": {
-    "count": 1,
     "id": "ae2cs:quartz_oscillator_clock"
   }
 }

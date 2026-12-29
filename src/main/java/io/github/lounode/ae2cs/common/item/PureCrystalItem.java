@@ -32,13 +32,10 @@ public class PureCrystalItem extends Item {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack,
-                                @NotNull Item.TooltipContext context,
-                                @NotNull List<Component> tooltipComponents,
-                                @NotNull TooltipFlag tooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
-        tooltipComponents.add(Component.translatable("message.ae2cs.tooltip.burn_time", burnTime).withStyle(ChatFormatting.GRAY));
-        tooltipComponents.add(Component.translatable("message.ae2cs.tooltip.energy", String.format("%.0f", energyPerTick)).withStyle(ChatFormatting.GRAY));
+    public void appendHoverText(net.minecraft.world.item.ItemStack stack, net.minecraft.world.item.Item.TooltipContext context, net.minecraft.world.item.component.TooltipDisplay tooltipDisplay, java.util.function.Consumer<Component> tooltipOutput, net.minecraft.world.item.TooltipFlag tooltipFlag) {
+        super.appendHoverText(stack, context, tooltipDisplay, tooltipOutput, tooltipFlag);
+        tooltipOutput.accept(Component.translatable("message.ae2cs.tooltip.burn_time", burnTime).withStyle(ChatFormatting.GRAY));
+        tooltipOutput.accept(Component.translatable("message.ae2cs.tooltip.energy", String.format("%.0f", energyPerTick)).withStyle(ChatFormatting.GRAY));
     }
 
     public double getEnergyPerTick() {

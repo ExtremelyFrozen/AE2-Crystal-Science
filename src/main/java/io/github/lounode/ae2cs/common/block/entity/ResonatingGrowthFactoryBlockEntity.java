@@ -1,5 +1,9 @@
 package io.github.lounode.ae2cs.common.block.entity;
 
+
+
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import io.github.lounode.ae2cs.api.cap.ProvideCaps;
 import io.github.lounode.ae2cs.api.submenu.CustomReturnableSubMenuHost;
 import io.github.lounode.ae2cs.common.init.AECSBlockEntities;
@@ -138,26 +142,28 @@ public class ResonatingGrowthFactoryBlockEntity extends AENetworkedSelfPoweredBl
     }
 
     @Override
-    public void saveAdditional(CompoundTag data, HolderLookup.Provider registries) {
-        super.saveAdditional(data, registries);
-        upgrades.writeToNBT(data, "upgrades", registries);
-        pendingDecay.writeToNBT(data, "pending_decay", registries);
+    public void saveAdditional(ValueOutput data) {
+        super.saveAdditional(data);
+        upgrades.writeToNBT(data, "upgrades");
+        pendingDecay.writeToNBT(data, "pending_decay");
         data.putInt("target_stage", targetStage);
         data.putInt("growth_ticks", elapsedTicks);
         data.putInt("next_pair", nextPair);
     }
 
     @Override
-    public void loadTag(CompoundTag data, HolderLookup.Provider registries) {
-        super.loadTag(data, registries);
-        upgrades.readFromNBT(data, "upgrades", registries);
-        pendingDecay.readFromNBT(data, data.contains("pending_decay") ? "pending_decay" : "decay_output", registries);
-        targetStage = data.contains("target_stage") ? Math.clamp(data.getInt("target_stage"), 0, CRYSTAL_TARGET) : CLUSTER_TARGET;
-        elapsedTicks = Math.clamp(data.getInt("growth_ticks"), 0, CYCLE_TICKS[0]);
-        nextPair = Math.floorMod(data.getInt("next_pair"), PAIR_COUNT);
-        if (data.contains("inv_work") && !data.contains("inv_input")) {
+    public void loadTag(ValueInput data) {
+        super.loadTag(data);
+        upgrades.readFromNBT(data, "upgrades");
+        pendingDecay.readFromNBT(data, data.child("pending_decay").isPresent() ? "pending_decay" : "decay_output");
+        targetStage = data.child("target_stage").isPresent()
+                ? Math.clamp(data.getIntOr("target_stage", CLUSTER_TARGET), 0, CRYSTAL_TARGET)
+                : CLUSTER_TARGET;
+        elapsedTicks = Math.clamp(data.getIntOr("growth_ticks", 0), 0, CYCLE_TICKS[0]);
+        nextPair = Math.floorMod(data.getIntOr("next_pair", 0), PAIR_COUNT);
+        if (data.child("inv_work").isPresent() && data.child("inv_input").isEmpty()) {
             var oldInventory = new ResonatingStackingInventory(PAIR_COUNT * 2, () -> 64, () -> {});
-            oldInventory.readFromNBT(data, "inv_work", registries);
+            oldInventory.readFromNBT(data, "inv_work");
             for (int pair = 0; pair < PAIR_COUNT; pair++) {
                 int oldSlot = pair + pair / 8 * 8;
                 output.setItemDirect(pair, oldInventory.getStackInSlot(oldSlot));
@@ -166,7 +172,7 @@ public class ResonatingGrowthFactoryBlockEntity extends AENetworkedSelfPoweredBl
         }
     }
 
-    @Override
+@Override
     public void addAdditionalDrops(Level level, BlockPos pos, List<ItemStack> drops) {
         List<ItemStack> raw = new ArrayList<>();
         super.addAdditionalDrops(level, pos, raw);

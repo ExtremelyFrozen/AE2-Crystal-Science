@@ -3,11 +3,11 @@
   "energy_cost": 16000,
   "input_a": {
     "count": 3,
-    "tag": "c:rods/wooden"
+    "ingredient": "#c:rods/wooden"
   },
   "input_b": {
     "count": 4,
-    "tag": "c:ingots/gold"
+    "ingredient": "#c:ingots/gold"
   },
   "result": {
     "count": 1,

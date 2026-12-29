@@ -4,12 +4,15 @@ import io.github.lounode.ae2cs.common.init.AECSRecipeSerializers;
 import io.github.lounode.ae2cs.common.init.AECSRecipeTypes;
 import io.github.lounode.ae2cs.common.recipe.input.ThreeItemStackRecipeInput;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeBookCategories;
+import net.minecraft.world.item.crafting.RecipeBookCategory;
+import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
@@ -57,7 +60,7 @@ public class CrystalAggregatorRecipe implements Recipe<ThreeItemStackRecipeInput
     }
 
     private static void addIfRequired(List<SizedIngredient> list, SizedIngredient si) {
-        if (si != null && !si.ingredient().isEmpty() && si.count() > 0) {
+        if (si != null && si.count() > 0) {
             list.add(si);
         }
     }
@@ -160,34 +163,50 @@ public class CrystalAggregatorRecipe implements Recipe<ThreeItemStackRecipeInput
     }
 
     @Override
-    public @NotNull ItemStack assemble(@NotNull ThreeItemStackRecipeInput in, HolderLookup.@NotNull Provider registries) {
+    public @NotNull ItemStack assemble(@NotNull ThreeItemStackRecipeInput in) {
         return result.copy();
     }
 
-    @Override
     public @NotNull ItemStack getResultItem(HolderLookup.@NotNull Provider registries) {
         return result;
     }
 
-    @Override
     public @NotNull NonNullList<Ingredient> getIngredients() {
         NonNullList<Ingredient> list = NonNullList.create();
         for (var si : effective) list.add(si.ingredient());
         return list;
     }
 
-    @Override
     public boolean canCraftInDimensions(int width, int height) {
         return width * height >= effective.size();
     }
 
     @Override
-    public @NotNull RecipeType<?> getType() {
+    public @NotNull RecipeType<CrystalAggregatorRecipe> getType() {
         return AECSRecipeTypes.CRYSTAL_AGGREGATOR.get();
     }
 
     @Override
-    public @NotNull RecipeSerializer<?> getSerializer() {
+    public @NotNull RecipeSerializer<CrystalAggregatorRecipe> getSerializer() {
         return AECSRecipeSerializers.CRYSTAL_AGGREGATOR.get();
+    }
+    @Override
+    public boolean showNotification() {
+        return false;
+    }
+
+    @Override
+    public String group() {
+        return "";
+    }
+
+    @Override
+    public @NotNull PlacementInfo placementInfo() {
+        return PlacementInfo.NOT_PLACEABLE;
+    }
+
+    @Override
+    public RecipeBookCategory recipeBookCategory() {
+        return RecipeBookCategories.CRAFTING_MISC;
     }
 }

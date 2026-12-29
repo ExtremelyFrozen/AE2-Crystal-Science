@@ -8,8 +8,8 @@ import io.github.lounode.ae2cs.common.recipe.pulse_centrifuge.PulseCentrifugeRec
 
 import appeng.menu.interfaces.IProgressProvider;
 
-import net.minecraft.Util;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.util.Util;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -24,7 +24,8 @@ import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IJeiHelpers;
 import mezz.jei.api.recipe.IFocusGroup;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeHolderType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -34,7 +35,7 @@ import java.util.List;
 
 public class PulseCentrifugeRecipeCategory implements IRecipeCategory<RecipeHolder<PulseCentrifugeRecipe>> {
 
-    public static final RecipeType<RecipeHolder<PulseCentrifugeRecipe>> RECIPE_TYPE = RecipeType.createRecipeHolderType(AE2CrystalScience.makeId("pulse_centrifuge"));
+    public static final IRecipeType<RecipeHolder<PulseCentrifugeRecipe>> RECIPE_TYPE = IRecipeHolderType.create(AE2CrystalScience.makeId("pulse_centrifuge"));
 
     private static final Rect2i ENERGY_TOOLTIP_AREA = new Rect2i(128, 21, 6, 18);
     private static final int ANIMATION_DURATION_MS = 3_000;
@@ -84,7 +85,7 @@ public class PulseCentrifugeRecipeCategory implements IRecipeCategory<RecipeHold
     }
 
     @Override
-    public @NotNull RecipeType<RecipeHolder<PulseCentrifugeRecipe>> getRecipeType() {
+    public @NotNull IRecipeType<RecipeHolder<PulseCentrifugeRecipe>> getRecipeType() {
         return RECIPE_TYPE;
     }
 
@@ -100,11 +101,11 @@ public class PulseCentrifugeRecipeCategory implements IRecipeCategory<RecipeHold
 
     @Override
     public void draw(@NotNull RecipeHolder<PulseCentrifugeRecipe> recipe, @NotNull IRecipeSlotsView slots,
-                     @NotNull GuiGraphics graphics, double mouseX, double mouseY) {
+                     @NotNull GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
         IRecipeCategory.super.draw(recipe, slots, graphics, mouseX, mouseY);
         background.draw(graphics);
-        energyRateBar.renderWidget(graphics, (int) mouseX, (int) mouseY, 0);
-        workingProgressBar.renderWidget(graphics, (int) mouseX, (int) mouseY, 0);
+        energyRateBar.extractWidgetRenderState(graphics, (int) mouseX, (int) mouseY, 0);
+        workingProgressBar.extractWidgetRenderState(graphics, (int) mouseX, (int) mouseY, 0);
     }
 
     @Override
@@ -135,7 +136,10 @@ public class PulseCentrifugeRecipeCategory implements IRecipeCategory<RecipeHold
         builder.addInputSlot(2, 2).setFluidRenderer(FLUID_DISPLAY_CAPACITY, true, 16, 58)
                 .setOverlay(fluidCellOverlay, -1, -1)
                 .addFluidStack(Fluids.WATER, FLUID_PER_OPERATION);
-        builder.addInputSlot(39, 22).addItemStacks(Arrays.asList(recipe.input().getItems()));
+        var sizedInput = recipe.input();
+        builder.addInputSlot(39, 22).addItemStacks(sizedInput.ingredient().getValues().stream()
+                .map(h -> new ItemStack(h.value(), sizedInput.count()))
+                .toList());
         List<ItemStack> results = recipe.results();
         for (int i = 0; i < results.size(); i++) {
             builder.addOutputSlot(OUTPUT_POSITIONS[i][0], OUTPUT_POSITIONS[i][1])

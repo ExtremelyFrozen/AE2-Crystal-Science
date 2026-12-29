@@ -11,11 +11,13 @@ import io.github.lounode.ae2cs.common.init.AECSMenus;
 import appeng.api.storage.ISubMenuHost;
 import appeng.menu.AEBaseMenu;
 import appeng.menu.MenuOpener;
+import appeng.menu.guisync.ClientActionKey;
 import appeng.menu.guisync.GuiSync;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Inventory;
@@ -29,13 +31,13 @@ import java.util.Set;
  */
 public class FrequencyBandManagerMenu extends AEBaseMenu implements CustomReturnableSubMenu {
 
-    private static final String changePasswordAction = "change_password";
-    private static final String changePublicAction = "change_public";
-    private static final String changeAllowMemoryCardAction = "change_allow_memory_card";
-    private static final String tryDisconnectBroadcasterAction = "try_disconnect_broadcast";
-    private static final String tryTapToBroadcasterAction = "try_tap_to_broadcaster";
-    private static final String openBandWhiteManagerAction = "open_band_white_manager";
-    private static final String removeBandAction = "remove_band";
+    private static final ClientActionKey<String> changePasswordAction = new ClientActionKey<>("change_password");
+    private static final ClientActionKey<Boolean> changePublicAction = new ClientActionKey<>("change_public");
+    private static final ClientActionKey<Boolean> changeAllowMemoryCardAction = new ClientActionKey<>("change_allow_memory_card");
+    private static final ClientActionKey<GlobalPosJson> tryDisconnectBroadcasterAction = new ClientActionKey<>("try_disconnect_broadcast");
+    private static final ClientActionKey<GlobalPosJson> tryTapToBroadcasterAction = new ClientActionKey<>("try_tap_to_broadcaster");
+    private static final ClientActionKey<Void> openBandWhiteManagerAction = new ClientActionKey<>("open_band_white_manager");
+    private static final ClientActionKey<Void> removeBandAction = new ClientActionKey<>("remove_band");
 
     private final EnderBroadcasterBlockEntity host;
     private final BroadcastFrequencyBand band;
@@ -55,11 +57,11 @@ public class FrequencyBandManagerMenu extends AEBaseMenu implements CustomReturn
         this.host = host;
         this.band = FrequencyBandManager.getBand(this.host.getBandName());
 
-        registerClientAction(changePasswordAction, String.class, this::changePasswordAction);
-        registerClientAction(changePublicAction, Boolean.class, this::changePublicAction);
-        registerClientAction(changeAllowMemoryCardAction, Boolean.class, this::changeAllowMemoryCardAction);
-        registerClientAction(tryDisconnectBroadcasterAction, GlobalPosJson.class, this::tryDisconnectBroadcasterAction);
-        registerClientAction(tryTapToBroadcasterAction, GlobalPosJson.class, this::tryTapToBroadcasterAction);
+        registerClientAction(changePasswordAction, ByteBufCodecs.STRING_UTF8, this::changePasswordAction);
+        registerClientAction(changePublicAction, ByteBufCodecs.BOOL, this::changePublicAction);
+        registerClientAction(changeAllowMemoryCardAction, ByteBufCodecs.BOOL, this::changeAllowMemoryCardAction);
+        registerClientAction(tryDisconnectBroadcasterAction, GlobalPosJson.STREAM_CODEC, this::tryDisconnectBroadcasterAction);
+        registerClientAction(tryTapToBroadcasterAction, GlobalPosJson.STREAM_CODEC, this::tryTapToBroadcasterAction);
         registerClientAction(openBandWhiteManagerAction, this::openBandWhiteManagerAction);
         registerClientAction(removeBandAction, this::onRemoveBand);
     }
@@ -100,7 +102,7 @@ public class FrequencyBandManagerMenu extends AEBaseMenu implements CustomReturn
         if (band.getOwner().equals(getPlayer().getUUID())) {
             band.setPassword(newPassword);
         } else {
-            getPlayer().displayClientMessage(Component.translatable("ae2cs.msg.frequency_manager.you_not_owner"), true);
+            getPlayer().sendOverlayMessage(Component.translatable("ae2cs.msg.frequency_manager.you_not_owner"));
         }
     }
 
@@ -108,7 +110,7 @@ public class FrequencyBandManagerMenu extends AEBaseMenu implements CustomReturn
         if (band.getOwner().equals(getPlayer().getUUID())) {
             band.setPublic(publicMode);
         } else {
-            getPlayer().displayClientMessage(Component.translatable("ae2cs.msg.frequency_manager.you_not_owner"), true);
+            getPlayer().sendOverlayMessage(Component.translatable("ae2cs.msg.frequency_manager.you_not_owner"));
         }
     }
 
@@ -116,12 +118,12 @@ public class FrequencyBandManagerMenu extends AEBaseMenu implements CustomReturn
         if (band.getOwner().equals(getPlayer().getUUID())) {
             band.setAllowedMemoryCardCopy(allowMemoryCard);
         } else {
-            getPlayer().displayClientMessage(Component.translatable("ae2cs.msg.frequency_manager.you_not_owner"), true);
+            getPlayer().sendOverlayMessage(Component.translatable("ae2cs.msg.frequency_manager.you_not_owner"));
         }
     }
 
     private void tryDisconnectBroadcasterAction(GlobalPosJson jsonPos) {
-        MinecraftServer server = getPlayer().getServer();
+        MinecraftServer server = getPlayer().level().getServer();
         if (server == null) return;
 
         GlobalPos globalPos = jsonPos.toGlobalPos();
@@ -138,7 +140,7 @@ public class FrequencyBandManagerMenu extends AEBaseMenu implements CustomReturn
     }
 
     private void tryTapToBroadcasterAction(GlobalPosJson jsonPos) {
-        MinecraftServer server = getPlayer().getServer();
+        MinecraftServer server = getPlayer().level().getServer();
         if (server == null) return;
 
         GlobalPos globalPos = jsonPos.toGlobalPos();
@@ -151,10 +153,10 @@ public class FrequencyBandManagerMenu extends AEBaseMenu implements CustomReturn
         }
         if (!(level.getBlockEntity(pos) instanceof EnderBroadcasterBlockEntity be)) return;
 
-        if (!getPlayer().hasPermissions(2)) return;
+        if (!server.getProfilePermissions(getPlayer().nameAndId()).level().isEqualOrHigherThan(net.minecraft.server.permissions.PermissionLevel.GAMEMASTERS)) return;
 
         getPlayer().closeContainer();
-        getPlayer().teleportTo(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, Set.of(), getPlayer().getYRot(), getPlayer().getXRot());
+        getPlayer().teleportTo(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, Set.of(), getPlayer().getYRot(), getPlayer().getXRot(), false);
     }
 
     private void openBandWhiteManagerAction() {
@@ -166,14 +168,14 @@ public class FrequencyBandManagerMenu extends AEBaseMenu implements CustomReturn
             getPlayer().closeContainer();
             FrequencyBandManager.deleteBand(band.getName());
         } else {
-            getPlayer().displayClientMessage(Component.translatable("ae2cs.msg.frequency_manager.you_not_owner"), true);
+            getPlayer().sendOverlayMessage(Component.translatable("ae2cs.msg.frequency_manager.you_not_owner"));
         }
     }
 
     @Override
     public void broadcastChanges() {
         this.tick++;
-        if (this.tick >= 1 && getPlayer().getServer() != null) {
+        if (this.tick >= 1 && getPlayer().level().getServer() != null) {
             bandDetailInfo = new FrequencyBandDetailInfo(band.getName(),
                     !band.getPassword().isEmpty(),
                     band.isPublic(),

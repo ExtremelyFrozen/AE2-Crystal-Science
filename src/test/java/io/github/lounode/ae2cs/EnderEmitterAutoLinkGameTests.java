@@ -20,27 +20,34 @@ import appeng.core.definitions.AEParts;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestHelper;
+import net.neoforged.testframework.gametest.GameTest;
+import net.neoforged.testframework.gametest.EmptyTemplate;
+import net.neoforged.testframework.gametest.ExtendedGameTestHelper;
+import net.neoforged.testframework.annotation.TestHolder;
+
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+
 
 import java.util.UUID;
 
-@GameTestHolder("ae2cs")
-@PrefixGameTestTemplate(false)
 public class EnderEmitterAutoLinkGameTests {
 
-    @GameTest(template = "empty", timeoutTicks = 240)
-    public static void receiverSuppliesEmitterThroughItsBase(GameTestHelper helper) {
+    @TestHolder(value = "receiverSuppliesEmitterThroughItsBase", enabledByDefault = false)
+    @GameTest(required = true, timeoutTicks = 240)
+    @EmptyTemplate(value = "9x9x9", floor = true)
+    public static void receiverSuppliesEmitterThroughItsBase(ExtendedGameTestHelper helper) {
         var senderPos = new BlockPos(0, 1, 1);
         var receiverPos = new BlockPos(4, 1, 0);
         var emitterPos = receiverPos.above();
@@ -50,9 +57,9 @@ public class EnderEmitterAutoLinkGameTests {
         helper.setBlock(senderPos, AECSBlocks.ENDER_BROADCASTER_BLOCK.get());
         helper.setBlock(receiverPos, AECSBlocks.ENDER_BROADCASTER_BLOCK.get());
         helper.setBlock(emitterPos, AECSBlocks.ENDER_EMITTER_BLOCK.get());
-        var sender = (EnderBroadcasterBlockEntity) helper.getBlockEntity(senderPos);
-        var receiver = (EnderBroadcasterBlockEntity) helper.getBlockEntity(receiverPos);
-        var emitter = (EnderEmitterBlockEntity) helper.getBlockEntity(emitterPos);
+        var sender = helper.getBlockEntity(senderPos, EnderBroadcasterBlockEntity.class);
+        var receiver = helper.getBlockEntity(receiverPos, EnderBroadcasterBlockEntity.class);
+        var emitter = helper.getBlockEntity(emitterPos, EnderEmitterBlockEntity.class);
         emitter.getConfigManager().putSetting(AECSSettings.AUTO_LINK_MODE, AutoLinkMode.DISABLE);
         var band = FrequencyBandManager.tryCreateBand("emitter_base_" + emitter.getBlockPos().asLong(), "", UUID.randomUUID(), false, false);
         helper.assertTrue(band != null, "The frequency band was created");
@@ -70,7 +77,7 @@ public class EnderEmitterAutoLinkGameTests {
                 "The unpowered emitter queues the downstream device"));
         helper.runAtTickTime(140, () -> {
             assertLinked(helper, emitter, targetPos);
-            var target = (InterfaceBlockEntity) helper.getBlockEntity(targetPos);
+            var target = helper.getBlockEntity(targetPos, InterfaceBlockEntity.class);
             helper.assertTrue(receiver.getMaxChannels() > 0 && target.getMainNode().isActive(),
                     "The receiver activates and routes a channel through the emitter");
             helper.setBlock(targetPos, Blocks.AIR);
@@ -83,8 +90,10 @@ public class EnderEmitterAutoLinkGameTests {
         });
     }
 
-    @GameTest(template = "empty", timeoutTicks = 300)
-    public static void frequencyBandReleasesEmptyReceiversAndResumesOnDemand(GameTestHelper helper) {
+    @TestHolder(value = "frequencyBandReleasesEmptyReceiversAndResumesOnDemand", enabledByDefault = false)
+    @GameTest(required = true, timeoutTicks = 300)
+    @EmptyTemplate(value = "9x9x9", floor = true)
+    public static void frequencyBandReleasesEmptyReceiversAndResumesOnDemand(ExtendedGameTestHelper helper) {
         var senderPos = new BlockPos(0, 1, 1);
         var receiverPos = new BlockPos(4, 1, 0);
         var emitterPos = new BlockPos(1, 1, 4);
@@ -95,9 +104,9 @@ public class EnderEmitterAutoLinkGameTests {
         helper.setBlock(senderPos, AECSBlocks.ENDER_BROADCASTER_BLOCK.get());
         helper.setBlock(receiverPos, AECSBlocks.ENDER_BROADCASTER_BLOCK.get());
         helper.setBlock(emitterPos, AECSBlocks.ENDER_EMITTER_BLOCK.get());
-        var sender = (EnderBroadcasterBlockEntity) helper.getBlockEntity(senderPos);
-        var receiver = (EnderBroadcasterBlockEntity) helper.getBlockEntity(receiverPos);
-        var emitter = (EnderEmitterBlockEntity) helper.getBlockEntity(emitterPos);
+        var sender = helper.getBlockEntity(senderPos, EnderBroadcasterBlockEntity.class);
+        var receiver = helper.getBlockEntity(receiverPos, EnderBroadcasterBlockEntity.class);
+        var emitter = helper.getBlockEntity(emitterPos, EnderEmitterBlockEntity.class);
         emitter.getConfigManager().putSetting(AECSSettings.AUTO_LINK_MODE, AutoLinkMode.DISABLE);
 
         var band = FrequencyBandManager.tryCreateBand("receiver_demand_" + helper.absolutePos(emitterPos).asLong(), "", UUID.randomUUID(), false, false);
@@ -140,8 +149,10 @@ public class EnderEmitterAutoLinkGameTests {
         });
     }
 
-    @GameTest(template = "empty", timeoutTicks = 320)
-    public static void emptyCableRunsReleaseBandChannels(GameTestHelper helper) {
+    @TestHolder(value = "emptyCableRunsReleaseBandChannels", enabledByDefault = false)
+    @GameTest(required = true, timeoutTicks = 320)
+    @EmptyTemplate(value = "9x9x9", floor = true)
+    public static void emptyCableRunsReleaseBandChannels(ExtendedGameTestHelper helper) {
         var senderPos = new BlockPos(0, 1, 1);
         var receiverPos = new BlockPos(4, 1, 0);
         var receiverCable = new BlockPos(4, 1, 2);
@@ -152,9 +163,9 @@ public class EnderEmitterAutoLinkGameTests {
         helper.setBlock(senderPos, AECSBlocks.ENDER_BROADCASTER_BLOCK.get());
         helper.setBlock(receiverPos, AECSBlocks.ENDER_BROADCASTER_BLOCK.get());
         helper.setBlock(emitterPos, AECSBlocks.ENDER_EMITTER_BLOCK.get());
-        var sender = (EnderBroadcasterBlockEntity) helper.getBlockEntity(senderPos);
-        var receiver = (EnderBroadcasterBlockEntity) helper.getBlockEntity(receiverPos);
-        var emitter = (EnderEmitterBlockEntity) helper.getBlockEntity(emitterPos);
+        var sender = helper.getBlockEntity(senderPos, EnderBroadcasterBlockEntity.class);
+        var receiver = helper.getBlockEntity(receiverPos, EnderBroadcasterBlockEntity.class);
+        var emitter = helper.getBlockEntity(emitterPos, EnderEmitterBlockEntity.class);
         emitter.getConfigManager().putSetting(AECSSettings.AUTO_LINK_MODE, AutoLinkMode.DISABLE);
         var band = FrequencyBandManager.tryCreateBand("empty_cables_" + emitter.getBlockPos().asLong(), "", UUID.randomUUID(), false, false);
         helper.assertTrue(band != null, "The frequency band was created");
@@ -204,14 +215,16 @@ public class EnderEmitterAutoLinkGameTests {
         });
     }
 
-    @GameTest(template = "empty", timeoutTicks = 400)
-    public static void newlyPlacedMachinesAndPartsConnectWithoutScanning(GameTestHelper helper) {
+    @TestHolder(value = "newlyPlacedMachinesAndPartsConnectWithoutScanning", enabledByDefault = false)
+    @GameTest(required = true, timeoutTicks = 400)
+    @EmptyTemplate(value = "9x9x9", floor = true)
+    public static void newlyPlacedMachinesAndPartsConnectWithoutScanning(ExtendedGameTestHelper helper) {
         helper.setBlock(new BlockPos(1, 1, 1), AEBlocks.CREATIVE_ENERGY_CELL.block());
         var earlyPos = new BlockPos(0, 0, 4);
         placeItem(helper, earlyPos, AEBlocks.INTERFACE.stack());
         var emitterPos = new BlockPos(1, 2, 1);
         placeItem(helper, emitterPos, AECSBlocks.ENDER_EMITTER_BLOCK.toStack());
-        var emitter = (EnderEmitterBlockEntity) helper.getBlockEntity(emitterPos);
+        var emitter = helper.getBlockEntity(emitterPos, EnderEmitterBlockEntity.class);
         helper.assertTrue(emitter.getConfigManager().getSetting(AECSSettings.AUTO_LINK_MODE) == AutoLinkMode.DISABLE,
                 "Automatic linking is disabled by default");
         helper.assertTrue(emitter.getConfigManager().getSetting(AECSSettings.AUTO_LINK_CABLE_MODE) == AutoLinkCableMode.DISABLE,
@@ -243,7 +256,7 @@ public class EnderEmitterAutoLinkGameTests {
         helper.runAtTickTime(100, () -> {
             helper.assertTrue(emitter.getPendingRenderPositionsSnapshot().contains(helper.absolutePos(delayedPos)),
                     "A host with delayed nodes survives more than the initial two-tick delay");
-            ((DelayedInterfaceBlockEntity) helper.getBlockEntity(delayedPos)).exposeNodes = true;
+            (helper.getBlockEntity(delayedPos, DelayedInterfaceBlockEntity.class)).exposeNodes = true;
         });
         helper.runAtTickTime(140, () -> {
             assertLinked(helper, emitter, delayedPos);
@@ -301,8 +314,10 @@ public class EnderEmitterAutoLinkGameTests {
         });
     }
 
-    @GameTest(template = "empty")
-    public static void chunkIndexDoesNotRequireReadyNodes(GameTestHelper helper) {
+    @TestHolder(value = "chunkIndexDoesNotRequireReadyNodes", enabledByDefault = false)
+    @GameTest(required = true)
+    @EmptyTemplate(value = "9x9x9", floor = true)
+    public static void chunkIndexDoesNotRequireReadyNodes(ExtendedGameTestHelper helper) {
         var pos = helper.absolutePos(new BlockPos(1, 1, 1));
         var emitter = newEmitter(helper, pos);
         helper.assertTrue(!emitter.getMainNode().isReady(), "No node has been initialized");
@@ -316,40 +331,45 @@ public class EnderEmitterAutoLinkGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
-    public static void legacyBlockRangeMigratesToChunkRadius(GameTestHelper helper) {
+    @TestHolder(value = "legacyBlockRangeMigratesToChunkRadius", enabledByDefault = false)
+    @GameTest(required = true)
+    @EmptyTemplate(value = "9x9x9", floor = true)
+    public static void legacyBlockRangeMigratesToChunkRadius(ExtendedGameTestHelper helper) {
         var emitter = newEmitter(helper, helper.absolutePos(new BlockPos(1, 1, 1)));
         emitter.getUpgrades().insertItem(0, AEItems.WIRELESS_BOOSTER.stack(64), false);
-        var saved = new CompoundTag();
-        emitter.saveAdditional(saved, helper.getLevel().registryAccess());
+        var registries = helper.getLevel().registryAccess();
+        var savedOut = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
+        emitter.saveAdditional(savedOut);
+        var saved = savedOut.buildResult();
         saved.remove("chunk_radius");
         saved.putInt("link_distance", 33);
         var restored = newEmitter(helper, emitter.getBlockPos());
-        restored.loadTag(saved, helper.getLevel().registryAccess());
+        restored.loadTag(TagValueInput.create(ProblemReporter.DISCARDING, registries, saved));
         helper.assertTrue(restored.getLinkDistance() == 3, "33 legacy blocks round up to three chunks with boosters");
         saved.putInt("link_distance", Integer.MAX_VALUE);
-        restored.loadTag(saved, helper.getLevel().registryAccess());
+        restored.loadTag(TagValueInput.create(ProblemReporter.DISCARDING, registries, saved));
         helper.assertTrue(restored.getLinkDistance() == 3, "Legacy conversion cannot overflow or exceed the upgrade limit");
         saved.putInt("chunk_radius", 0);
-        restored.loadTag(saved, helper.getLevel().registryAccess());
+        restored.loadTag(TagValueInput.create(ProblemReporter.DISCARDING, registries, saved));
         helper.assertTrue(restored.getLinkDistance() == 0, "The new field takes precedence, including radius zero");
-        var roundTrip = new CompoundTag();
-        restored.saveAdditional(roundTrip, helper.getLevel().registryAccess());
-        helper.assertTrue(roundTrip.getInt("chunk_radius") == 0 && !roundTrip.contains("link_distance"),
+        var roundTripOut = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
+        restored.saveAdditional(roundTripOut);
+        var roundTrip = roundTripOut.buildResult();
+        helper.assertTrue(roundTrip.getInt("chunk_radius").orElse(-1) == 0 && !roundTrip.contains("link_distance"),
                 "Subsequent saves use the current range format");
         emitter.setRemoved();
         restored.setRemoved();
         helper.succeed();
     }
 
-    private static EnderEmitterBlockEntity newEmitter(GameTestHelper helper, BlockPos pos) {
+    private static EnderEmitterBlockEntity newEmitter(ExtendedGameTestHelper helper, BlockPos pos) {
         var state = AECSBlocks.ENDER_EMITTER_BLOCK.get().defaultBlockState();
         var emitter = (EnderEmitterBlockEntity) AECSBlocks.ENDER_EMITTER_BLOCK.get().newBlockEntity(pos, state);
         emitter.setLevel(helper.getLevel());
         return emitter;
     }
 
-    private static void installDelayedHost(GameTestHelper helper, BlockPos pos) {
+    private static void installDelayedHost(ExtendedGameTestHelper helper, BlockPos pos) {
         helper.setBlock(pos, AEBlocks.INTERFACE.block());
         var absolute = helper.absolutePos(pos);
         helper.getLevel().removeBlockEntity(absolute);
@@ -357,7 +377,7 @@ public class EnderEmitterAutoLinkGameTests {
         helper.getLevel().invalidateCapabilities(absolute);
     }
 
-    private static void placeItem(GameTestHelper helper, BlockPos pos, ItemStack stack) {
+    private static void placeItem(ExtendedGameTestHelper helper, BlockPos pos, ItemStack stack) {
         var player = FakePlayerFactory.getMinecraft(helper.getLevel());
         // Keep the fake player's collision box away from cable parts during placement.
         player.setPos(Vec3.atCenterOf(helper.absolutePos(new BlockPos(0, 3, 0))));
@@ -368,7 +388,7 @@ public class EnderEmitterAutoLinkGameTests {
                 "Item placement succeeds through the real NeoForge placement event");
     }
 
-    private static void assertLinked(GameTestHelper helper, EnderEmitterBlockEntity emitter, BlockPos pos) {
+    private static void assertLinked(ExtendedGameTestHelper helper, EnderEmitterBlockEntity emitter, BlockPos pos) {
         helper.assertTrue(emitter.getLinkedRenderPositionsSnapshot().contains(helper.absolutePos(pos)),
                 "Automatically linked target at " + pos);
         helper.assertTrue(EnderEmitterBlockEntity.getConnectableNodes(helper.getLevel(), helper.absolutePos(pos)).stream()

@@ -3,7 +3,7 @@
   "energy_cost": 8000,
   "input": {
     "count": 1,
-    "tag": "c:gems/sky_stone_crystal"
+    "ingredient": "#c:gems/sky_stone_crystal"
   },
   "result": {
     "count": 1,

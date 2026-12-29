@@ -6,11 +6,10 @@ import io.github.lounode.ae2cs.common.block.entity.ChargedResonatingGeneratorBlo
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
-import snownee.jade.api.IServerDataProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
 
@@ -19,17 +18,16 @@ import snownee.jade.api.config.IPluginConfig;
  * generator in the same network suppresses it.
  */
 public final class ChargedResonatingGeneratorDataProvider
-                                                          implements IBlockComponentProvider, IServerDataProvider<BlockAccessor> {
+                                                          implements IBlockComponentProvider {
 
     public static final ChargedResonatingGeneratorDataProvider INSTANCE = new ChargedResonatingGeneratorDataProvider();
 
     private static final String SUPPRESSED = "suppressed";
-    private static final ResourceLocation UID = AE2CrystalScience.makeId("charged_resonating_generator");
+    private static final Identifier UID = AE2CrystalScience.makeId("charged_resonating_generator");
 
     private ChargedResonatingGeneratorDataProvider() {}
 
-    @Override
-    public void appendServerData(CompoundTag data, BlockAccessor accessor) {
+        public void appendServerData(CompoundTag data, BlockAccessor accessor) {
         if (!(accessor.getBlockEntity() instanceof ChargedResonatingGeneratorBlockEntity generator)) {
             return;
         }
@@ -40,7 +38,7 @@ public final class ChargedResonatingGeneratorDataProvider
     @Override
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
         CompoundTag data = accessor.getServerData();
-        if (data == null || !data.getBoolean(SUPPRESSED)) {
+        if (data == null || !data.getBooleanOr(SUPPRESSED, false)) {
             return;
         }
 
@@ -48,7 +46,7 @@ public final class ChargedResonatingGeneratorDataProvider
     }
 
     @Override
-    public ResourceLocation getUid() {
+    public Identifier getUid() {
         return UID;
     }
 }

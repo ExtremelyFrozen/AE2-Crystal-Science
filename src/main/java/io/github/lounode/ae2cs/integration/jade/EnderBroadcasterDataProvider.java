@@ -8,15 +8,14 @@ import io.github.lounode.ae2cs.common.block.entity.EnderBroadcasterBlockEntity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
-import snownee.jade.api.IServerDataProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
 
-public final class EnderBroadcasterDataProvider implements IBlockComponentProvider, IServerDataProvider<BlockAccessor> {
+public final class EnderBroadcasterDataProvider implements IBlockComponentProvider {
 
     public static final EnderBroadcasterDataProvider INSTANCE = new EnderBroadcasterDataProvider();
 
@@ -28,12 +27,11 @@ public final class EnderBroadcasterDataProvider implements IBlockComponentProvid
     private static final int MODE_SENDER = 1;
     private static final int MODE_RECEIVER = 2;
     private static final int MODE_NONE = 3;
-    private static final ResourceLocation UID = AE2CrystalScience.makeId("ender_broadcaster");
+    private static final Identifier UID = AE2CrystalScience.makeId("ender_broadcaster");
 
     private EnderBroadcasterDataProvider() {}
 
-    @Override
-    public void appendServerData(CompoundTag data, BlockAccessor accessor) {
+        public void appendServerData(CompoundTag data, BlockAccessor accessor) {
         if (!(accessor.getBlockEntity() instanceof EnderBroadcasterBlockEntity broadcaster)) {
             return;
         }
@@ -89,13 +87,15 @@ public final class EnderBroadcasterDataProvider implements IBlockComponentProvid
     @Override
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
         CompoundTag data = accessor.getServerData();
-        if (data == null || !data.contains(MODE, Tag.TAG_INT)) {
+        if (data == null || data.getInt(MODE).isEmpty()) {
             return;
         }
 
-        int mode = data.getInt(MODE);
-        tooltip.add(Component.translatable("jade.ae2cs.ender_broadcaster.band",
-                data.contains(BAND_NAME) ? data.getString(BAND_NAME) : Component.translatable("jade.ae2cs.ender_broadcaster.band.none")));
+        int mode = data.getInt(MODE).orElse(MODE_NONE);
+        Component bandName = data.getString(BAND_NAME)
+                .<Component>map(Component::literal)
+                .orElse(Component.translatable("jade.ae2cs.ender_broadcaster.band.none"));
+        tooltip.add(Component.translatable("jade.ae2cs.ender_broadcaster.band", bandName));
 
         tooltip.add(switch (mode) {
             case MODE_RECEIVER -> Component.translatable("jade.ae2cs.ender_broadcaster.mode",
@@ -106,12 +106,12 @@ public final class EnderBroadcasterDataProvider implements IBlockComponentProvid
                     Component.translatable("jade.ae2cs.ender_broadcaster.mode.none"));
         });
 
-        if (!data.contains(USED_CHANNELS, Tag.TAG_LONG) || !data.contains(TOTAL_CHANNELS, Tag.TAG_LONG)) {
+        if (data.getLong(USED_CHANNELS).isEmpty() || data.getLong(TOTAL_CHANNELS).isEmpty()) {
             return;
         }
 
-        long used = data.getLong(USED_CHANNELS);
-        long total = data.getLong(TOTAL_CHANNELS);
+        long used = data.getLong(USED_CHANNELS).orElse(0L);
+        long total = data.getLong(TOTAL_CHANNELS).orElse(0L);
         tooltip.add(switch (mode) {
             case MODE_RECEIVER -> Component.translatable("jade.ae2cs.ender_broadcaster.band_channels", used, total);
             case MODE_SENDER -> Component.translatable("jade.ae2cs.ender_broadcaster.sender_channels", used, total);
@@ -119,12 +119,12 @@ public final class EnderBroadcasterDataProvider implements IBlockComponentProvid
         });
 
         if (mode == MODE_RECEIVER) {
-            tooltip.add(Component.translatable("jade.ae2cs.ender_broadcaster.receiver_local_channels", data.getLong(LOCAL_USED_CHANNELS)));
+            tooltip.add(Component.translatable("jade.ae2cs.ender_broadcaster.receiver_local_channels", data.getLong(LOCAL_USED_CHANNELS).orElse(0L)));
         }
     }
 
     @Override
-    public ResourceLocation getUid() {
+    public Identifier getUid() {
         return UID;
     }
 }

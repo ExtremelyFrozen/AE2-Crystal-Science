@@ -9,7 +9,7 @@ import appeng.client.gui.implementations.UpgradeableScreen;
 import appeng.client.gui.style.ScreenStyle;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
@@ -26,7 +26,7 @@ public class ResonatingFactoryScreen<T extends ResonatingFactoryMenu<?>> extends
     }
 
     @Override
-    protected void renderSlotContents(GuiGraphics graphics, ItemStack stack, Slot slot, String countString) {
+    protected void renderSlotContents(GuiGraphicsExtractor graphics, ItemStack stack, Slot slot, String countString) {
         if (!(slot instanceof ResonatingStackingSlot) || countString != null || stack.getCount() < 100) {
             super.renderSlotContents(graphics, stack, slot, countString);
             return;
@@ -37,11 +37,7 @@ public class ResonatingFactoryScreen<T extends ResonatingFactoryMenu<?>> extends
         super.renderSlotContents(graphics, stack, slot, "");
         int width = font.width(labelText);
         int lineHeight = ReliableRecountCompat.countLineHeight(font.lineHeight);
-        var pose = graphics.pose();
-        pose.pushPose();
-        pose.translate(slot.x + 16 - width, slot.y + 16 - lineHeight, 200);
-        graphics.drawString(font, labelText, 0, 0, 0xFFFFFF, true);
-        pose.popPose();
+        graphics.text(font, labelText, slot.x + 16 - width, slot.y + 16 - lineHeight, 0xFFFFFF, true);
     }
 
     @Override

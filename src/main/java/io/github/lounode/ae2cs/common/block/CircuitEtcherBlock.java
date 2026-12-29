@@ -62,6 +62,6 @@ public class CircuitEtcherBlock extends AEBaseEntityBlock<CircuitEtcherBlockEnti
             if (level.getBlockEntity(pos) instanceof CircuitEtcherBlockEntity be)
                 MenuOpener.open(menuType.get(), player, MenuLocators.forBlockEntity(be));
         }
-        return InteractionResult.SUCCESS_NO_ITEM_USED;
+        return InteractionResult.SUCCESS;
     }
 }

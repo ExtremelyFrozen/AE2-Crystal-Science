@@ -1,5 +1,7 @@
 package io.github.lounode.ae2cs.common.item;
 
+
+import io.github.lounode.ae2cs.util.ServerUtil;
 import io.github.lounode.ae2cs.common.init.AECSDataComponents;
 import io.github.lounode.ae2cs.common.me.crafting.EncodedResonatingPattern;
 import io.github.lounode.ae2cs.common.me.crafting.ResonatingProviderDefaults;
@@ -41,7 +43,7 @@ public class ResonatingLinkerItem extends Item implements IResonatingTargetModeI
 
             stack.set(AECSDataComponents.RESONATING_LINKER_PROVIDER.get(), reference);
             updateRenderData(stack, clickedProvider);
-            player.displayClientMessage(Component.translatable("ae2cs.msg.resonating_linker.bound_provider")
+            ServerUtil.sendMessage(player, Component.translatable("ae2cs.msg.resonating_linker.bound_provider")
                     .withStyle(ChatFormatting.GRAY), true);
             return InteractionResult.CONSUME;
         }
@@ -52,14 +54,14 @@ public class ResonatingLinkerItem extends Item implements IResonatingTargetModeI
 
         ResonatingPatternProviderReference providerReference = stack.get(AECSDataComponents.RESONATING_LINKER_PROVIDER.get());
         if (providerReference == null) {
-            player.displayClientMessage(Component.translatable("ae2cs.msg.resonating_linker.no_provider")
+            ServerUtil.sendMessage(player, Component.translatable("ae2cs.msg.resonating_linker.no_provider")
                     .withStyle(ChatFormatting.RED), true);
             return InteractionResult.CONSUME;
         }
 
         ResonatingPatternProviderHost host = providerReference.resolve(context.getLevel());
         if (host == null) {
-            player.displayClientMessage(Component.translatable("ae2cs.msg.resonating_linker.provider_unavailable")
+            ServerUtil.sendMessage(player, Component.translatable("ae2cs.msg.resonating_linker.provider_unavailable")
                     .withStyle(ChatFormatting.RED), true);
             return InteractionResult.CONSUME;
         }
@@ -70,11 +72,11 @@ public class ResonatingLinkerItem extends Item implements IResonatingTargetModeI
         Optional<EncodedResonatingPattern.Target> current = host.getDefaultInputTargets().get(selected);
         if (current.isPresent() && current.get().equals(target)) {
             host.setDefaultInputTarget(selected, Optional.empty());
-            player.displayClientMessage(Component.translatable("ae2cs.msg.resonating_provider.unmarked",
+            ServerUtil.sendMessage(player, Component.translatable("ae2cs.msg.resonating_provider.unmarked",
                     selected + 1, ResonatingProviderDefaults.DEFAULT_INPUT_SLOTS).withStyle(ChatFormatting.GRAY), true);
         } else {
             host.setDefaultInputTarget(selected, Optional.of(target));
-            player.displayClientMessage(Component.translatable("ae2cs.msg.resonating_provider.marked",
+            ServerUtil.sendMessage(player, Component.translatable("ae2cs.msg.resonating_provider.marked",
                     selected + 1, ResonatingProviderDefaults.DEFAULT_INPUT_SLOTS,
                     context.getClickedPos().getX(), context.getClickedPos().getY(), context.getClickedPos().getZ(),
                     context.getClickedFace().getName()).withStyle(ChatFormatting.GREEN), true);
@@ -88,14 +90,14 @@ public class ResonatingLinkerItem extends Item implements IResonatingTargetModeI
     public void scrollSelectedInputAndToast(Player player, ItemStack stack, boolean next) {
         ResonatingPatternProviderReference reference = stack.get(AECSDataComponents.RESONATING_LINKER_PROVIDER.get());
         if (reference == null) {
-            player.displayClientMessage(Component.translatable("ae2cs.msg.resonating_linker.no_provider")
+            ServerUtil.sendMessage(player, Component.translatable("ae2cs.msg.resonating_linker.no_provider")
                     .withStyle(ChatFormatting.RED), true);
             return;
         }
 
         ResonatingPatternProviderHost host = reference.resolve(player.level());
         if (host == null) {
-            player.displayClientMessage(Component.translatable("ae2cs.msg.resonating_linker.provider_unavailable")
+            ServerUtil.sendMessage(player, Component.translatable("ae2cs.msg.resonating_linker.provider_unavailable")
                     .withStyle(ChatFormatting.RED), true);
             return;
         }
@@ -107,12 +109,12 @@ public class ResonatingLinkerItem extends Item implements IResonatingTargetModeI
         Optional<EncodedResonatingPattern.Target> target = host.getDefaultInputTargets().get(selected);
         if (target.isPresent()) {
             var pos = target.get().pos().pos();
-            player.displayClientMessage(Component.translatable("ae2cs.msg.resonating_provider.selected_marked",
+            ServerUtil.sendMessage(player, Component.translatable("ae2cs.msg.resonating_provider.selected_marked",
                     selected + 1, ResonatingProviderDefaults.DEFAULT_INPUT_SLOTS,
                     pos.getX(), pos.getY(), pos.getZ(), target.get().face().getName()).withStyle(ChatFormatting.GRAY), true);
             return;
         }
-        player.displayClientMessage(Component.translatable("ae2cs.msg.resonating_provider.selected_unmarked",
+        ServerUtil.sendMessage(player, Component.translatable("ae2cs.msg.resonating_provider.selected_unmarked",
                 selected + 1, ResonatingProviderDefaults.DEFAULT_INPUT_SLOTS).withStyle(ChatFormatting.GRAY), true);
     }
 
@@ -129,19 +131,19 @@ public class ResonatingLinkerItem extends Item implements IResonatingTargetModeI
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
-        tooltipComponents.add(Component.translatable("ae2cs.item.resonating_linker.usage")
+    public void appendHoverText(net.minecraft.world.item.ItemStack stack, net.minecraft.world.item.Item.TooltipContext context, net.minecraft.world.item.component.TooltipDisplay tooltipDisplay, java.util.function.Consumer<Component> tooltipOutput, net.minecraft.world.item.TooltipFlag tooltipFlag) {
+        super.appendHoverText(stack, context, tooltipDisplay, tooltipOutput, tooltipFlag);
+        tooltipOutput.accept(Component.translatable("ae2cs.item.resonating_linker.usage")
                 .withStyle(ChatFormatting.DARK_GRAY));
         ResonatingPatternProviderReference reference = stack.get(AECSDataComponents.RESONATING_LINKER_PROVIDER.get());
         if (reference == null) {
-            tooltipComponents.add(Component.translatable("ae2cs.item.resonating_linker.provider.unbound")
+            tooltipOutput.accept(Component.translatable("ae2cs.item.resonating_linker.provider.unbound")
                     .withStyle(ChatFormatting.GRAY));
             return;
         }
 
         var pos = reference.pos().pos();
-        tooltipComponents.add(Component.translatable("ae2cs.item.resonating_linker.provider", pos.getX(), pos.getY(), pos.getZ())
+        tooltipOutput.accept(Component.translatable("ae2cs.item.resonating_linker.provider", pos.getX(), pos.getY(), pos.getZ())
                 .withStyle(ChatFormatting.GRAY));
     }
 }

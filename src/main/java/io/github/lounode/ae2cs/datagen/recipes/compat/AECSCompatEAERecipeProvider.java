@@ -13,15 +13,19 @@ import io.github.lounode.ae2cs.datagen.builder.recipe.PulseCentrifugeRecipeBuild
 
 import appeng.core.definitions.AEBlocks;
 import appeng.core.definitions.AEItems;
-import appeng.datagen.providers.tags.ConventionTags;
+import appeng.core.ConventionTags;
 
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.data.recipes.RecipeProvider;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
 
@@ -33,43 +37,27 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.CompletableFuture;
 
+import static net.neoforged.neoforge.common.conditions.NeoForgeConditions.modLoaded;
+
 public class AECSCompatEAERecipeProvider extends AECSRecipeProvider {
 
-    public AECSCompatEAERecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-        super(output, registries);
+    protected final HolderGetter<@NotNull Fluid> fluids;
+
+    public AECSCompatEAERecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
+        super(registries, output);
+        this.fluids = registries.lookupOrThrow(Registries.FLUID);
     }
 
-    @Override
-    public @NotNull String getName() {
-        return "AECS EAE Compat Recipes";
-    }
+    
 
     @Override
-    protected void buildRecipes(@NotNull RecipeOutput originalOut, HolderLookup.@NotNull Provider registries) {
+    protected void buildRecipes() {
+        var recipeOutput = this.output;
+        var originalOut = recipeOutput;
         var compatOut = originalOut.withConditions(modLoaded(AECSConstants.EAE_ID));
-        super.buildRecipes(compatOut, registries);
 
         stonecutterResultFromItem(compatOut, RecipeCategory.MISC, EAESingletons.CONCURRENT_PROCESSOR_PRESS, AECSItems.BLANK_PRINT_PRESS);
 
-        CircuitCutterRecipeBuilder.cut(AECSItems.RESONATING_CIRCUIT_PRINT, 9)
-                .input(AECSBlocks.PURE_RESONATING_CRYSTAL_BLOCK)
-                .save(compatOut, getCircuitCutterPath(AECSItems.RESONATING_CIRCUIT_PRINT));
-
-        CircuitCutterRecipeBuilder.cut(AECSItems.SIMPLE_CIRCUIT_PRINT, 4)
-                .input(Blocks.QUARTZ_BLOCK)
-                .save(compatOut, getCircuitCutterPath(AECSItems.SIMPLE_CIRCUIT_PRINT));
-
-        CrystalAssemblerRecipeBuilder.assemble(AECSItems.RESONATING_PROCESSOR, 4)
-                .input(AECSItems.RESONATING_CIRCUIT_PRINT, 4)
-                .input(AEItems.SKY_DUST, 4)
-                .input(AEItems.SILICON_PRINT, 4)
-                .save(compatOut, getCrystalAssemblerPath(AECSItems.RESONATING_PROCESSOR));
-
-        CrystalAssemblerRecipeBuilder.assemble(AECSItems.SIMPLE_PROCESSOR, 4)
-                .input(AECSItems.SIMPLE_CIRCUIT_PRINT, 4)
-                .input(Tags.Items.DUSTS_REDSTONE, 4)
-                .input(AEItems.SILICON_PRINT, 4)
-                .save(compatOut, getCrystalAssemblerPath(AECSItems.SIMPLE_PROCESSOR));
 
         CircuitEtcherRecipeBuilder.etching(EAESingletons.CONCURRENT_PROCESSOR, 36, 57600)
                 .require(EAETags.ENTRO_BLOCK, 9)
@@ -82,7 +70,8 @@ public class AECSCompatEAERecipeProvider extends AECSRecipeProvider {
                 .save(compatOut);
 
         PulseCentrifugeRecipeBuilder.separating(
-                BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(AECSConstants.EAE_ID, "entro_crystal")), 64, 51200)
+                BuiltInRegistries.ITEM.get(Identifier.fromNamespaceAndPath(AECSConstants.EAE_ID, "entro_crystal"))
+                        .map(holder -> holder.value()).orElse(net.minecraft.world.item.Items.AIR), 64, 51200)
                 .require(AECSItems.PURE_ENTRO_CRYSTAL, 32)
                 .save(compatOut, "pulse_centrifuge/entro_crystal");
 
@@ -134,7 +123,7 @@ public class AECSCompatEAERecipeProvider extends AECSRecipeProvider {
                 .save(compatOut, "aggregator/" + getItemName(AECSBlocks.EX_INTEGRATED_INTERFACE_BLOCK) + "_from_extended_pattern_and_interface");
 
         // 扩展接口联动配方
-        CrystalAssemblerRecipeBuilder.assemble(AECSBlocks.EX_ENDER_INTERFACE_BLOCK)
+        CrystalAssemblerRecipeBuilder.assemble(AECSBlocks.EX_ENDER_INTERFACE_BLOCK, this.items, this.fluids)
                 .input(AECSBlocks.ENDER_INTERFACE_BLOCK)
                 .input(AEItems.CAPACITY_CARD, 3)
                 .input(Tags.Items.GLASS_BLOCKS, 3)
@@ -142,7 +131,7 @@ public class AECSCompatEAERecipeProvider extends AECSRecipeProvider {
                 .input(ConventionTags.GLASS_CABLE, 6)
                 .save(compatOut, getCrystalAssemblerPath(AECSBlocks.EX_ENDER_INTERFACE_BLOCK));
 
-        CrystalAssemblerRecipeBuilder.assemble(AECSBlocks.EX_RESONATING_PATTERN_PROVIDER_BLOCK)
+        CrystalAssemblerRecipeBuilder.assemble(AECSBlocks.EX_RESONATING_PATTERN_PROVIDER_BLOCK, this.items, this.fluids)
                 .input(AECSBlocks.RESONATING_PATTERN_PROVIDER_BLOCK)
                 .input(AEItems.CAPACITY_CARD, 3)
                 .input(Blocks.CRAFTING_TABLE, 3)
@@ -150,7 +139,7 @@ public class AECSCompatEAERecipeProvider extends AECSRecipeProvider {
                 .input(ConventionTags.GLASS_CABLE, 6)
                 .save(compatOut, getCrystalAssemblerPath(AECSBlocks.EX_RESONATING_PATTERN_PROVIDER_BLOCK));
 
-        CrystalAssemblerRecipeBuilder.assemble(AECSBlocks.EX_INTEGRATED_INTERFACE_BLOCK)
+        CrystalAssemblerRecipeBuilder.assemble(AECSBlocks.EX_INTEGRATED_INTERFACE_BLOCK, this.items, this.fluids)
                 .input(AECSBlocks.INTEGRATED_INTERFACE_BLOCK)
                 .input(AEItems.CAPACITY_CARD, 6)
                 .input(Blocks.CRAFTING_TABLE, 6)
@@ -160,11 +149,27 @@ public class AECSCompatEAERecipeProvider extends AECSRecipeProvider {
                 .save(compatOut, getCrystalAssemblerPath(AECSBlocks.EX_INTEGRATED_INTERFACE_BLOCK));
     }
 
-    protected static ResourceLocation getCrystalAssemblerPath(ItemLike output) {
+    protected static Identifier getCrystalAssemblerPath(ItemLike output) {
         return AE2CrystalScience.makeId(getPrefixedItemName("crystal_assembler", output));
     }
 
-    protected static ResourceLocation getCircuitCutterPath(ItemLike output) {
+    protected static Identifier getCircuitCutterPath(ItemLike output) {
         return AE2CrystalScience.makeId(getPrefixedItemName("circuit_cutter", output));
+    }
+
+    public static class Runner extends RecipeProvider.Runner {
+        public Runner(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+            super(output, lookupProvider);
+        }
+
+        @Override
+        protected RecipeProvider createRecipeProvider(HolderLookup.Provider provider, RecipeOutput output) {
+            return new AECSCompatEAERecipeProvider(provider, output);
+        }
+
+        @Override
+        public String getName() {
+            return "AECS EAE Compat Recipes";
+        }
     }
 }

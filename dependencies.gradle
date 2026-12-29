@@ -34,36 +34,16 @@ dependencies {
 
     compileOnly(forge.ae2addonlib)
 
-    // Standard runtime mods
-    localRuntime(forge.architectury)
-    localRuntime(forge.ftblibrary)
-    localRuntime(forge.ftbteams)
-
+    // Standard runtime mods (26.1.2 available only)
     localRuntime(forge.jade)
-    localRuntime(forge.curios)
-    localRuntime(forge.cloth.config)
     localRuntime(forge.ae2)
-    localRuntime(forge.ae2growthtiers)
-    localRuntime(forge.growthacceleratortiers)
-    localRuntime(forge.glodium)
-    localRuntime(forge.geckolib)
-
-    // Runtime AE2 addons
-    localRuntime(forge.guideme)
     localRuntime(forge.ae2wt)
-    localRuntime(forge.eae)
-    localRuntime(forge.applied.flux)
-    localRuntime(forge.aae)
-    localRuntime(forge.neoecoae)
-    localRuntime(forge.extendedae.plus)
-    localRuntime(forge.applied.generators)
-    localRuntime(forge.omni.cells)
+    localRuntime(forge.guideme)
 
     localRuntime(forge.jei.neoforge.impl) {
         exclude group: "mezz.jei"
         exclude group: "curse.maven", module: "ae2-jei-integration-1074338"
     }
-
     // Local MCP test mods (only for dev run configurations)
     localRuntime(forge.mctest) {
         transitive = false

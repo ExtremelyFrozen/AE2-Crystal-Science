@@ -1,5 +1,7 @@
 package io.github.lounode.ae2cs.client.gui.linker.broadcast;
 
+
+import io.github.lounode.ae2cs.util.ServerUtil;
 import io.github.lounode.ae2cs.client.gui.icon.AECSIcon;
 import io.github.lounode.ae2cs.client.gui.icon.AdaptedAE2Icon;
 import io.github.lounode.ae2cs.client.gui.icon.IButtonIcon;
@@ -99,7 +101,7 @@ public class FrequencyBandManagerGUI extends AEBaseScreen<FrequencyBandManagerMe
                 menu.sendDeleteBand();
             } else {
                 clickRemoveButtonTicks = 40;
-                getPlayer().displayClientMessage(Component.translatable("ae2cs.menu.frequency_manager_menu.click_again"), false);
+                ServerUtil.sendMessage(getPlayer(), Component.translatable("ae2cs.menu.frequency_manager_menu.click_again"), false);
             }
         }) {
 

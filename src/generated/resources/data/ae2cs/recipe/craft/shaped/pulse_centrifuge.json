@@ -2,24 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "a": {
-      "item": "ae2cs:purified_fluix_crystal"
-    },
-    "b": {
-      "item": "ae2:meteorite_compass"
-    },
-    "c": {
-      "item": "ae2:matter_ball"
-    },
-    "d": {
-      "item": "ae2:io_port"
-    },
-    "e": {
-      "item": "ae2:engineering_processor"
-    },
-    "f": {
-      "item": "ae2cs:resonating_processor"
-    }
+    "a": "ae2cs:purified_fluix_crystal",
+    "b": "ae2:meteorite_compass",
+    "c": "ae2:matter_ball",
+    "d": "ae2:io_port",
+    "e": "ae2:engineering_processor",
+    "f": "ae2cs:resonating_processor"
   },
   "pattern": [
     "aba",
@@ -27,7 +15,6 @@
     "efe"
   ],
   "result": {
-    "count": 1,
     "id": "ae2cs:pulse_centrifuge"
   }
 }

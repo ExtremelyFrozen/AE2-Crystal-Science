@@ -6,6 +6,7 @@ import io.github.lounode.ae2cs.common.init.AECSMenus;
 
 import appeng.api.util.IConfigManager;
 import appeng.menu.SlotSemantics;
+import appeng.menu.guisync.ClientActionKey;
 import appeng.menu.guisync.GuiSync;
 import appeng.menu.implementations.UpgradeableMenu;
 import appeng.menu.slot.AppEngSlot;
@@ -17,8 +18,8 @@ import net.neoforged.neoforge.fluids.FluidUtil;
 
 public class CrystalInfuserMenu extends UpgradeableMenu<CrystalInfuserBlockEntity> {
 
-    private static final String FILL_FLUID_INPUT_ACTION = "fill_fluid_input";
-    private static final String DRAIN_FLUID_OUTPUT_ACTION = "drain_fluid_output";
+    private static final ClientActionKey<Void> FILL_FLUID_INPUT_ACTION = new ClientActionKey<>("fill_fluid_input");
+    private static final ClientActionKey<Void> DRAIN_FLUID_OUTPUT_ACTION = new ClientActionKey<>("drain_fluid_output");
 
     @GuiSync(10)
     public int recipeProgress;

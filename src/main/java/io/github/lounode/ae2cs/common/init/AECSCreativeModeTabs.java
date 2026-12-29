@@ -5,7 +5,7 @@ import io.github.lounode.ae2cs.api.ids.AECSConstants;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -55,13 +55,13 @@ public class AECSCreativeModeTabs {
                     .icon(() -> new ItemStack(AECSBlocks.NETHER_QUARTZ_CRYSTALS.motherRock().get()))
                     .title(Component.translatable("creativetab.ae2cs.crystals"))
                     .withTabFactory(CyclingCreativeModeTab::new)
-                    .withTabsBefore(ResourceLocation.fromNamespaceAndPath(AECSConstants.MODID, "ae2cs_creative_tab"))
+                    .withTabsBefore(Identifier.fromNamespaceAndPath(AECSConstants.MODID, "ae2cs_creative_tab"))
                     .displayItems((params, output) -> {
                         for (DeferredBlock<? extends Block> block : AECSBlocks.getCrystalGrowthBlocks()) {
                             output.accept(block.get());
                         }
                         // The Entro mother rock is last; show its optional external stages immediately after it.
-                        for (ResourceLocation stageId : AECSBlocks.ENTRO_MOTHER_ROCK.get().growthSequence().stageIds()) {
+                        for (Identifier stageId : AECSBlocks.ENTRO_MOTHER_ROCK.get().growthSequence().stageIds()) {
                             if (ModList.get().isLoaded(stageId.getNamespace())) {
                                 BuiltInRegistries.BLOCK.getOptional(stageId)
                                         .map(Block::asItem)

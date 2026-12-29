@@ -3,7 +3,7 @@
   "energy_cost": 8000,
   "input": {
     "count": 1,
-    "item": "minecraft:gravel"
+    "ingredient": "minecraft:gravel"
   },
   "result": {
     "count": 1,

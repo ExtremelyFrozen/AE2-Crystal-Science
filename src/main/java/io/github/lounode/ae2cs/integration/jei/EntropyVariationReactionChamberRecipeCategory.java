@@ -9,11 +9,11 @@ import appeng.menu.interfaces.IProgressProvider;
 import appeng.recipes.entropy.EntropyMode;
 import appeng.recipes.entropy.EntropyRecipe;
 
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -28,7 +28,8 @@ import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IJeiHelpers;
 import mezz.jei.api.recipe.IFocusGroup;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeHolderType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -36,15 +37,16 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
+import net.minecraft.world.item.ItemStackTemplate;
 public class EntropyVariationReactionChamberRecipeCategory implements IRecipeCategory<RecipeHolder<EntropyRecipe>> {
 
     private static final int BACKGROUND_HEIGHT = 62;
     private static final int RECIPE_HEIGHT = BACKGROUND_HEIGHT;
     private static final float MODE_TEXT_SCALE = 0.75f;
     private static final int MODE_TEXT_Y = 50;
-    private static final ResourceLocation AE2_EMI_TEXTURE = ResourceLocation.fromNamespaceAndPath("ae2", "textures/guis/jei.png");
+    private static final Identifier AE2_EMI_TEXTURE = Identifier.fromNamespaceAndPath("ae2", "textures/guis/jei.png");
 
-    public static final RecipeType<RecipeHolder<EntropyRecipe>> RECIPE_TYPE = RecipeType.createRecipeHolderType(
+    public static final IRecipeType<RecipeHolder<EntropyRecipe>> RECIPE_TYPE = IRecipeHolderType.create(
             AE2CrystalScience.makeId("entropy_variation_reaction_chamber"));
 
     private final IDrawableStatic background;
@@ -92,7 +94,7 @@ public class EntropyVariationReactionChamberRecipeCategory implements IRecipeCat
     }
 
     @Override
-    public @NotNull RecipeType<RecipeHolder<EntropyRecipe>> getRecipeType() {
+    public @NotNull IRecipeType<RecipeHolder<EntropyRecipe>> getRecipeType() {
         return RECIPE_TYPE;
     }
 
@@ -108,10 +110,10 @@ public class EntropyVariationReactionChamberRecipeCategory implements IRecipeCat
 
     @Override
     public void draw(@NotNull RecipeHolder<EntropyRecipe> recipe, @NotNull IRecipeSlotsView recipeSlotsView,
-                     @NotNull GuiGraphics guiGraphics, double mouseX, double mouseY) {
+                     @NotNull GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
         background.draw(guiGraphics);
-        energyRateBar.renderWidget(guiGraphics, (int) mouseX, (int) mouseY, 0.0f);
-        workingProgressBar.renderWidget(guiGraphics, (int) mouseX, (int) mouseY, 0.0f);
+        energyRateBar.extractWidgetRenderState(guiGraphics, (int) mouseX, (int) mouseY, 0.0f);
+        workingProgressBar.extractWidgetRenderState(guiGraphics, (int) mouseX, (int) mouseY, 0.0f);
         drawModeText(guiGraphics, recipe.value().getMode());
     }
 
@@ -137,7 +139,7 @@ public class EntropyVariationReactionChamberRecipeCategory implements IRecipeCat
         List<ItemStack> itemOutputs = new ArrayList<>(4);
         recipe.getOutput().block().filter(block -> !block.block().defaultBlockState().isAir())
                 .ifPresent(block -> itemOutputs.add(block.block().asItem().getDefaultInstance()));
-        recipe.getDrops().stream().limit(4 - itemOutputs.size()).forEach(itemOutputs::add);
+        recipe.getDrops().stream().limit(4 - itemOutputs.size()).map(ItemStackTemplate::create).forEach(itemOutputs::add);
 
         recipe.getOutput().fluid().map(EntropyRecipe.FluidOutput::fluid).filter(fluid -> fluid != Fluids.EMPTY)
                 .ifPresent(fluid -> addFluidSlot(builder.addOutputSlot(144, 2), fluid, 1000));
@@ -184,16 +186,16 @@ public class EntropyVariationReactionChamberRecipeCategory implements IRecipeCat
         };
     }
 
-    private void drawModeText(GuiGraphics guiGraphics, EntropyMode mode) {
+    private void drawModeText(GuiGraphicsExtractor guiGraphics, EntropyMode mode) {
         var font = Minecraft.getInstance().font;
         Component text = getModeText(mode);
-        guiGraphics.pose().pushPose();
-        guiGraphics.pose().scale(MODE_TEXT_SCALE, MODE_TEXT_SCALE, 1.0f);
+        guiGraphics.pose().pushMatrix();
+        guiGraphics.pose().scale(MODE_TEXT_SCALE, MODE_TEXT_SCALE);
         int x = (int) (getWidth() / (2.0f * MODE_TEXT_SCALE) - font.width(text) / 2.0f);
         int y = (int) (MODE_TEXT_Y / MODE_TEXT_SCALE);
         int iconU = mode == EntropyMode.HEAT ? 0 : 6;
         guiGraphics.blit(AE2_EMI_TEXTURE, x - 9, y + 1, iconU, 68, 6, 6, 256, 256);
-        guiGraphics.drawString(font, text, x, y, 0x7E7E7E, false);
-        guiGraphics.pose().popPose();
+        guiGraphics.text(font, text, x, y, 0x7E7E7E, false);
+        guiGraphics.pose().popMatrix();
     }
 }

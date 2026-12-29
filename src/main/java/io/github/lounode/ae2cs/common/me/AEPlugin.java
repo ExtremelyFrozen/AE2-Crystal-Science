@@ -17,7 +17,7 @@ import appeng.core.localization.GuiText;
 import appeng.items.tools.powered.WirelessTerminalItem;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -34,7 +34,7 @@ public class AEPlugin {
     private static final Icon RESONANT_TERMINAL_ICON = new Icon(
             0, 0, 16, 16,
             new Icon.Texture(
-                    ResourceLocation.fromNamespaceAndPath(
+                    Identifier.fromNamespaceAndPath(
                             AECSConstants.MODID, "textures/item/resonant_terminal.png"),
                     16, 16));
 
@@ -112,7 +112,7 @@ public class AEPlugin {
         GridLinkables.register(AECSItems.WIRELESS_RESONANT_TERMINAL, WirelessTerminalItem.LINKABLE_HANDLER);
         Upgrades.add(AEItems.ENERGY_CARD, AECSItems.WIRELESS_RESONANT_TERMINAL, 2, WIRELESS_TERMINAL_GROUP_NAME);
         BuiltInRegistries.ITEM
-                .getOptional(ResourceLocation.fromNamespaceAndPath("megacells", "greater_energy_card"))
+                .getOptional(Identifier.fromNamespaceAndPath("megacells", "greater_energy_card"))
                 .ifPresent(card -> Upgrades.add(card, AECSItems.WIRELESS_RESONANT_TERMINAL, 2,
                         WIRELESS_TERMINAL_GROUP_NAME));
 
@@ -164,10 +164,7 @@ public class AEPlugin {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onTagsUpdated(TagsUpdatedEvent event) {
         // 为全部工具添加可链接能力
-        var tagOpt = BuiltInRegistries.ITEM.getTag(Tags.Items.TOOLS);
-        if (tagOpt.isEmpty()) return;
-
-        for (var holder : tagOpt.get()) {
+        for (var holder : BuiltInRegistries.ITEM.getTagOrEmpty(Tags.Items.TOOLS)) {
             if (GridLinkables.get(holder.value()) == null)
                 GridLinkables.register(holder.value(), ToolLinkableHandler.INSTANCE);
         }

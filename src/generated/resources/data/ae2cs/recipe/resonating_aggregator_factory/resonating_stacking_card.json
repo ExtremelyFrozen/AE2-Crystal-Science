@@ -4,23 +4,23 @@
   "inputs": [
     {
       "count": 8,
-      "item": "ae2:capacity_card"
+      "ingredient": "ae2:capacity_card"
     },
     {
       "count": 8,
-      "item": "ae2:equal_distribution_card"
+      "ingredient": "ae2:equal_distribution_card"
     },
     {
       "count": 2,
-      "item": "ae2cs:resonating_crystal_block"
+      "ingredient": "ae2cs:resonating_crystal_block"
     },
     {
       "count": 4,
-      "item": "ae2cs:resonating_processor"
+      "ingredient": "ae2cs:resonating_processor"
     },
     {
       "count": 64,
-      "item": "ae2:matter_ball"
+      "ingredient": "ae2:matter_ball"
     }
   ],
   "result": {

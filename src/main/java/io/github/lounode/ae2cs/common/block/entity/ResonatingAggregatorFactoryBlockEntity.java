@@ -1,5 +1,15 @@
 package io.github.lounode.ae2cs.common.block.entity;
 
+
+
+
+
+
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import io.github.lounode.ae2cs.api.cap.ProvideCaps;
 import io.github.lounode.ae2cs.api.submenu.CustomReturnableSubMenuHost;
 import io.github.lounode.ae2cs.common.init.AECSBlockEntities;
@@ -28,7 +38,7 @@ import appeng.api.upgrades.IUpgradeableObject;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
@@ -57,7 +67,7 @@ public class ResonatingAggregatorFactoryBlockEntity extends AENetworkedSelfPower
     @Nullable
     private ActiveRecipe activeRecipe;
     @Nullable
-    private ResourceLocation savedRecipeId;
+    private ResourceKey<Recipe<?>> savedRecipeId;
     private int batchSize;
     private double paidEnergy;
     private boolean organizeInputEnabled;
@@ -188,7 +198,7 @@ public class ResonatingAggregatorFactoryBlockEntity extends AENetworkedSelfPower
         tickOrganizeInput();
         if (activeRecipe == null || batchSize <= 0) {
             activeRecipe = null;
-            var recipes = level.getRecipeManager();
+            var recipes = level.getServer().getRecipeManager().recipeMap();
             if (!startBatch(recipes.byType(AECSRecipeTypes.RESONATING_AGGREGATOR_FACTORY.get()))) {
                 startBatch(recipes.byType(AECSRecipeTypes.CRYSTAL_AGGREGATOR.get()));
             }
@@ -302,37 +312,37 @@ public class ResonatingAggregatorFactoryBlockEntity extends AENetworkedSelfPower
 
     private record Batch(int count, ItemStack[] input, ItemStack[] output) {}
 
-    private record ActiveRecipe(ResourceLocation id, AggregatorRecipe value) {}
+    private record ActiveRecipe(ResourceKey<Recipe<?>> id, AggregatorRecipe value) {}
 
     @Override
-    public void saveAdditional(CompoundTag data, HolderLookup.Provider registries) {
-        super.saveAdditional(data, registries);
-        upgrades.writeToNBT(data, "upgrades", registries);
-        fluidTanks.writeToNbt(data, registries);
+    public void saveAdditional(ValueOutput data) {
+        super.saveAdditional(data);
+        upgrades.writeToNBT(data, "upgrades");
+        fluidTanks.writeToNbt(data);
         data.putInt("factory_batch_size", batchSize);
         data.putDouble("factory_paid_energy", paidEnergy);
         data.putBoolean("organize_input_enabled", organizeInputEnabled);
-        if (activeRecipe != null) data.putString("factory_recipe_id", activeRecipe.id().toString());
+        if (activeRecipe != null) data.store("factory_recipe_id", ResourceKey.codec(Registries.RECIPE), activeRecipe.id());
     }
 
     @Override
-    public void loadTag(CompoundTag data, HolderLookup.Provider registries) {
-        super.loadTag(data, registries);
-        upgrades.readFromNBT(data, "upgrades", registries);
-        fluidTanks.readFromNbt(data, registries);
-        batchSize = Math.clamp(data.getInt("factory_batch_size"), 0, 1024);
-        paidEnergy = Math.max(0, data.getDouble("factory_paid_energy"));
-        organizeInputEnabled = data.getBoolean("organize_input_enabled");
-        savedRecipeId = ResourceLocation.tryParse(data.getString("factory_recipe_id"));
+    public void loadTag(ValueInput data) {
+        super.loadTag(data);
+        upgrades.readFromNBT(data, "upgrades");
+        fluidTanks.readFromNbt(data);
+        batchSize = Math.clamp(data.getIntOr("factory_batch_size", 0), 0, 1024);
+        paidEnergy = Math.max(0, data.getDoubleOr("factory_paid_energy", 0));
+        organizeInputEnabled = data.getBooleanOr("organize_input_enabled", false);
+        savedRecipeId = data.read("factory_recipe_id", ResourceKey.codec(Registries.RECIPE)).orElse(null);
         activeRecipe = null;
     }
 
-    @Override
+@Override
     public void onLoad() {
         super.onLoad();
         updateEnergyCapacity();
         if (savedRecipeId != null && level != null) {
-            var recipe = level.getRecipeManager().byKey(savedRecipeId).orElse(null);
+            var recipe = level.getServer().getRecipeManager().byKey(savedRecipeId).orElse(null);
             if (recipe != null && recipe.value() instanceof AggregatorRecipe aggregator) {
                 activeRecipe = new ActiveRecipe(recipe.id(), aggregator);
             }

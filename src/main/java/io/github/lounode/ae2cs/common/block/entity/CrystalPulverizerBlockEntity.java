@@ -1,5 +1,9 @@
 package io.github.lounode.ae2cs.common.block.entity;
 
+
+
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.registries.Registries;
 import io.github.lounode.ae2cs.AE2CrystalScience.Mods;
 import io.github.lounode.ae2cs.api.cap.ProvideCaps;
 import io.github.lounode.ae2cs.api.submenu.CustomReturnableSubMenuHost;
@@ -28,10 +32,12 @@ import appeng.util.inv.AppEngInternalInventory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
@@ -75,7 +81,7 @@ public class CrystalPulverizerBlockEntity extends AENetworkedSelfPoweredBlockEnt
      * 当前执行配方的id，在重新加载时保证机器运行进展不会因为配方检查被刷新掉
      */
     @Nullable
-    private ResourceLocation activeRecipeId;
+    private Identifier activeRecipeId;
 
     /**
      * 该配方需要的总能量
@@ -209,7 +215,7 @@ public class CrystalPulverizerBlockEntity extends AENetworkedSelfPoweredBlockEnt
         // 3) 已经完成：消耗资源并产出
         if (recipeProgress >= requiredEnergy) {
             SingleRecipeInput input = new SingleRecipeInput(getInputInv().getStackInSlot(0));
-            ItemStack result = recipe.assemble(input, level.registryAccess());
+            ItemStack result = recipe.assemble(input);
             if (Mods.DATA_ENERGISTICS.isLoaded()) {
                 result = CrystalScienceProduction.boost(result, upgrades);
             }
@@ -262,7 +268,7 @@ public class CrystalPulverizerBlockEntity extends AENetworkedSelfPoweredBlockEnt
         var level = getLevel();
         var input = new SingleRecipeInput(getInputInv().getStackInSlot(0));
 
-        Optional<RecipeHolder<CrystalPulverizerRecipe>> opt = level.getRecipeManager()
+        Optional<RecipeHolder<CrystalPulverizerRecipe>> opt = level.getServer().getRecipeManager().recipeMap()
                 .byType(AECSRecipeTypes.CRYSTAL_PULVERIZER.get()).stream()
                 .filter(holder -> holder.value().matches(input, level) && holder.value().matchesFluid(fluidTanks.input().getFluid()))
                 .findFirst();
@@ -319,10 +325,10 @@ public class CrystalPulverizerBlockEntity extends AENetworkedSelfPoweredBlockEnt
     }
 
     @Override
-    public void saveAdditional(CompoundTag data, HolderLookup.Provider registries) {
-        super.saveAdditional(data, registries);
-        upgrades.writeToNBT(data, "upgrades", registries);
-        fluidTanks.writeToNbt(data, registries);
+    public void saveAdditional(ValueOutput data) {
+        super.saveAdditional(data);
+        upgrades.writeToNBT(data, "upgrades");
+        fluidTanks.writeToNbt(data);
         data.putInt("recipe_progress", recipeProgress);
         if (activeRecipe != null) {
             data.putString("active_recipe_id", activeRecipe.id().toString());
@@ -330,14 +336,12 @@ public class CrystalPulverizerBlockEntity extends AENetworkedSelfPoweredBlockEnt
     }
 
     @Override
-    public void loadTag(CompoundTag data, HolderLookup.Provider registries) {
-        super.loadTag(data, registries);
-        upgrades.readFromNBT(data, "upgrades", registries);
-        fluidTanks.readFromNbt(data, registries);
-        recipeProgress = data.getInt("recipe_progress");
-        if (data.contains("active_recipe_id")) {
-            activeRecipeId = ResourceLocation.parse(data.getString("active_recipe_id"));
-        }
+    public void loadTag(ValueInput data) {
+        super.loadTag(data);
+        upgrades.readFromNBT(data, "upgrades");
+        fluidTanks.readFromNbt(data);
+        recipeProgress = data.getIntOr("recipe_progress", 0);
+        data.getString("active_recipe_id").ifPresent(id -> activeRecipeId = Identifier.parse(id));
     }
 
     @Override
@@ -345,7 +349,7 @@ public class CrystalPulverizerBlockEntity extends AENetworkedSelfPoweredBlockEnt
         super.onLoad();
         onUpgradesChanged();
         if (activeRecipeId != null && level != null) {
-            Optional<RecipeHolder<?>> opt = level.getRecipeManager().byKey(activeRecipeId);
+            Optional<RecipeHolder<?>> opt = level.getServer().getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, activeRecipeId));
             opt.ifPresent(recipeHolder -> activeRecipe = (RecipeHolder<CrystalPulverizerRecipe>) recipeHolder);
         }
         updateActiveRecipe();

@@ -4,7 +4,6 @@ import io.github.lounode.ae2cs.api.render.ICustomRenderBounding;
 
 import appeng.api.parts.IPart;
 import appeng.blockentity.networking.CableBusBlockEntity;
-import appeng.blockentity.networking.CableBusTESR;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -23,9 +22,10 @@ public interface IBlockEntityRendererExtensionMixin {
                        method = "getRenderBoundingBox(Lnet/minecraft/world/level/block/entity/BlockEntity;)Lnet/minecraft/world/phys/AABB;",
                        at = @At("RETURN"))
     private AABB aecs$getRenderBoundingBox(AABB original, BlockEntity be) {
-        if (!(this instanceof CableBusTESR)) {
-            return original;
-        }
+        // if (!(this instanceof CableBusTESR))
+        // {
+        // return original;
+        // }
         if (!(be instanceof CableBusBlockEntity te)) {
             return original;
         }

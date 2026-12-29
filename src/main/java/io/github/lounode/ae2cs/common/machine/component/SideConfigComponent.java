@@ -32,7 +32,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -231,7 +232,7 @@ public class SideConfigComponent extends BaseMachineComponent {
     }
 
     private void tickAppEngInv(@NotNull Level level, @NotNull BlockPos pos) {
-        if (level.isClientSide || appEngInvComponent == null) return;
+        if (level.isClientSide() || appEngInvComponent == null) return;
         if (!autoImport && !autoExport) return;
 
         BaseInternalInventory self = appEngInvComponent.combined();
@@ -252,7 +253,7 @@ public class SideConfigComponent extends BaseMachineComponent {
             Direction otherSide = dir.getOpposite();
 
             // 利用AE2对外部进行物品能力进行包装，简化部分操作
-            IItemHandler otherItemHandler = level.getCapability(Capabilities.ItemHandler.BLOCK, otherPos, otherSide);
+            net.neoforged.neoforge.transfer.ResourceHandler<net.neoforged.neoforge.transfer.item.ItemResource> otherItemHandler = level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.Item.BLOCK, otherPos, otherSide);
             if (otherItemHandler == null) continue;
             PlatformInventoryWrapper otherInv = new PlatformInventoryWrapper(otherItemHandler);
             boolean exportedToNeighbor = false;
@@ -348,7 +349,7 @@ public class SideConfigComponent extends BaseMachineComponent {
     }
 
     private void tickGenericInv(@NotNull Level level, @NotNull BlockPos pos) {
-        if (level.isClientSide || genericInvComponent == null) return;
+        if (level.isClientSide() || genericInvComponent == null) return;
         if (!autoImport && !autoExport) return;
 
         CombinedGenericInternalInventory original = genericInvComponent.combined();
@@ -544,39 +545,38 @@ public class SideConfigComponent extends BaseMachineComponent {
     }
 
     @Override
-    public void writeNbt(CompoundTag tag, HolderLookup.Provider registries) {
+    public void writeNbt(ValueOutput tag) {
         tag.putBoolean("side_config_auto_import", this.autoImport);
         tag.putBoolean("side_config_auto_export", this.autoExport);
 
-        CompoundTag polTag = new CompoundTag();
+        ValueOutput polTag = tag.child("side_policies");
         for (Direction dir : Direction.values()) {
             SidePolicy policy = this.policies.get(dir);
             if (policy == null) continue;
 
             polTag.putString(dir.getName(), policy.name());
         }
-        tag.put("side_policies", polTag);
     }
 
     @Override
-    public void readNbt(CompoundTag tag, HolderLookup.Provider registries) {
-        this.autoImport = tag.getBoolean("side_config_auto_import");
-        this.autoExport = tag.getBoolean("side_config_auto_export");
+    public void readNbt(ValueInput tag) {
+        this.autoImport = tag.getBooleanOr("side_config_auto_import", false);
+        this.autoExport = tag.getBooleanOr("side_config_auto_export", false);
 
         this.policies.clear();
 
-        if (tag.contains("side_policies", CompoundTag.TAG_COMPOUND)) {
-            CompoundTag polTag = tag.getCompound("side_policies");
+        var polOpt = tag.child("side_policies");
+        if (polOpt.isPresent()) {
+            ValueInput polTag = polOpt.get();
 
             for (Direction dir : Direction.values()) {
                 String dirKey = dir.getName();
-
-                if (!polTag.contains(dirKey, CompoundTag.TAG_STRING))
+                var name = polTag.getString(dirKey);
+                if (name.isEmpty())
                     continue;
 
-                String name = polTag.getString(dirKey);
                 try {
-                    this.policies.put(dir, SidePolicy.valueOf(name));
+                    this.policies.put(dir, SidePolicy.valueOf(name.get()));
                 } catch (IllegalArgumentException ignored) {
                     // 方便以后存档兼容
                 }

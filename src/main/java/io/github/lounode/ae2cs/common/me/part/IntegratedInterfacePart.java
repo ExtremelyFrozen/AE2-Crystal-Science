@@ -1,6 +1,5 @@
 package io.github.lounode.ae2cs.common.me.part;
 
-import io.github.lounode.ae2cs.AE2CrystalScience;
 import io.github.lounode.ae2cs.common.init.AECSParts;
 import io.github.lounode.ae2cs.common.me.logic.IntegratedInterfaceHost;
 import io.github.lounode.ae2cs.common.me.logic.IntegratedInterfaceLogic;
@@ -9,25 +8,20 @@ import appeng.api.AECapabilities;
 import appeng.api.networking.IGridNodeListener;
 import appeng.api.parts.IPartCollisionHelper;
 import appeng.api.parts.IPartItem;
-import appeng.api.parts.IPartModel;
 import appeng.api.parts.RegisterPartCapabilitiesEvent;
 import appeng.api.stacks.AEItemKey;
-import appeng.core.AppEng;
-import appeng.helpers.externalstorage.GenericStackFluidStorage;
-import appeng.helpers.externalstorage.GenericStackItemStorage;
-import appeng.items.parts.PartModels;
+import appeng.helpers.externalstorage.GenericStackFluidHandler;
+import appeng.helpers.externalstorage.GenericStackItemHandler;
 import appeng.menu.locator.MenuLocators;
 import appeng.parts.AEBasePart;
-import appeng.parts.PartModel;
 import appeng.util.SettingsFrom;
 
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 
@@ -36,35 +30,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.EnumSet;
 import java.util.List;
 
-public class IntegratedInterfacePart extends AEBasePart implements IntegratedInterfaceHost {
-
-    public static final ResourceLocation MODEL_BASE = AE2CrystalScience.makeId("part/integrate_interface/base");
-
-    @PartModels
-    public static final PartModel MODELS_OFF = new PartModel(MODEL_BASE, AppEng.makeId("part/interface_off"));
-
-    @PartModels
-    public static final PartModel MODELS_ON = new PartModel(MODEL_BASE, AppEng.makeId("part/interface_on"));
-
-    @PartModels
-    public static final PartModel MODELS_HAS_CHANNEL = new PartModel(MODEL_BASE, AppEng.makeId("part/interface_has_channel"));
-
-    public static final ResourceLocation MODEL_EXTENDED = AE2CrystalScience.makeId(
-            "part/integrate_interface/extended");
-
-    @PartModels
-    public static final PartModel EXTENDED_MODELS_OFF = new PartModel(MODEL_EXTENDED,
-            AppEng.makeId("part/interface_off"));
-
-    @PartModels
-    public static final PartModel EXTENDED_MODELS_ON = new PartModel(MODEL_EXTENDED,
-            AppEng.makeId("part/interface_on"));
-
-    @PartModels
-    public static final PartModel EXTENDED_MODELS_HAS_CHANNEL = new PartModel(MODEL_EXTENDED,
-            AppEng.makeId("part/interface_has_channel"));
-
-    IntegratedInterfaceLogic logic = createLogic();
+public class IntegratedInterfacePart extends AEBasePart implements IntegratedInterfaceHost {IntegratedInterfaceLogic logic = createLogic();
     private int priority;
 
     public IntegratedInterfacePart(IPartItem<?> partItem) {
@@ -84,17 +50,17 @@ public class IntegratedInterfacePart extends AEBasePart implements IntegratedInt
                 (part, direction) -> part.getLogic().getExposedMEStorage(direction),
                 IntegratedInterfacePart.class);
         event.register(
-                Capabilities.ItemHandler.BLOCK,
+                Capabilities.Item.BLOCK,
                 (part, direction) -> {
                     var inv = part.getLogic().getStorageInv();
-                    return inv != null ? new GenericStackItemStorage(inv) : null;
+                    return inv != null ? new GenericStackItemHandler(inv) : null;
                 },
                 IntegratedInterfacePart.class);
         event.register(
-                Capabilities.FluidHandler.BLOCK,
+                Capabilities.Fluid.BLOCK,
                 (part, direction) -> {
                     var inv = part.getLogic().getStorageInv();
-                    return inv != null ? new GenericStackFluidStorage(inv) : null;
+                    return inv != null ? new GenericStackFluidHandler(inv) : null;
                 },
                 IntegratedInterfacePart.class);
     }
@@ -110,21 +76,9 @@ public class IntegratedInterfacePart extends AEBasePart implements IntegratedInt
         bch.addBox(2, 2, 14, 14, 14, 16);
         bch.addBox(5, 5, 12, 11, 11, 14);
     }
-
-    @Override
-    public IPartModel getStaticModels() {
-        if (this.isActive() && this.isPowered()) {
-            return isExtended() ? EXTENDED_MODELS_HAS_CHANNEL : MODELS_HAS_CHANNEL;
-        } else if (this.isPowered()) {
-            return isExtended() ? EXTENDED_MODELS_ON : MODELS_ON;
-        } else {
-            return isExtended() ? EXTENDED_MODELS_OFF : MODELS_OFF;
-        }
-    }
-
     @Override
     public boolean onUseWithoutItem(Player player, Vec3 pos) {
-        if (!player.getCommandSenderWorld().isClientSide()) {
+        if (!player.level().isClientSide()) {
             openMenu(player, MenuLocators.forPart(this));
         }
         return true;
@@ -193,17 +147,17 @@ public class IntegratedInterfacePart extends AEBasePart implements IntegratedInt
     }
 
     @Override
-    public void writeToNBT(CompoundTag data, HolderLookup.Provider registries) {
-        super.writeToNBT(data, registries);
-        this.logic.save(data, registries);
+    public void writeToNBT(ValueOutput data) {
+        super.writeToNBT(data);
+        this.logic.save(data);
         data.putInt("priority", this.priority);
     }
 
     @Override
-    public void readFromNBT(CompoundTag data, HolderLookup.Provider registries) {
-        super.readFromNBT(data, registries);
-        this.logic.load(data, registries);
-        this.priority = data.getInt("priority");
+    public void readFromNBT(ValueInput input) {
+        super.readFromNBT(input);
+        this.logic.load(input);
+        this.priority = input.getIntOr("priority", 0);
     }
 
     @Override

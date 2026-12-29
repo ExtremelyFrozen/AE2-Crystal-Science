@@ -3,11 +3,11 @@
   "energy_cost": 16000,
   "input_a": {
     "count": 1,
-    "tag": "c:flours"
+    "ingredient": "#c:flours"
   },
   "input_b": {
     "count": 1,
-    "item": "minecraft:lime_dye"
+    "ingredient": "minecraft:lime_dye"
   },
   "result": {
     "count": 1,

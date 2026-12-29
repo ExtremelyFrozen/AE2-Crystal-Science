@@ -3,11 +3,11 @@
   "energy_cost": 51200,
   "input_a": {
     "count": 8,
-    "tag": "c:dusts/quartz"
+    "ingredient": "#c:dusts/quartz"
   },
   "input_b": {
     "count": 32,
-    "item": "minecraft:sand"
+    "ingredient": "minecraft:sand"
   },
   "result": {
     "count": 32,

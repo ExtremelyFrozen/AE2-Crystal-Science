@@ -4,7 +4,9 @@ import io.github.lounode.ae2cs.common.init.AECSDataComponents;
 import io.github.lounode.ae2cs.common.init.AECSRecipeTypes;
 import io.github.lounode.ae2cs.common.item.CrystalSeedItem;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -12,6 +14,7 @@ import net.minecraft.world.level.Level;
 
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -24,10 +27,14 @@ public final class CrystalGrowthRules {
             return null;
         }
 
-        var recipeManager = level.getRecipeManager();
-        ResourceLocation activeRecipeId = stack.get(AECSDataComponents.GROW_RECIPE);
+        var server = level.getServer();
+        if (server == null) {
+            return null;
+        }
+        var recipeManager = server.getRecipeManager();
+        Identifier activeRecipeId = stack.get(AECSDataComponents.GROW_RECIPE);
         if (activeRecipeId != null) {
-            Optional<RecipeHolder<?>> holder = recipeManager.byKey(activeRecipeId);
+            Optional<RecipeHolder<?>> holder = recipeManager.byKey(ResourceKey.create(Registries.RECIPE, activeRecipeId));
             if (holder.isPresent() && holder.get().value() instanceof CrystalGrowthRecipe) {
                 @SuppressWarnings("unchecked")
                 RecipeHolder<CrystalGrowthRecipe> growthRecipe = (RecipeHolder<CrystalGrowthRecipe>) holder.get();
@@ -38,7 +45,7 @@ public final class CrystalGrowthRules {
         }
 
         RecipeHolder<CrystalGrowthRecipe> best = null;
-        List<RecipeHolder<CrystalGrowthRecipe>> recipes = recipeManager.getAllRecipesFor(AECSRecipeTypes.CRYSTAL_GROWTH.get());
+        Collection<RecipeHolder<CrystalGrowthRecipe>> recipes = recipeManager.recipeMap().byType(AECSRecipeTypes.CRYSTAL_GROWTH.get());
         for (RecipeHolder<CrystalGrowthRecipe> holder : recipes) {
             if (!holder.value().ingredient().test(stack)) {
                 continue;
@@ -102,7 +109,7 @@ public final class CrystalGrowthRules {
         }
 
         CrystalGrowthRecipe recipe = holder.value();
-        ResourceLocation recipeId = holder.id();
+        Identifier recipeId = holder.id().identifier();
         int elapsed = Math.max(0, getGrowTicks(stack));
         int nextElapsed = (int) Math.min((long) recipe.ticks(), (long) elapsed + ticks);
 

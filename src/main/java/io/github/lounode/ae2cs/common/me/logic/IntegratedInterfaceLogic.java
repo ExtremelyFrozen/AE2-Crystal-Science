@@ -52,6 +52,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
@@ -959,19 +961,19 @@ public class IntegratedInterfaceLogic implements IConfigurableObject, IUpgradeab
         }
     }
 
-    public void save(CompoundTag tag, HolderLookup.Provider registries) {
+    public void save(ValueOutput tag) {
         // 配置 / 存储
-        this.configInv.writeToChildTag(tag, "config", registries);
-        this.storage.writeToChildTag(tag, "storage", registries);
+        this.configInv.writeToChildTag(tag, "config");
+        this.storage.writeToChildTag(tag, "storage");
 
         // 升级
-        this.upgrades.writeToNBT(tag, "upgrades", registries);
+        this.upgrades.writeToNBT(tag, "upgrades");
 
         // 机器配置（FUZZY_MODE / BLOCKING / LOCK_CRAFTING_MODE / PATTERN_ACCESS_TERMINAL）
-        this.configManager.writeToNBT(tag, registries);
+        this.configManager.writeToNBT(tag);
 
         // 样板槽
-        this.patternInventory.writeToNBT(tag, "patterns", registries);
+        this.patternInventory.writeToNBT(tag, "patterns");
 
         // 合成跟踪
         this.craftingTracker.writeToNBT(tag);
@@ -983,44 +985,43 @@ public class IntegratedInterfaceLogic implements IConfigurableObject, IUpgradeab
         if (unlockEvent != null) {
             tag.putByte("unlockEvent", (byte) unlockEvent.ordinal());
         }
-        if (unlockStack != null && registries != null) {
-            tag.put("unlockStack", GenericStack.writeTag(registries, unlockStack));
+        if (unlockStack != null) {
+            GenericStack.writeTag(tag.child("unlockStack"), unlockStack);
         }
 
-        if (!sendList.isEmpty() && registries != null) {
-            var list = new ListTag();
+        if (!sendList.isEmpty()) {
+            var list = tag.childrenList("sendList");
             for (var gs : sendList) {
-                list.add(GenericStack.writeTag(registries, gs));
+                GenericStack.writeTag(list.addChild(), gs);
             }
-            tag.put("sendList", list);
         }
         if (sendDirection != null) {
             tag.putByte("sendDirection", (byte) sendDirection.get3DDataValue());
         }
     }
 
-    public void load(CompoundTag tag, HolderLookup.Provider registries) {
+    public void load(ValueInput tag) {
         // 合成跟踪必须先读（里面可能依赖其它字段）
         this.craftingTracker.readFromNBT(tag);
 
         // 升级
-        this.upgrades.readFromNBT(tag, "upgrades", registries);
+        this.upgrades.readFromNBT(tag, "upgrades");
 
         // 样板槽 — 必须在配置之前加载，否则配置加载触发 onChangeInventory
         // → updatePatterns() 时样板槽还是空的，会导致已解码样板列表被清空
-        this.patternInventory.readFromNBT(tag, "patterns", registries);
+        this.patternInventory.readFromNBT(tag, "patterns");
 
         // 配置
-        this.configInv.readFromChildTag(tag, "config", registries);
+        this.configInv.readFromChildTag(tag, "config");
 
         // 存储-支持两个key，使其可以通过升级模板从接口或者供应器任意一方升级得到
-        if (tag.contains("storage"))
-            this.storage.readFromChildTag(tag, "storage", registries);
-        else if (tag.contains("returnInv"))
-            this.storage.readFromChildTag(tag, "returnInv", registries);
+        if (tag.child("storage").isPresent())
+            this.storage.readFromChildTag(tag, "storage");
+        else if (tag.child("returnInv").isPresent())
+            this.storage.readFromChildTag(tag, "returnInv");
 
         // 机器配置
-        this.configManager.readFromNBT(tag, registries);
+        this.configManager.readFromNBT(tag);
 
         // 配置读完后要重新计算 hasConfig + plannedWork
         readConfig();
@@ -1030,37 +1031,28 @@ public class IntegratedInterfaceLogic implements IConfigurableObject, IUpgradeab
         needsPatternReRegister = true;
 
         // 样板推送状态
-        this.roundRobinIndex = tag.getInt("roundRobinIndex");
-        byte redstoneStateOrdinal = tag.getByte("redstoneState");
-        this.redstoneState = redstoneStateOrdinal >= 0 && redstoneStateOrdinal < YesNo.values().length ? YesNo.values()[redstoneStateOrdinal] : YesNo.UNDECIDED;
+        this.roundRobinIndex = tag.getIntOr("roundRobinIndex", 0);
+        this.redstoneState = YesNo.values()[tag.getByteOr("redstoneState", (byte) YesNo.UNDECIDED.ordinal())];
 
         this.unlockEvent = null;
-        if (tag.contains("unlockEvent")) {
-            byte unlockEventOrdinal = tag.getByte("unlockEvent");
-            if (unlockEventOrdinal >= 0 && unlockEventOrdinal < UnlockCraftingEvent.values().length) {
-                this.unlockEvent = UnlockCraftingEvent.values()[unlockEventOrdinal];
-            }
+        byte unlockEventOrdinal = tag.getByteOr("unlockEvent", (byte) -1);
+        if (unlockEventOrdinal >= 0 && unlockEventOrdinal < UnlockCraftingEvent.values().length) {
+            this.unlockEvent = UnlockCraftingEvent.values()[unlockEventOrdinal];
         }
 
-        if (tag.contains("unlockStack") && registries != null) {
-            this.unlockStack = GenericStack.readTag(registries, tag.getCompound("unlockStack"));
-        } else {
-            this.unlockStack = null;
-        }
+        this.unlockStack = tag.child("unlockStack").map(GenericStack::readTag).orElse(null);
 
         this.sendList.clear();
-        if (tag.contains("sendList") && registries != null) {
-            var list = tag.getList("sendList", net.minecraft.nbt.Tag.TAG_COMPOUND);
-            for (int i = 0; i < list.size(); i++) {
-                var gs = GenericStack.readTag(registries, list.getCompound(i));
-                if (gs != null) {
-                    this.sendList.add(gs);
-                }
+        for (var child : tag.childrenListOrEmpty("sendList")) {
+            var gs = GenericStack.readTag(child);
+            if (gs != null) {
+                this.sendList.add(gs);
             }
         }
 
-        if (tag.contains("sendDirection")) {
-            this.sendDirection = Direction.from3DDataValue(tag.getByte("sendDirection"));
+        byte sendDirectionOrdinal = tag.getByteOr("sendDirection", (byte) -1);
+        if (sendDirectionOrdinal >= 0) {
+            this.sendDirection = Direction.from3DDataValue(sendDirectionOrdinal);
         } else {
             this.sendDirection = null;
         }
@@ -1167,7 +1159,7 @@ public class IntegratedInterfaceLogic implements IConfigurableObject, IUpgradeab
     public void importSettings(DataComponentMap input, @Nullable Player player) {
         ItemContainerContents patterns = input.getOrDefault(AEComponents.EXPORTED_PATTERNS, ItemContainerContents.EMPTY);
 
-        if (player != null && !player.level().isClientSide) {
+        if (player != null && !player.level().isClientSide()) {
             clearPatternInventory(player);
 
             AppEngInternalInventory desiredPatterns = new AppEngInternalInventory(patternInventory.size());

@@ -3,22 +3,20 @@
   "energy_cost": 64000,
   "input_a": {
     "count": 1,
-    "item": "minecraft:book"
+    "ingredient": "minecraft:book"
   },
   "input_b": {
     "count": 1,
-    "tag": "c:storage_blocks/pure_crystal/ender_quartz_block"
+    "ingredient": "#c:storage_blocks/pure_crystal/ender_quartz_block"
   },
   "input_c": {
     "count": 1,
-    "item": "ae2:singularity"
+    "ingredient": "ae2:singularity"
   },
   "result": {
     "components": {
       "minecraft:stored_enchantments": {
-        "levels": {
-          "ae2cs:ender_link": 1
-        }
+        "ae2cs:ender_link": 1
       }
     },
     "count": 1,

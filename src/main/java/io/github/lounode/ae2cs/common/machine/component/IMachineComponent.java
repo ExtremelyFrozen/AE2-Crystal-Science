@@ -11,6 +11,8 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -30,9 +32,9 @@ public interface IMachineComponent {
 
     default void exportSettings(MachineContext ctx, DataComponentMap.Builder builder, @Nullable Player player) {}
 
-    default void writeNbt(CompoundTag tag, HolderLookup.Provider registries) {}
+    default void writeNbt(ValueOutput data) {}
 
-    default void readNbt(CompoundTag tag, HolderLookup.Provider registries) {}
+    default void readNbt(ValueInput input) {}
 
     default boolean readStream(RegistryFriendlyByteBuf data) {
         return false;

@@ -3,10 +3,12 @@ package io.github.lounode.ae2cs.common.menu;
 import io.github.lounode.ae2cs.common.init.AECSMenus;
 
 import appeng.helpers.InterfaceLogicHost;
+import appeng.menu.guisync.ClientActionKey;
 import appeng.menu.SlotSemantics;
 import appeng.menu.implementations.InterfaceMenu;
 import appeng.menu.slot.AppEngSlot;
 
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
@@ -18,11 +20,15 @@ import java.util.List;
  */
 public class QuantumInterfaceMenu extends InterfaceMenu {
 
+    private static final ClientActionKey<Integer> OPEN_SET_AMOUNT_ACTION = new ClientActionKey<>("quantum_open_set_amount");
+
     public final int pageSize = 4;
     public int pageIndex = 0;
 
     public QuantumInterfaceMenu(int id, Inventory ip, InterfaceLogicHost host) {
         super(AECSMenus.QUANTUM_INTERFACE_MENU.get(), id, ip, host);
+
+        registerClientAction(OPEN_SET_AMOUNT_ACTION, ByteBufCodecs.INT, this::handleOpenSetAmountMenu);
 
         for (Slot slot : getSlots(SlotSemantics.CONFIG)) {
             if (slot instanceof AppEngSlot appEngSlot) {
@@ -75,10 +81,13 @@ public class QuantumInterfaceMenu extends InterfaceMenu {
     @Override
     public void openSetAmountMenu(int configSlot) {
         if (isClientSide()) {
-            sendClientAction(ACTION_OPEN_SET_AMOUNT, configSlot);
+            sendClientAction(OPEN_SET_AMOUNT_ACTION, configSlot);
             return;
         }
+        handleOpenSetAmountMenu(configSlot);
+    }
 
+    private void handleOpenSetAmountMenu(int configSlot) {
         var stack = getHost().getConfig().getStack(configSlot);
         if (stack != null) {
             QuantumInterfaceSetStockAmountMenu.open(

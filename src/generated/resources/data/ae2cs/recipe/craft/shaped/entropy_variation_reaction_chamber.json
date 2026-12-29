@@ -2,24 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "a": {
-      "tag": "c:gems/sky_stone_crystal"
-    },
-    "b": {
-      "item": "ae2:entropy_manipulator"
-    },
-    "c": {
-      "item": "ae2:engineering_processor"
-    },
-    "d": {
-      "item": "ae2:condenser"
-    },
-    "e": {
-      "tag": "c:ingots/iron"
-    },
-    "f": {
-      "item": "ae2cs:resonating_processor"
-    }
+    "a": "#c:gems/sky_stone_crystal",
+    "b": "ae2:entropy_manipulator",
+    "c": "ae2:engineering_processor",
+    "d": "ae2:condenser",
+    "e": "#c:ingots/iron",
+    "f": "ae2cs:resonating_processor"
   },
   "pattern": [
     "aba",
@@ -27,7 +15,6 @@
     "efe"
   ],
   "result": {
-    "count": 1,
     "id": "ae2cs:entropy_variation_reaction_chamber"
   }
 }

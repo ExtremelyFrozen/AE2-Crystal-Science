@@ -8,16 +8,19 @@ import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.critereon.InventoryChangeTrigger;
-import net.minecraft.advancements.critereon.ItemPredicate;
-import net.minecraft.advancements.critereon.MinMaxBounds;
-import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
+import net.minecraft.advancements.criterion.InventoryChangeTrigger;
+import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.ItemLike;
@@ -32,10 +35,7 @@ import java.util.*;
 
 public class CrystalAggregatorRecipeBuilder implements RecipeBuilder {
 
-    private static final int AGGREGATOR_MAX_INPUTS = 3;
-    private static final SizedIngredient EMPTY = new SizedIngredient(Ingredient.EMPTY, 1);
-
-    private final ItemStack result;
+    private final ItemStackTemplate result;
     private final int energyCost;
     private final boolean factoryRecipe;
     private final List<SizedIngredient> inputs = new ArrayList<>(3);
@@ -45,36 +45,44 @@ public class CrystalAggregatorRecipeBuilder implements RecipeBuilder {
     private final Map<String, Criterion<?>> criteria = new LinkedHashMap<>();
 
     // 用来自动写配方成就，在没有手写unlockBy条件时，会自动启用
-    private final List<ItemPredicate.Builder> autoUnlockPredicates = new ArrayList<>(3);
+    private final List<Item> autoUnlockItems = new ArrayList<>(3);
 
-    private CrystalAggregatorRecipeBuilder(ItemStack result, int energyCost, boolean factoryRecipe) {
+    private CrystalAggregatorRecipeBuilder(ItemStackTemplate result, int energyCost, boolean factoryRecipe) {
         this.result = result;
         this.energyCost = energyCost;
         this.factoryRecipe = factoryRecipe;
     }
 
-    public static CrystalAggregatorRecipeBuilder aggregating(ItemStack result, int energyCost) {
+    public static CrystalAggregatorRecipeBuilder aggregating(ItemStackTemplate result, int energyCost) {
         return new CrystalAggregatorRecipeBuilder(result, energyCost, false);
     }
 
-    public static CrystalAggregatorRecipeBuilder aggregating(ItemLike result, int count, int energyCost) {
-        return aggregating(new ItemStack(result, count), energyCost);
+    public static CrystalAggregatorRecipeBuilder aggregating(ItemStack result, int energyCost) {
+        return aggregating(ItemStackTemplate.fromNonEmptyStack(result), energyCost);
     }
 
-    public static CrystalAggregatorRecipeBuilder factoryAggregating(ItemStack result, int energyCost) {
+    public static CrystalAggregatorRecipeBuilder aggregating(ItemLike result, int count, int energyCost) {
+        return new CrystalAggregatorRecipeBuilder(new ItemStackTemplate(result.asItem(), count), energyCost, false);
+    }
+
+    public static CrystalAggregatorRecipeBuilder factoryAggregating(ItemStackTemplate result, int energyCost) {
         return new CrystalAggregatorRecipeBuilder(result, energyCost, true);
     }
 
+    public static CrystalAggregatorRecipeBuilder factoryAggregating(ItemStack result, int energyCost) {
+        return factoryAggregating(ItemStackTemplate.fromNonEmptyStack(result), energyCost);
+    }
+
     /**
-     * 添加一个带数量的物品输入。
+     * 添加一个输入（带数量），最多 3 个
      */
     public CrystalAggregatorRecipeBuilder require(Ingredient ing, int count) {
         // 空/无效：不添加，不占位
-        if (ing == null || ing.isEmpty() || count <= 0) {
+        if (ing == null || count <= 0) {
             return this;
         }
 
-        int maxInputs = factoryRecipe ? ResonatingAggregatorFactoryRecipe.MAX_INPUTS : AGGREGATOR_MAX_INPUTS;
+        int maxInputs = factoryRecipe ? ResonatingAggregatorFactoryRecipe.MAX_INPUTS : 3;
         if (inputs.size() >= maxInputs) {
             throw new IllegalStateException("Aggregation recipe supports at most " + maxInputs + " item inputs");
         }
@@ -91,7 +99,7 @@ public class CrystalAggregatorRecipeBuilder implements RecipeBuilder {
     }
 
     public CrystalAggregatorRecipeBuilder require(TagKey<Item> tag, int count) {
-        require(Ingredient.of(tag), count);
+        require(ingredient(tag), count);
         return this;
     }
 
@@ -123,13 +131,19 @@ public class CrystalAggregatorRecipeBuilder implements RecipeBuilder {
         return this;
     }
 
-    @Override
     public @NotNull Item getResult() {
-        return result.getItem();
+        return result.item().value();
     }
 
     @Override
-    public void save(RecipeOutput output, @NotNull ResourceLocation id) {
+    public @NotNull ResourceKey<Recipe<?>> defaultId() {
+        String folder = factoryRecipe ? "resonating_aggregator_factory/" : "aggregator/";
+        return recipeKey(AE2CrystalScience.makeId(folder + getItemName(getResult())));
+    }
+
+    @Override
+    public void save(RecipeOutput output, @NotNull ResourceKey<Recipe<?>> id) {
+        Identifier advancementId = id.identifier().withPrefix("recipes/");
         Advancement.Builder adv = output.advancement()
                 .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(id))
                 .rewards(AdvancementRewards.Builder.recipe(id))
@@ -144,31 +158,29 @@ public class CrystalAggregatorRecipeBuilder implements RecipeBuilder {
             int idx = 0;
             Set<String> usedNames = new HashSet<>();
 
-            for (ItemPredicate.Builder p : this.autoUnlockPredicates) {
+            for (Item item : this.autoUnlockItems) {
                 String name = uniqueCriterionName("has_input_" + idx++, usedNames);
-                adv.addCriterion(name, InventoryChangeTrigger.TriggerInstance.hasItems(p));
+                adv.addCriterion(name, InventoryChangeTrigger.TriggerInstance.hasItems(item));
             }
 
-            if (this.autoUnlockPredicates.isEmpty()) {
+            if (this.autoUnlockItems.isEmpty()) {
                 adv.addCriterion("has_result",
-                        InventoryChangeTrigger.TriggerInstance.hasItems(this.result.getItem()));
+                        InventoryChangeTrigger.TriggerInstance.hasItems(this.result.item().value()));
             }
         }
 
-        output.accept(id, createRecipe(), adv.build(id.withPrefix("recipes/")));
+        SizedIngredient a = inputs.size() > 0 ? inputs.get(0) : null;
+        SizedIngredient b = inputs.size() > 1 ? inputs.get(1) : null;
+        SizedIngredient c = inputs.size() > 2 ? inputs.get(2) : null;
+
+        Recipe<?> recipe = factoryRecipe
+                ? new ResonatingAggregatorFactoryRecipe(inputs, result.create(), fluidInput, fluidOutput, energyCost)
+                : new CrystalAggregatorRecipe(a, b, c, result.create(), fluidInput, fluidOutput, energyCost);
+        output.accept(id, recipe, adv.build(advancementId));
     }
 
-    private Recipe<?> createRecipe() {
-        if (factoryRecipe) {
-            return new ResonatingAggregatorFactoryRecipe(inputs, result, fluidInput, fluidOutput, energyCost);
-        }
-
-        // 普通聚合配方缺少的输入槽用 EMPTY 填充。
-        SizedIngredient a = inputs.size() > 0 ? inputs.get(0) : EMPTY;
-        SizedIngredient b = inputs.size() > 1 ? inputs.get(1) : EMPTY;
-        SizedIngredient c = inputs.size() > 2 ? inputs.get(2) : EMPTY;
-
-        return new CrystalAggregatorRecipe(a, b, c, result, fluidInput, fluidOutput, energyCost);
+    public void save(RecipeOutput output, @NotNull Identifier id) {
+        save(output, recipeKey(id));
     }
 
     @Override
@@ -178,38 +190,37 @@ public class CrystalAggregatorRecipeBuilder implements RecipeBuilder {
 
     @Override
     public void save(@NotNull RecipeOutput recipeOutput) {
-        String folder = factoryRecipe ? "resonating_aggregator_factory/" : "aggregator/";
-        ResourceLocation path = AE2CrystalScience.makeId(folder + RecipeBuilder.getDefaultRecipeId(getResult()).getPath());
-        save(recipeOutput, path);
+        save(recipeOutput, defaultId());
     }
 
     // 用于自动生成成就解锁条件
-    private void addAutoUnlockPredicateForItem(Item item) {
-        MinMaxBounds.Ints countBound = MinMaxBounds.Ints.atLeast(1);
-
-        autoUnlockPredicates.add(
-                ItemPredicate.Builder.item()
-                        .of(item)
-                        .withCount(countBound));
+    private void addAutoUnlockItem(Item item) {
+        autoUnlockItems.add(item);
     }
 
     /**
      * 对 require(Ingredient, count) 做一个尽力推导的自动解锁：Ingredient 始终选用第一个物品作为其解锁条件
      */
     private void tryAddAutoUnlockFromIngredient(Ingredient ing) {
-        ItemStack[] stacks = ing.getItems();
-        if (stacks.length == 0) return;
+        try {
+            ing.items()
+                    .map(holder -> holder.value())
+                    .distinct()
+                    .findFirst()
+                    .ifPresent(this::addAutoUnlockItem);
+        } catch (IllegalStateException | UnsupportedOperationException ignored) {}
+    }
 
-        // 去空
-        List<Item> items = Arrays.stream(stacks)
-                .filter(s -> s != null && !s.isEmpty())
-                .map(ItemStack::getItem)
-                .distinct()
-                .toList();
+    private static Ingredient ingredient(TagKey<Item> tag) {
+        return Ingredient.of(HolderSet.emptyNamed(BuiltInRegistries.ITEM, tag));
+    }
 
-        if (!items.isEmpty()) {
-            addAutoUnlockPredicateForItem(items.getFirst());
-        }
+    private static ResourceKey<Recipe<?>> recipeKey(Identifier id) {
+        return ResourceKey.create(Registries.RECIPE, id);
+    }
+
+    private static String getItemName(Item item) {
+        return BuiltInRegistries.ITEM.getKey(item).getPath();
     }
 
     private static String uniqueCriterionName(String base, Set<String> used) {

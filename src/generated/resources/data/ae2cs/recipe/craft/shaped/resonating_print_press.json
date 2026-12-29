@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "a": {
-      "tag": "c:ingots/iron"
-    },
-    "b": {
-      "tag": "c:dusts/resonating"
-    },
-    "c": {
-      "item": "ae2:silicon_press"
-    }
+    "a": "#c:ingots/iron",
+    "b": "#c:dusts/resonating",
+    "c": "ae2:silicon_press"
   },
   "pattern": [
     "aba",
@@ -18,7 +12,6 @@
     "aba"
   ],
   "result": {
-    "count": 1,
     "id": "ae2cs:resonating_print_press"
   }
 }

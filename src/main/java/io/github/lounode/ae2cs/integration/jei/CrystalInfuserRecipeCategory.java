@@ -8,8 +8,8 @@ import io.github.lounode.ae2cs.common.recipe.crystal_infuser.CrystalInfuserRecip
 
 import appeng.menu.interfaces.IProgressProvider;
 
-import net.minecraft.Util;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.util.Util;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -24,7 +24,8 @@ import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IJeiHelpers;
 import mezz.jei.api.recipe.IFocusGroup;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeHolderType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -33,7 +34,7 @@ import java.util.List;
 
 public class CrystalInfuserRecipeCategory implements IRecipeCategory<RecipeHolder<CrystalInfuserRecipe>> {
 
-    public static final RecipeType<RecipeHolder<CrystalInfuserRecipe>> RECIPE_TYPE = RecipeType.createRecipeHolderType(AE2CrystalScience.makeId("crystal_infuser"));
+    public static final IRecipeType<RecipeHolder<CrystalInfuserRecipe>> RECIPE_TYPE = IRecipeHolderType.create(AE2CrystalScience.makeId("crystal_infuser"));
 
     private static final Rect2i ENERGY_TOOLTIP_AREA = new Rect2i(128, 21, 6, 18);
     private static final int ANIM_DURATION_MS = 3_000;
@@ -83,7 +84,7 @@ public class CrystalInfuserRecipeCategory implements IRecipeCategory<RecipeHolde
     }
 
     @Override
-    public @NotNull RecipeType<RecipeHolder<CrystalInfuserRecipe>> getRecipeType() {
+    public @NotNull IRecipeType<RecipeHolder<CrystalInfuserRecipe>> getRecipeType() {
         return RECIPE_TYPE;
     }
 
@@ -99,11 +100,11 @@ public class CrystalInfuserRecipeCategory implements IRecipeCategory<RecipeHolde
 
     @Override
     public void draw(@NotNull RecipeHolder<CrystalInfuserRecipe> recipe, @NotNull IRecipeSlotsView slots,
-                     @NotNull GuiGraphics graphics, double mouseX, double mouseY) {
+                     @NotNull GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
         IRecipeCategory.super.draw(recipe, slots, graphics, mouseX, mouseY);
         background.draw(graphics);
-        energyRateBar.renderWidget(graphics, (int) mouseX, (int) mouseY, 0);
-        workingProgressBar.renderWidget(graphics, (int) mouseX, (int) mouseY, 0);
+        energyRateBar.extractWidgetRenderState(graphics, (int) mouseX, (int) mouseY, 0);
+        workingProgressBar.extractWidgetRenderState(graphics, (int) mouseX, (int) mouseY, 0);
     }
 
     @Override
@@ -132,8 +133,11 @@ public class CrystalInfuserRecipeCategory implements IRecipeCategory<RecipeHolde
         builder.addInputSlot(2, 2).setFluidRenderer(WATER_TANK_CAPACITY, true, 16, 58)
                 .setOverlay(fluidCellOverlay, -1, -1)
                 .addFluidStack(Fluids.WATER, WATER_PER_OPERATION);
+        var sizedInput = recipe.value().input();
         builder.addInputSlot(39, 22)
-                .addItemStacks(List.of(recipe.value().input().getItems()));
+                .addItemStacks(sizedInput.ingredient().getValues().stream()
+                        .map(holder -> new ItemStack(holder.value(), sizedInput.count()))
+                        .toList());
         int[][] positions = { { 91, 13 }, { 109, 13 }, { 91, 31 }, { 109, 31 } };
         List<ItemStack> results = recipe.value().results();
         for (int i = 0; i < results.size(); i++) {

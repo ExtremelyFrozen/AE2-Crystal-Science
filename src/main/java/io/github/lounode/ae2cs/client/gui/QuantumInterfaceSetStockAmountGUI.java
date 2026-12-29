@@ -10,7 +10,8 @@ import appeng.client.gui.widgets.AE2Button;
 import appeng.client.gui.widgets.AETextField;
 import appeng.core.localization.GuiText;
 
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
@@ -63,7 +64,7 @@ public class QuantumInterfaceSetStockAmountGUI extends AEBaseScreen<QuantumInter
             }
         }
 
-        boolean rootMode = Screen.hasControlDown();
+        boolean rootMode = Minecraft.getInstance().hasControlDown();
         for (int i = 0; i < FACTOR_LABELS.length; i++) {
             this.increaseButtons.get(i).setMessage(Component.literal(rootMode ? "^" + (i + 2) : "×" + FACTOR_LABELS[i]));
             this.decreaseButtons.get(i).setMessage(Component.literal(rootMode ? "√" + (i + 2) : "÷" + FACTOR_LABELS[i]));
@@ -71,12 +72,12 @@ public class QuantumInterfaceSetStockAmountGUI extends AEBaseScreen<QuantumInter
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
+    public boolean keyPressed(KeyEvent event) {
+        if (event.key() == GLFW.GLFW_KEY_ENTER || event.key() == GLFW.GLFW_KEY_KP_ENTER) {
             confirm();
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(event);
     }
 
     private void applyQuickOperation(int exponent, boolean divide) {
@@ -88,7 +89,7 @@ public class QuantumInterfaceSetStockAmountGUI extends AEBaseScreen<QuantumInter
 
         long current = parsed.getAsLong();
         long result;
-        if (Screen.hasControlDown()) {
+        if (Minecraft.getInstance().hasControlDown()) {
             result = divide ? LargeNumberFormat.root(current, exponent + 1) : LargeNumberFormat.pow(current, exponent + 1);
         } else {
             result = divide ? LargeNumberFormat.divideByPowerOfTen(current, exponent) : LargeNumberFormat.multiplyByPowerOfTen(current, exponent);

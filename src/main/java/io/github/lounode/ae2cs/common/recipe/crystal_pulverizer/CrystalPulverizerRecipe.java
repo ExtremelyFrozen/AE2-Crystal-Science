@@ -7,6 +7,9 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeBookCategories;
+import net.minecraft.world.item.crafting.RecipeBookCategory;
+import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
@@ -30,7 +33,7 @@ public class CrystalPulverizerRecipe implements Recipe<SingleRecipeInput> {
 
     public CrystalPulverizerRecipe(SizedIngredient input, ItemStack result, SizedFluidIngredient fluidInput,
                                    FluidStack fluidOutput, int energyCost) {
-        if (input.ingredient().isEmpty() || input.count() <= 0) {
+        if (input == null || input.count() <= 0) {
             throw new IllegalArgumentException("Input cannot be empty");
         }
         if (energyCost <= 0) {
@@ -74,27 +77,44 @@ public class CrystalPulverizerRecipe implements Recipe<SingleRecipeInput> {
     }
 
     @Override
-    public @NotNull ItemStack assemble(@NotNull SingleRecipeInput singleRecipeInput, HolderLookup.@NotNull Provider provider) {
+    public @NotNull ItemStack assemble(@NotNull SingleRecipeInput singleRecipeInput) {
         return result.copy();
     }
 
-    @Override
     public boolean canCraftInDimensions(int width, int height) {
         return width * height >= 1;
     }
 
-    @Override
     public @NotNull ItemStack getResultItem(HolderLookup.@NotNull Provider provider) {
         return result;
     }
 
     @Override
-    public @NotNull RecipeSerializer<?> getSerializer() {
+    public @NotNull RecipeSerializer<CrystalPulverizerRecipe> getSerializer() {
         return AECSRecipeSerializers.CRYSTAL_PULVERIZER.get();
     }
 
     @Override
-    public @NotNull RecipeType<?> getType() {
+    public @NotNull RecipeType<CrystalPulverizerRecipe> getType() {
         return AECSRecipeTypes.CRYSTAL_PULVERIZER.get();
+    }
+    @Override
+    public boolean showNotification() {
+        return false;
+    }
+
+    @Override
+    public String group() {
+        return "";
+    }
+
+    @Override
+    public @NotNull PlacementInfo placementInfo() {
+        return PlacementInfo.NOT_PLACEABLE;
+    }
+
+    @Override
+    public RecipeBookCategory recipeBookCategory() {
+        return RecipeBookCategories.CRAFTING_MISC;
     }
 }

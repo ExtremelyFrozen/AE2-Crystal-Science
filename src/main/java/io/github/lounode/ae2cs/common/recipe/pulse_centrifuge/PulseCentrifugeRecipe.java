@@ -7,6 +7,9 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeBookCategories;
+import net.minecraft.world.item.crafting.RecipeBookCategory;
+import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
@@ -29,7 +32,7 @@ public class PulseCentrifugeRecipe implements Recipe<SingleRecipeInput> {
     }
 
     public PulseCentrifugeRecipe(SizedIngredient input, List<ItemStack> results, FluidStack fluidOutput, int energyCost) {
-        if (input.ingredient().isEmpty() || input.count() <= 0) {
+        if (input == null || input.count() <= 0) {
             throw new IllegalArgumentException("Pulse centrifuge input cannot be empty");
         }
         if (results.isEmpty() || results.size() > 4 || results.stream().anyMatch(ItemStack::isEmpty)) {
@@ -67,28 +70,44 @@ public class PulseCentrifugeRecipe implements Recipe<SingleRecipeInput> {
     }
 
     @Override
-    public @NotNull ItemStack assemble(@NotNull SingleRecipeInput input,
-                                       HolderLookup.@NotNull Provider registries) {
+    public @NotNull ItemStack assemble(@NotNull SingleRecipeInput input) {
         return results.getFirst().copy();
     }
 
-    @Override
     public boolean canCraftInDimensions(int width, int height) {
         return width * height >= 1;
     }
 
-    @Override
     public @NotNull ItemStack getResultItem(HolderLookup.@NotNull Provider registries) {
         return results.getFirst().copy();
     }
 
     @Override
-    public @NotNull RecipeSerializer<?> getSerializer() {
+    public @NotNull RecipeSerializer<PulseCentrifugeRecipe> getSerializer() {
         return AECSRecipeSerializers.PULSE_CENTRIFUGE.get();
     }
 
     @Override
-    public @NotNull RecipeType<?> getType() {
+    public @NotNull RecipeType<PulseCentrifugeRecipe> getType() {
         return AECSRecipeTypes.PULSE_CENTRIFUGE.get();
+    }
+    @Override
+    public boolean showNotification() {
+        return false;
+    }
+
+    @Override
+    public String group() {
+        return "";
+    }
+
+    @Override
+    public @NotNull PlacementInfo placementInfo() {
+        return PlacementInfo.NOT_PLACEABLE;
+    }
+
+    @Override
+    public RecipeBookCategory recipeBookCategory() {
+        return RecipeBookCategories.CRAFTING_MISC;
     }
 }

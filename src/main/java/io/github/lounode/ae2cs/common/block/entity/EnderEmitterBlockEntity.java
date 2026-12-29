@@ -51,6 +51,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -432,17 +434,17 @@ public class EnderEmitterBlockEntity extends AENetworkedBlockEntity implements S
     }
 
     private boolean isInRange(BlockPos pos, int radius) {
-        ChunkPos center = new ChunkPos(worldPosition);
-        ChunkPos target = new ChunkPos(pos);
-        return Math.abs((long) target.x - center.x) <= radius && Math.abs((long) target.z - center.z) <= radius;
+        ChunkPos center = ChunkPos.containing(worldPosition);
+        ChunkPos target = ChunkPos.containing(pos);
+        return Math.abs((long) target.x() - center.x()) <= radius && Math.abs((long) target.z() - center.z()) <= radius;
     }
 
     public AABB getChunkRangeBounds(int radius) {
-        ChunkPos center = new ChunkPos(worldPosition);
-        int minY = level == null ? worldPosition.getY() - 64 : level.getMinBuildHeight();
-        int maxY = level == null ? worldPosition.getY() + 64 : level.getMaxBuildHeight();
-        return new AABB((center.x - radius) * 16, minY, (center.z - radius) * 16,
-                (center.x + radius + 1) * 16, maxY, (center.z + radius + 1) * 16);
+        ChunkPos center = ChunkPos.containing(worldPosition);
+        int minY = level == null ? worldPosition.getY() - 64 : level.getMinY();
+        int maxY = level == null ? worldPosition.getY() + 64 : level.getMaxY();
+        return new AABB((center.x() - radius) * 16, minY, (center.z() - radius) * 16,
+                (center.x() + radius + 1) * 16, maxY, (center.z() + radius + 1) * 16);
     }
 
     private void pruneOutOfRangeConnections() {
@@ -642,10 +644,10 @@ public class EnderEmitterBlockEntity extends AENetworkedBlockEntity implements S
         int radius = getMaxLinkDistance();
         if (radius == indexedChunkRadius) return;
         removeChunkIndex();
-        ChunkPos center = new ChunkPos(worldPosition);
+        ChunkPos center = ChunkPos.containing(worldPosition);
         for (int x = -radius; x <= radius; x++) {
             for (int z = -radius; z <= radius; z++) {
-                GlobalChunkPos key = new GlobalChunkPos(level.dimension(), center.x + x, center.z + z);
+                GlobalChunkPos key = new GlobalChunkPos(level.dimension(), center.x() + x, center.z() + z);
                 EMITTER_CHUNK_POSITIONS.computeIfAbsent(key, ignored -> new HashSet<>()).add(worldPosition.immutable());
             }
         }
@@ -654,10 +656,10 @@ public class EnderEmitterBlockEntity extends AENetworkedBlockEntity implements S
 
     private void removeChunkIndex() {
         if (level == null || indexedChunkRadius < 0) return;
-        ChunkPos center = new ChunkPos(worldPosition);
+        ChunkPos center = ChunkPos.containing(worldPosition);
         for (int x = -indexedChunkRadius; x <= indexedChunkRadius; x++) {
             for (int z = -indexedChunkRadius; z <= indexedChunkRadius; z++) {
-                GlobalChunkPos key = new GlobalChunkPos(level.dimension(), center.x + x, center.z + z);
+                GlobalChunkPos key = new GlobalChunkPos(level.dimension(), center.x() + x, center.z() + z);
                 Set<BlockPos> positions = EMITTER_CHUNK_POSITIONS.get(key);
                 if (positions != null) {
                     positions.remove(worldPosition);
@@ -687,54 +689,51 @@ public class EnderEmitterBlockEntity extends AENetworkedBlockEntity implements S
     }
 
     @Override
-    public void saveAdditional(CompoundTag data, HolderLookup.Provider registries) {
-        super.saveAdditional(data, registries);
-        sideInputs.values().forEach(input -> input.saveToNBT(data));
-        configManager.writeToNBT(data, registries);
-        upgrades.writeToNBT(data, "emitter_upgrades", registries);
+    public void saveAdditional(ValueOutput data) {
+        super.saveAdditional(data);
+        ValueOutput sideOut = data.child("side_inputs");
+        sideInputs.forEach((dir, input) -> input.serialize(sideOut.child(dir.getName())));
+        configManager.writeToNBT(data);
+        upgrades.writeToNBT(data, "emitter_upgrades");
         data.putInt("chunk_radius", linkDistance);
         data.putString("band_id", bandId);
         data.putInt("expected_channels", expectedChannels);
         Set<BlockPos> positions = new LinkedHashSet<>(linkedPositions);
         positions.addAll(pendingLinkPositions);
-        data.put("linked_positions", writePositions(positions));
-        data.put("manual_link_positions", writePositions(manualLinkPositions));
-    }
-
-    private static ListTag writePositions(Collection<BlockPos> positions) {
-        ListTag list = new ListTag();
-        for (BlockPos pos : positions) BlockPos.CODEC.encodeStart(NbtOps.INSTANCE, pos).result().ifPresent(list::add);
-        return list;
-    }
-
-    private static void readPositions(CompoundTag data, String key, Set<BlockPos> positions) {
-        positions.clear();
-        for (Tag tag : data.getList(key, Tag.TAG_INT_ARRAY)) {
-            BlockPos.CODEC.parse(NbtOps.INSTANCE, tag).result().ifPresent(pos -> positions.add(pos.immutable()));
-        }
+        var linkedOut = data.list("linked_positions", BlockPos.CODEC);
+        for (BlockPos pos : positions) linkedOut.add(pos);
+        var manualOut = data.list("manual_link_positions", BlockPos.CODEC);
+        for (BlockPos pos : manualLinkPositions) manualOut.add(pos);
     }
 
     @Override
-    public void loadTag(CompoundTag data, HolderLookup.Provider registries) {
-        super.loadTag(data, registries);
-        sideInputs.values().forEach(input -> input.loadFromNBT(data));
-        configManager.readFromNBT(data, registries);
-        upgrades.readFromNBT(data, "emitter_upgrades", registries);
+    public void loadTag(ValueInput data) {
+        super.loadTag(data);
+        ValueInput sideIn = data.childOrEmpty("side_inputs");
+        sideInputs.forEach((dir, input) -> input.deserialize(sideIn.childOrEmpty(dir.getName())));
+        configManager.readFromNBT(data);
+        upgrades.readFromNBT(data, "emitter_upgrades");
         int radius = 1;
-        if (data.contains("chunk_radius", Tag.TAG_ANY_NUMERIC)) {
-            radius = data.getInt("chunk_radius");
-        } else if (data.contains("link_distance", Tag.TAG_ANY_NUMERIC)) {
+        if (data.getInt("chunk_radius").isPresent()) {
+            radius = data.getIntOr("chunk_radius", 0);
+        } else if (data.getInt("link_distance").isPresent()) {
             // Legacy ranges were measured in blocks. Round up to cover them with chunk radii,
             // then respect the current wireless-booster limit just like the range controls do.
-            radius = (int) ((Math.max(0L, data.getInt("link_distance")) + 15) / 16);
+            radius = (int) ((Math.max(0L, data.getIntOr("link_distance", 0)) + 15) / 16);
         }
         linkDistance = Math.max(0, Math.min(getMaxLinkDistance(), radius));
-        bandId = data.getString("band_id");
-        expectedChannels = data.contains("expected_channels") ? Math.max(UNLIMITED_CHANNELS, data.getInt("expected_channels")) : DEFAULT_EXPECTED_CHANNELS;
+        bandId = data.getStringOr("band_id", "");
+        expectedChannels = data.getInt("expected_channels").map(v -> Math.max(UNLIMITED_CHANNELS, v)).orElse(DEFAULT_EXPECTED_CHANNELS);
         customMaxChannels = 0;
         enabledCustomChannel = false;
-        readPositions(data, "linked_positions", linkedPositions);
-        readPositions(data, "manual_link_positions", manualLinkPositions);
+        linkedPositions.clear();
+        for (BlockPos pos : data.listOrEmpty("linked_positions", BlockPos.CODEC)) {
+            linkedPositions.add(pos.immutable());
+        }
+        manualLinkPositions.clear();
+        for (BlockPos pos : data.listOrEmpty("manual_link_positions", BlockPos.CODEC)) {
+            manualLinkPositions.add(pos.immutable());
+        }
         autoMode = configManager.getSetting(AECSSettings.AUTO_LINK_MODE) == AutoLinkMode.ENABLE;
         allowAutoLinkCableLike = configManager.getSetting(AECSSettings.AUTO_LINK_CABLE_MODE) == AutoLinkCableMode.ENABLE;
         showLinkStatus = configManager.getSetting(AECSSettings.SHOW_RANGE_MODE) == ShowRangeMode.SHOW_RANGE;
@@ -911,7 +910,7 @@ public class EnderEmitterBlockEntity extends AENetworkedBlockEntity implements S
 
     public static void addAllRecentBEtoEmitter(@NotNull EnderEmitterBlockEntity emitter) {
         if (!(emitter.level instanceof ServerLevel serverLevel)) return;
-        List<BlockEntity> targets = ChunkHelper.getBlockEntitiesInChunks(serverLevel, new ChunkPos(emitter.worldPosition), emitter.linkDistance);
+        List<BlockEntity> targets = ChunkHelper.getBlockEntitiesInChunks(serverLevel, ChunkPos.containing(emitter.worldPosition), emitter.linkDistance);
         targets.sort(Comparator.comparingDouble(target -> target.getBlockPos().distSqr(emitter.worldPosition)));
         for (BlockEntity target : targets) addPosToEmitter(emitter, target.getBlockPos(), false, true);
     }
@@ -936,7 +935,7 @@ public class EnderEmitterBlockEntity extends AENetworkedBlockEntity implements S
     }
 
     @SubscribeEvent
-    public static void onBlockBreak(BlockEvent.BreakEvent event) {
+    public static void onBlockBreak(net.neoforged.neoforge.event.level.block.BreakBlockEvent event) {
         if (event.getLevel() instanceof ServerLevelAccessor accessor) removePosFromRecentEmitter(accessor.getLevel(), event.getPos());
     }
 

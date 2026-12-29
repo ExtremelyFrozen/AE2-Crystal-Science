@@ -11,12 +11,14 @@ import io.github.lounode.ae2cs.datagen.builder.recipe.CrystalPulverizerRecipeBui
 import io.github.lounode.ae2cs.datagen.builder.recipe.PulseCentrifugeRecipeBuilder;
 
 import appeng.core.definitions.AEItems;
-import appeng.datagen.providers.tags.ConventionTags;
+import appeng.core.ConventionTags;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.data.recipes.RecipeProvider;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
@@ -26,21 +28,21 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.CompletableFuture;
 
+import static net.neoforged.neoforge.common.conditions.NeoForgeConditions.modLoaded;
+
 public class AECSCompatAFRecipeProvider extends AECSRecipeProvider {
 
-    public AECSCompatAFRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-        super(output, registries);
+    public AECSCompatAFRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
+        super(registries, output);
     }
 
-    @Override
-    public @NotNull String getName() {
-        return "AECS AF Compat Recipes";
-    }
+    
 
     @Override
-    protected void buildRecipes(@NotNull RecipeOutput originalOut, HolderLookup.@NotNull Provider registries) {
+    protected void buildRecipes() {
+        var recipeOutput = this.output;
+        var originalOut = recipeOutput;
         var compatOut = originalOut.withConditions(modLoaded(AECSConstants.AF_ID));
-        super.buildRecipes(compatOut, registries);
 
         packAndUnpack3x3(compatOut, RecipeCategory.MISC, RecipeCategory.MISC,
                 AECSItems.PURE_REDSTONE_CRYSTAL, AECSBlocks.PURE_REDSTONE_CRYSTAL_BLOCK);
@@ -69,7 +71,7 @@ public class AECSCompatAFRecipeProvider extends AECSRecipeProvider {
                 .require(AECSTags.Items.DUST_REDSTONE_CRYSTAL, 8)
                 .save(compatOut);
 
-        CrystalAggregatorRecipeBuilder.aggregating(AFSingletons.INSULATING_RESIN.getDefaultInstance(), 16000)
+        CrystalAggregatorRecipeBuilder.aggregating(new net.minecraft.world.item.ItemStack((net.minecraft.world.level.ItemLike) AFSingletons.INSULATING_RESIN), 16000)
                 .require(Blocks.CACTUS, 1)
                 .require(ConventionTags.SILICON, 1)
                 .require(Items.SLIME_BALL, 1)
@@ -94,5 +96,21 @@ public class AECSCompatAFRecipeProvider extends AECSRecipeProvider {
                 .require(Tags.Items.STORAGE_BLOCKS_REDSTONE, 4)
                 .require(AECSTags.Items.STORAGE_BLOCK_SILICON, 4)
                 .save(compatOut);
+    }
+
+    public static class Runner extends RecipeProvider.Runner {
+        public Runner(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+            super(output, lookupProvider);
+        }
+
+        @Override
+        protected RecipeProvider createRecipeProvider(HolderLookup.Provider provider, RecipeOutput output) {
+            return new AECSCompatAFRecipeProvider(provider, output);
+        }
+
+        @Override
+        public String getName() {
+            return "AECS AF Compat Recipes";
+        }
     }
 }

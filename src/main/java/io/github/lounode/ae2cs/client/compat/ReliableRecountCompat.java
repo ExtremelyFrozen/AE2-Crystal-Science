@@ -3,8 +3,9 @@ package io.github.lounode.ae2cs.client.compat;
 import io.github.lounode.ae2cs.AE2CrystalScience;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLPaths;
 
@@ -38,7 +39,7 @@ public final class ReliableRecountCompat {
     private static Path configPath;
     private static long configModifiedAt = Long.MIN_VALUE;
     @Nullable
-    private static ResourceLocation activeFont;
+    private static FontDescription activeFont;
 
     private ReliableRecountCompat() {}
 
@@ -46,7 +47,7 @@ public final class ReliableRecountCompat {
      * 返回套用 Reliable Recount 当前数字字体的文本；未安装或配置为原版字体时返回等价的普通文本。
      */
     public static Component styleAmount(String text) {
-        ResourceLocation font = activeFont();
+        FontDescription font = activeFont();
         if (font == null) {
             return Component.literal(text);
         }
@@ -61,7 +62,7 @@ public final class ReliableRecountCompat {
     }
 
     @Nullable
-    private static ResourceLocation activeFont() {
+    private static FontDescription activeFont() {
         if (!initialized) {
             initialized = true;
             modLoaded = ModList.get().isLoaded(MOD_ID);
@@ -87,7 +88,7 @@ public final class ReliableRecountCompat {
     }
 
     @Nullable
-    private static ResourceLocation readConfiguredFont(Path path) {
+    private static FontDescription readConfiguredFont(Path path) {
         if (!Files.exists(path)) {
             return fontForStyle(DEFAULT_STYLE);
         }
@@ -106,12 +107,12 @@ public final class ReliableRecountCompat {
     }
 
     @Nullable
-    private static ResourceLocation fontForStyle(String style) {
+    private static FontDescription fontForStyle(String style) {
         return switch (style) {
-            case "NOELLE" -> ResourceLocation.fromNamespaceAndPath(MOD_ID, "noelle");
-            case "NOELLE_TINY" -> ResourceLocation.fromNamespaceAndPath(MOD_ID, "noelle_tiny");
+            case "NOELLE" -> new FontDescription.Resource(Identifier.fromNamespaceAndPath(MOD_ID, "noelle"));
+            case "NOELLE_TINY" -> new FontDescription.Resource(Identifier.fromNamespaceAndPath(MOD_ID, "noelle_tiny"));
             case "VANILLA" -> null;
-            default -> ResourceLocation.fromNamespaceAndPath(MOD_ID, "3x5");
+            default -> new FontDescription.Resource(Identifier.fromNamespaceAndPath(MOD_ID, "3x5"));
         };
     }
 }

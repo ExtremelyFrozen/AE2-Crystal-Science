@@ -1,5 +1,7 @@
 package io.github.lounode.ae2cs.common.item;
 
+
+import io.github.lounode.ae2cs.util.ServerUtil;
 import appeng.api.parts.IPart;
 import appeng.blockentity.AEBaseBlockEntity;
 import appeng.util.SettingsFrom;
@@ -17,7 +19,7 @@ public final class ResonatingMemoryCardHelper {
     private ResonatingMemoryCardHelper() {}
 
     public static @Nullable ItemStack findActiveCard(Player player) {
-        for (ItemStack stack : player.getInventory().items) {
+        for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
             if (stack.getItem() instanceof ResonatingMemoryCardItem && ResonatingMemoryCardItem.hasSelectedData(stack)) {
                 return stack;
             }
@@ -41,7 +43,7 @@ public final class ResonatingMemoryCardHelper {
         }
 
         aeBe.importSettings(SettingsFrom.MEMORY_CARD, data, player);
-        player.displayClientMessage(Component.translatable("ae2cs.msg.resonating_memory_card.auto_apply",
+        ServerUtil.sendMessage(player, Component.translatable("ae2cs.msg.resonating_memory_card.auto_apply",
                 ResonatingMemoryCardItem.getSelectedSlot(card) + 1,
                 ResonatingMemoryCardItem.SLOT_COUNT,
                 ResonatingMemoryCardItem.getSelectedSlotName(card)).withStyle(net.minecraft.ChatFormatting.GRAY), true);
@@ -59,7 +61,7 @@ public final class ResonatingMemoryCardHelper {
         }
 
         part.importSettings(SettingsFrom.MEMORY_CARD, data, player);
-        player.displayClientMessage(Component.translatable("ae2cs.msg.resonating_memory_card.auto_apply",
+        ServerUtil.sendMessage(player, Component.translatable("ae2cs.msg.resonating_memory_card.auto_apply",
                 ResonatingMemoryCardItem.getSelectedSlot(card) + 1,
                 ResonatingMemoryCardItem.SLOT_COUNT,
                 ResonatingMemoryCardItem.getSelectedSlotName(card)).withStyle(net.minecraft.ChatFormatting.GRAY), true);

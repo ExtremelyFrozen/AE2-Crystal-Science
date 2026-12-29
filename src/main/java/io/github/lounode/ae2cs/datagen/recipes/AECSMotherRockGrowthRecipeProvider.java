@@ -9,7 +9,8 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.data.recipes.RecipeProvider;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.registries.DeferredBlock;
 
@@ -30,17 +31,15 @@ public class AECSMotherRockGrowthRecipeProvider extends AECSRecipeProvider {
             "quartz", "rose_quartz", "ancient_debris", "arclight", "diamond", "echo", "emerald",
             "flammable_ice", "glowstone", "lapis", "raw_copper", "raw_gold", "raw_iron", "raw_zinc", "redstone");
 
-    public AECSMotherRockGrowthRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-        super(output, registries);
+    public AECSMotherRockGrowthRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
+        super(registries, output);
     }
 
-    @Override
-    public @NotNull String getName() {
-        return "AECS Mother Rock Growth Recipes";
-    }
+    
 
     @Override
-    protected void buildRecipes(@NotNull RecipeOutput recipeOutput, HolderLookup.@NotNull Provider registries) {
+    protected void buildRecipes() {
+        var recipeOutput = this.output;
         internalFamilies(recipeOutput);
         ae2CertusQuartz(recipeOutput);
         vanillaAmethyst(recipeOutput);
@@ -202,7 +201,7 @@ public class AECSMotherRockGrowthRecipeProvider extends AECSRecipeProvider {
     private static void createCrystalIndustry(RecipeOutput output) {
         Set<String> families = new LinkedHashSet<>(CREATE_CRYSTAL_INDUSTRY_FAMILIES);
         for (Block block : BuiltInRegistries.BLOCK) {
-            ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
+            Identifier id = BuiltInRegistries.BLOCK.getKey(block);
             if (!id.getNamespace().equals("create_crystal_industry") || !id.getPath().endsWith("_budding") || id.getPath().equals("fluix_budding")) {
                 continue;
             }
@@ -244,19 +243,35 @@ public class AECSMotherRockGrowthRecipeProvider extends AECSRecipeProvider {
         };
     }
 
-    private static ResourceLocation blockId(DeferredBlock<? extends Block> block) {
+    private static Identifier blockId(DeferredBlock<? extends Block> block) {
         return BuiltInRegistries.BLOCK.getKey(block.get());
     }
 
-    private static ResourceLocation id(String id) {
-        return ResourceLocation.parse(id);
+    private static Identifier id(String id) {
+        return Identifier.parse(id);
     }
 
-    private static ResourceLocation id(String namespace, String path) {
-        return ResourceLocation.fromNamespaceAndPath(namespace, path);
+    private static Identifier id(String namespace, String path) {
+        return Identifier.fromNamespaceAndPath(namespace, path);
     }
 
-    private static @Nullable ResourceLocation idOrNull(@Nullable String id) {
-        return id == null ? null : ResourceLocation.parse(id);
+    private static @Nullable Identifier idOrNull(@Nullable String id) {
+        return id == null ? null : Identifier.parse(id);
+    }
+
+    public static class Runner extends RecipeProvider.Runner {
+        public Runner(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+            super(output, lookupProvider);
+        }
+
+        @Override
+        protected RecipeProvider createRecipeProvider(HolderLookup.Provider provider, RecipeOutput output) {
+            return new AECSMotherRockGrowthRecipeProvider(provider, output);
+        }
+
+        @Override
+        public String getName() {
+            return "AECS Mother Rock Growth Recipes";
+        }
     }
 }

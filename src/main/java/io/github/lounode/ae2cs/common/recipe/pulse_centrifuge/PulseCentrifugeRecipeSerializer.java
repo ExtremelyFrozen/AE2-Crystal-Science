@@ -4,6 +4,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -14,11 +15,13 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.List;
+import java.util.List;public final class PulseCentrifugeRecipeSerializer {
 
-public class PulseCentrifugeRecipeSerializer implements RecipeSerializer<PulseCentrifugeRecipe> {
+    private static final Codec<ItemStack> ITEM_STACK_CODEC = ItemStackTemplate.CODEC.xmap(
+            ItemStackTemplate::create,
+            ItemStackTemplate::fromNonEmptyStack);
 
-    private static final Codec<List<ItemStack>> RESULTS_CODEC = ItemStack.CODEC.listOf().validate(results -> {
+    private static final Codec<List<ItemStack>> RESULTS_CODEC = ITEM_STACK_CODEC.listOf().validate(results -> {
         if (results.isEmpty() || results.size() > 4) {
             return DataResult.error(() -> "Pulse centrifuge recipes require 1-4 results");
         }
@@ -28,7 +31,7 @@ public class PulseCentrifugeRecipeSerializer implements RecipeSerializer<PulseCe
     private static final StreamCodec<RegistryFriendlyByteBuf, List<ItemStack>> RESULTS_STREAM_CODEC = ItemStack.STREAM_CODEC.apply(ByteBufCodecs.list(4));
 
     public static final MapCodec<PulseCentrifugeRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            SizedIngredient.FLAT_CODEC.fieldOf("input").forGetter(PulseCentrifugeRecipe::input),
+            SizedIngredient.NESTED_CODEC.fieldOf("input").forGetter(PulseCentrifugeRecipe::input),
             RESULTS_CODEC.fieldOf("results").forGetter(PulseCentrifugeRecipe::results),
             FluidStack.OPTIONAL_CODEC.optionalFieldOf("fluid_output").forGetter(recipe -> recipe.fluidOutput().isEmpty() ? java.util.Optional.empty() : java.util.Optional.of(recipe.fluidOutput())),
             Codec.INT.optionalFieldOf("energy_cost", 200).forGetter(PulseCentrifugeRecipe::energyCost))
@@ -40,14 +43,4 @@ public class PulseCentrifugeRecipeSerializer implements RecipeSerializer<PulseCe
             FluidStack.OPTIONAL_STREAM_CODEC, PulseCentrifugeRecipe::fluidOutput,
             ByteBufCodecs.VAR_INT, PulseCentrifugeRecipe::energyCost,
             PulseCentrifugeRecipe::new);
-
-    @Override
-    public @NotNull MapCodec<PulseCentrifugeRecipe> codec() {
-        return CODEC;
-    }
-
-    @Override
-    public @NotNull StreamCodec<RegistryFriendlyByteBuf, PulseCentrifugeRecipe> streamCodec() {
-        return STREAM_CODEC;
-    }
 }

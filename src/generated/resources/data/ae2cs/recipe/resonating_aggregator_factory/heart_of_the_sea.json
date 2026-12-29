@@ -3,44 +3,44 @@
   "energy_cost": 80000,
   "fluid_input": {
     "amount": 1000,
-    "fluid": "minecraft:water"
+    "ingredient": "minecraft:water"
   },
   "inputs": [
     {
       "count": 64,
-      "item": "minecraft:prismarine_bricks"
+      "ingredient": "minecraft:prismarine_bricks"
     },
     {
       "count": 8,
-      "item": "minecraft:nautilus_shell"
+      "ingredient": "minecraft:nautilus_shell"
     },
     {
       "count": 64,
-      "item": "minecraft:dark_prismarine"
+      "ingredient": "minecraft:dark_prismarine"
     },
     {
       "count": 64,
-      "item": "minecraft:prismarine_shard"
+      "ingredient": "minecraft:prismarine_shard"
     },
     {
       "count": 1,
-      "item": "minecraft:turtle_egg"
+      "ingredient": "minecraft:turtle_egg"
     },
     {
       "count": 64,
-      "item": "minecraft:prismarine_crystals"
+      "ingredient": "minecraft:prismarine_crystals"
     },
     {
       "count": 64,
-      "item": "minecraft:prismarine"
+      "ingredient": "minecraft:prismarine"
     },
     {
       "count": 16,
-      "item": "minecraft:ender_eye"
+      "ingredient": "minecraft:ender_eye"
     },
     {
       "count": 64,
-      "item": "minecraft:sea_lantern"
+      "ingredient": "minecraft:sea_lantern"
     }
   ],
   "result": {

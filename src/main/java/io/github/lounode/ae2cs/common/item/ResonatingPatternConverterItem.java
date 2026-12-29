@@ -11,7 +11,6 @@ import appeng.menu.locator.MenuLocators;
 
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
@@ -32,7 +31,7 @@ public class ResonatingPatternConverterItem extends Item implements IMenuItem {
     }
 
     @Override
-    public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, Player player, @NotNull InteractionHand hand) {
+    public @NotNull InteractionResult use(@NotNull Level level, Player player, @NotNull InteractionHand hand) {
         ItemStack is = player.getItemInHand(hand);
 
         if (!player.level().isClientSide() && checkPreconditions(is)) {
@@ -40,11 +39,11 @@ public class ResonatingPatternConverterItem extends Item implements IMenuItem {
 
             // 如果成功打开，我们返回成功
             if (MenuOpener.open(getMenuType(), player, locator)) {
-                return new InteractionResultHolder<>(InteractionResult.sidedSuccess(level.isClientSide()), is);
+                return InteractionResult.SUCCESS;
             }
         }
 
-        return new InteractionResultHolder<>(InteractionResult.FAIL, is);
+        return InteractionResult.FAIL;
     }
 
     @Override

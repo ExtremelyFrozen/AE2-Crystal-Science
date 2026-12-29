@@ -3,15 +3,15 @@
   "energy_cost": 16000,
   "input_a": {
     "count": 1,
-    "item": "ae2cs:resonating_pattern_provider"
+    "ingredient": "ae2cs:resonating_pattern_provider"
   },
   "input_b": {
     "count": 2,
-    "item": "ae2cs:resonating_processor"
+    "ingredient": "ae2cs:resonating_processor"
   },
   "input_c": {
     "count": 3,
-    "item": "ae2:capacity_card"
+    "ingredient": "ae2:capacity_card"
   },
   "result": {
     "count": 1,

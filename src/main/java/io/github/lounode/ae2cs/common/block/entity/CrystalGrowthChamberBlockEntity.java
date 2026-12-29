@@ -31,14 +31,18 @@ import appeng.util.inv.AppEngInternalInventory;
 import appeng.util.inv.FilteredInternalInventory;
 import appeng.util.inv.filter.IAEItemFilter;
 
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -211,7 +215,7 @@ public class CrystalGrowthChamberBlockEntity extends AENetworkedSelfPoweredBlock
     }
 
     public void setAcceleratorTargetStage(int stage) {
-        if (level == null || level.isClientSide || !isAccelerator()) {
+        if (level == null || level.isClientSide() || !isAccelerator()) {
             return;
         }
         acceleratorTargetStage = Math.clamp(stage, 0, 3);
@@ -221,18 +225,18 @@ public class CrystalGrowthChamberBlockEntity extends AENetworkedSelfPoweredBlock
 
     // The machine inventory is handled by the AE2 base class; upgrades are not.
     @Override
-    public void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        this.upgrades.writeToNBT(tag, "upgrades", registries);
+    public void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
+        this.upgrades.writeToNBT(tag, "upgrades");
         tag.putInt("accelerator_target_stage", acceleratorTargetStage);
     }
 
     @Override
-    public void loadTag(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadTag(tag, registries);
-        String upgradeKey = tag.contains("upgrades") ? "upgrades" : "interface_upgrades";
-        this.upgrades.readFromNBT(tag, upgradeKey, registries);
-        acceleratorTargetStage = tag.contains("accelerator_target_stage") ? Math.clamp(tag.getInt("accelerator_target_stage"), 0, 3) : 3;
+    public void loadTag(ValueInput tag) {
+        super.loadTag(tag);
+        String upgradeKey = tag.child("upgrades").isPresent() ? "upgrades" : "interface_upgrades";
+        this.upgrades.readFromNBT(tag, upgradeKey);
+        acceleratorTargetStage = tag.getInt("accelerator_target_stage").map(v -> Math.clamp(v, 0, 3)).orElse(3);
     }
 
     // load完成之后，且level被注入后
@@ -252,7 +256,7 @@ public class CrystalGrowthChamberBlockEntity extends AENetworkedSelfPoweredBlock
         super.writeToStream(data);
         data.writeBoolean(acceleratorDisplayBlock != null);
         if (acceleratorDisplayBlock != null) {
-            data.writeResourceLocation(BuiltInRegistries.BLOCK.getKey(acceleratorDisplayBlock));
+            data.writeIdentifier(BuiltInRegistries.BLOCK.getKey(acceleratorDisplayBlock));
         }
     }
 
@@ -260,7 +264,7 @@ public class CrystalGrowthChamberBlockEntity extends AENetworkedSelfPoweredBlock
     protected boolean readFromStream(RegistryFriendlyByteBuf data) {
         boolean redraw = super.readFromStream(data);
         Block previous = acceleratorDisplayBlock;
-        acceleratorDisplayBlock = data.readBoolean() ? BuiltInRegistries.BLOCK.get(data.readResourceLocation()) : null;
+        acceleratorDisplayBlock = data.readBoolean() ? BuiltInRegistries.BLOCK.get(data.readIdentifier()).map(net.minecraft.core.Holder.Reference::value).orElse(null) : null;
         return redraw || previous != acceleratorDisplayBlock;
     }
 
@@ -285,7 +289,7 @@ public class CrystalGrowthChamberBlockEntity extends AENetworkedSelfPoweredBlock
     public void serverTick() {
         super.serverTick();
 
-        if (level == null || level.isClientSide) return;
+        if (level == null || level.isClientSide()) return;
 
         if (isAccelerator()) {
             serverTickAccelerator();
@@ -498,7 +502,7 @@ public class CrystalGrowthChamberBlockEntity extends AENetworkedSelfPoweredBlock
 
     @Nullable
     static MotherRockDecay motherRockDecay(@Nullable Level level, Block block) {
-        ResourceLocation blockId = BuiltInRegistries.BLOCK.getKey(block);
+        Identifier blockId = BuiltInRegistries.BLOCK.getKey(block);
         MotherRockGrowthRecipe recipe = motherRecipeStatic(level, block);
         if (recipe != null) {
             MotherRockGrowthRecipe.Decay decay = recipe.decayFor(blockId);
@@ -529,7 +533,7 @@ public class CrystalGrowthChamberBlockEntity extends AENetworkedSelfPoweredBlock
      * 汇总周围晶体催生器提供的生长值
      */
     public void updateGrowthNum() {
-        if (level == null || level.isClientSide) return;
+        if (level == null || level.isClientSide()) return;
 
         growthNum = 0;
         boolean boostedCounted = false;

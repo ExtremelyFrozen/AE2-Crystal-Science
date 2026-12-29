@@ -15,29 +15,32 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.data.recipes.RecipeProvider;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 
 import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.CompletableFuture;
+
+import static net.neoforged.neoforge.common.conditions.NeoForgeConditions.modLoaded;
 
 /**
  * 为 ExtendedAE Plus 的莱卓罗水晶补充高纯生长链。
  */
 public class AECSCompatEAEPRecipeProvider extends AECSRecipeProvider {
 
-    public AECSCompatEAEPRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-        super(output, registries);
+    public AECSCompatEAEPRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
+        super(registries, output);
     }
 
-    @Override
-    public @NotNull String getName() {
-        return "AECS ExtendedAE Plus Compat Recipes";
-    }
+    
 
     @Override
-    protected void buildRecipes(@NotNull RecipeOutput originalOut, HolderLookup.@NotNull Provider registries) {
+    protected void buildRecipes() {
+        var recipeOutput = this.output;
+        var originalOut = recipeOutput;
         RecipeOutput compatOut = originalOut.withConditions(modLoaded(AECSConstants.EAEP_ID));
         Item lattraCrystal = externalItem("lattra_crystal");
         Item lattraDust = externalItem("lattra_dust");
@@ -61,6 +64,22 @@ public class AECSCompatEAEPRecipeProvider extends AECSRecipeProvider {
     }
 
     private static Item externalItem(String path) {
-        return BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(AECSConstants.EAEP_ID, path));
+        return BuiltInRegistries.ITEM.get(Identifier.fromNamespaceAndPath(AECSConstants.EAEP_ID, path)).map(holder -> holder.value()).orElse(Items.AIR);
+    }
+
+    public static class Runner extends RecipeProvider.Runner {
+        public Runner(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+            super(output, lookupProvider);
+        }
+
+        @Override
+        protected RecipeProvider createRecipeProvider(HolderLookup.Provider provider, RecipeOutput output) {
+            return new AECSCompatEAEPRecipeProvider(provider, output);
+        }
+
+        @Override
+        public String getName() {
+            return "AECS ExtendedAE Plus Compat Recipes";
+        }
     }
 }

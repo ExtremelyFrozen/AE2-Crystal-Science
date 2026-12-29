@@ -1,19 +1,12 @@
 {
   "type": "ae2:inscriber",
   "ingredients": {
-    "bottom": {
-      "item": "ae2:printed_silicon"
-    },
-    "middle": {
-      "tag": "c:dusts/sky_stone"
-    },
-    "top": {
-      "item": "ae2cs:resonating_circuit_print"
-    }
+    "bottom": "ae2:printed_silicon",
+    "middle": "#c:dusts/sky_stone",
+    "top": "ae2cs:resonating_circuit_print"
   },
   "mode": "press",
   "result": {
-    "count": 1,
     "id": "ae2cs:resonating_processor"
   }
 }

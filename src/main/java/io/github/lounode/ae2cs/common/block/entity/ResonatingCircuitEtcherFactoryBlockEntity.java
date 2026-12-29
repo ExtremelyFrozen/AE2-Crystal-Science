@@ -11,14 +11,14 @@ import io.github.lounode.ae2cs.common.machine.ResonatingInputOrganizer;
 import io.github.lounode.ae2cs.common.recipe.circuit_etcher.CircuitEtcherRecipe;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 
 import org.jetbrains.annotations.Nullable;
@@ -69,15 +69,15 @@ public class ResonatingCircuitEtcherFactoryBlockEntity extends CircuitEtcherBloc
     }
 
     @Override
-    public void saveAdditional(CompoundTag data, HolderLookup.Provider registries) {
-        super.saveAdditional(data, registries);
+    public void saveAdditional(ValueOutput data) {
+        super.saveAdditional(data);
         data.putBoolean("organize_input_enabled", organizeInputEnabled);
     }
 
     @Override
-    public void loadTag(CompoundTag data, HolderLookup.Provider registries) {
-        super.loadTag(data, registries);
-        organizeInputEnabled = data.getBoolean("organize_input_enabled");
+    public void loadTag(ValueInput data) {
+        super.loadTag(data);
+        organizeInputEnabled = data.getBooleanOr("organize_input_enabled", false);
     }
 
     @Override
@@ -112,7 +112,7 @@ public class ResonatingCircuitEtcherFactoryBlockEntity extends CircuitEtcherBloc
 
     @Override
     protected Optional<RecipeHolder<CircuitEtcherRecipe>> findRecipe(Level level) {
-        return level.getRecipeManager().byType(AECSRecipeTypes.CIRCUIT_ETCHER.get()).stream()
+        return level.getServer().getRecipeManager().recipeMap().byType(AECSRecipeTypes.CIRCUIT_ETCHER.get()).stream()
                 .filter(holder -> findRecipeMatch(holder.value()) != null)
                 .findFirst();
     }

@@ -3,7 +3,7 @@
   "energy_cost": 8000,
   "input": {
     "count": 1,
-    "item": "ae2:sky_stone_block"
+    "ingredient": "ae2:sky_stone_block"
   },
   "result": {
     "count": 1,

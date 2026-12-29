@@ -1,6 +1,8 @@
 package io.github.lounode.ae2cs.api.genericinv;
 
 import appeng.api.behaviors.GenericInternalInventory;
+
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import appeng.api.config.Actionable;
 import appeng.api.networking.security.IActionSource;
 import appeng.api.stacks.AEKey;
@@ -122,6 +124,11 @@ public class GenericInvStorageAdapter implements MEStorage, GenericInternalInven
     @Override
     public void onChange() {
         delegate.onChange();
+    }
+
+    @Override
+    public void updateSnapshots(TransactionContext transaction) {
+        delegate.updateSnapshots(transaction);
     }
 
     // MEStorage:：跨槽聚合

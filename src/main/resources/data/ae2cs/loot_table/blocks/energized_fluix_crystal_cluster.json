@@ -1,10 +1,4 @@
 {
-  "neoforge:conditions": [
-    {
-      "type": "neoforge:item_exists",
-      "item": "neoecoae:energized_fluix_crystal"
-    }
-  ],
   "type": "minecraft:block",
   "pools": [
     {
@@ -54,7 +48,7 @@
                   "function": "minecraft:explosion_decay"
                 }
               ],
-              "name": "neoecoae:energized_fluix_crystal"
+              "name": "ae2cs:purified_energized_fluix_crystal"
             }
           ]
         }

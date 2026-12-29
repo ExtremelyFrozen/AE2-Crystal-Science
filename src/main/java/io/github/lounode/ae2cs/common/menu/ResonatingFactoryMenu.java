@@ -3,7 +3,7 @@ package io.github.lounode.ae2cs.common.menu;
 import io.github.lounode.ae2cs.common.inventory.ResonatingFactoryUpgradeInventory;
 
 import appeng.api.upgrades.IUpgradeableObject;
-import appeng.client.gui.Icon;
+import appeng.util.Icon;
 import appeng.menu.SlotSemantics;
 import appeng.menu.implementations.UpgradeableMenu;
 import appeng.menu.slot.AppEngSlot;

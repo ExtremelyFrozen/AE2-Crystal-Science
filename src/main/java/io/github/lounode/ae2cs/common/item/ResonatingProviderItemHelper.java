@@ -1,5 +1,7 @@
 package io.github.lounode.ae2cs.common.item;
 
+
+import io.github.lounode.ae2cs.util.ServerUtil;
 import io.github.lounode.ae2cs.common.me.crafting.EncodedResonatingPattern;
 import io.github.lounode.ae2cs.common.me.crafting.ResonatingProviderDefaults;
 
@@ -46,11 +48,11 @@ public final class ResonatingProviderItemHelper {
         var current = targets.get(selected);
         if (current.isPresent() && current.get().pos().equals(target.pos()) && current.get().face() == target.face()) {
             targets.set(selected, java.util.Optional.empty());
-            player.displayClientMessage(Component.translatable("ae2cs.msg.resonating_provider.unmarked",
+            ServerUtil.sendMessage(player, Component.translatable("ae2cs.msg.resonating_provider.unmarked",
                     selected + 1, ResonatingProviderDefaults.DEFAULT_INPUT_SLOTS).withStyle(ChatFormatting.GRAY), true);
         } else {
             targets.set(selected, java.util.Optional.of(target));
-            player.displayClientMessage(Component.translatable("ae2cs.msg.resonating_provider.marked",
+            ServerUtil.sendMessage(player, Component.translatable("ae2cs.msg.resonating_provider.marked",
                     selected + 1, ResonatingProviderDefaults.DEFAULT_INPUT_SLOTS,
                     clickedPos.getX(), clickedPos.getY(), clickedPos.getZ(), face.getName()).withStyle(ChatFormatting.GREEN), true);
         }
@@ -68,11 +70,11 @@ public final class ResonatingProviderItemHelper {
         var target = targets.get(nextIdx);
         if (target.isPresent()) {
             var pos = target.get().pos().pos();
-            player.displayClientMessage(Component.translatable("ae2cs.msg.resonating_provider.selected_marked",
+            ServerUtil.sendMessage(player, Component.translatable("ae2cs.msg.resonating_provider.selected_marked",
                     nextIdx + 1, ResonatingProviderDefaults.DEFAULT_INPUT_SLOTS,
                     pos.getX(), pos.getY(), pos.getZ(), target.get().face().getName()).withStyle(ChatFormatting.GRAY), true);
         } else {
-            player.displayClientMessage(Component.translatable("ae2cs.msg.resonating_provider.selected_unmarked",
+            ServerUtil.sendMessage(player, Component.translatable("ae2cs.msg.resonating_provider.selected_unmarked",
                     nextIdx + 1, ResonatingProviderDefaults.DEFAULT_INPUT_SLOTS).withStyle(ChatFormatting.GRAY), true);
         }
     }

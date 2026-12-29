@@ -8,11 +8,9 @@ import io.github.lounode.ae2cs.common.me.part.*;
 
 import appeng.api.parts.IPart;
 import appeng.api.parts.IPartItem;
-import appeng.api.parts.PartModels;
 import appeng.api.util.AEColor;
 import appeng.items.parts.ColoredPartItem;
 import appeng.items.parts.PartItem;
-import appeng.items.parts.PartModelsHelper;
 
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
@@ -102,10 +100,9 @@ public class AECSParts {
                                                                            Class<T> partClass,
                                                                            Function<IPartItem<T>, T> partFactory,
                                                                            Supplier<Item.Properties> props) {
-        PartModels.registerModels(PartModelsHelper.createModels(partClass));
 
-        DeferredItem<PartItem<T>> obj = ITEMS.register(idPath,
-                () -> new PartItem<>(props.get(), partClass, partFactory));
+        DeferredItem<PartItem<T>> obj = AECSItems.registerWithId(idPath,
+                () -> new PartItem<>(AECSItems.withCurrentId(props.get()), partClass, partFactory));
         ALL.add(obj);
         return obj;
     }
@@ -125,9 +122,8 @@ public class AECSParts {
                                                                                      Class<T> partClass,
                                                                                      Function<Item.Properties, PartItem<T>> itemFactory,
                                                                                      Supplier<Item.Properties> props) {
-        PartModels.registerModels(PartModelsHelper.createModels(partClass));
 
-        DeferredItem<PartItem<T>> obj = ITEMS.register(idPath, () -> itemFactory.apply(props.get()));
+        DeferredItem<PartItem<T>> obj = AECSItems.registerWithId(idPath, () -> itemFactory.apply(AECSItems.withCurrentId(props.get())));
         ALL.add(obj);
         return obj;
     }
@@ -148,15 +144,14 @@ public class AECSParts {
                                                                           Class<T> partClass,
                                                                           Function<ColoredPartItem<T>, T> partFactory,
                                                                           Supplier<Item.Properties> props) {
-        PartModels.registerModels(PartModelsHelper.createModels(partClass));
 
         EnumMap<AEColor, DeferredItem<ColoredPartItem<T>>> map = new EnumMap<>(AEColor.class);
 
         for (AEColor color : AEColor.values()) {
             String idPath = color.registryPrefix + "_" + idSuffix;
 
-            DeferredItem<ColoredPartItem<T>> obj = ITEMS.register(idPath,
-                    () -> new ColoredPartItem<>(props.get(), partClass, partFactory, color));
+            DeferredItem<ColoredPartItem<T>> obj = AECSItems.registerWithId(idPath,
+                    () -> new ColoredPartItem<>(AECSItems.withCurrentId(props.get()), partClass, partFactory, color));
 
             map.put(color, obj);
             ALL.add(obj);

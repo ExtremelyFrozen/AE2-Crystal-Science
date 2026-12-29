@@ -7,6 +7,7 @@ import io.github.lounode.ae2cs.common.menu.slot.ResonatingStackingSlot;
 
 import appeng.api.util.IConfigManager;
 import appeng.menu.SlotSemantics;
+import appeng.menu.guisync.ClientActionKey;
 import appeng.menu.guisync.GuiSync;
 import appeng.util.inv.AppEngInternalInventory;
 
@@ -16,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
 
 public class CircuitEtcherMenu extends ResonatingFactoryMenu<CircuitEtcherBlockEntity> {
 
-    private static final String ORGANIZE_INPUT_ACTION = "organize_input";
+    private static final ClientActionKey<Void> ORGANIZE_INPUT_ACTION = new ClientActionKey<>("organize_input");
 
     @GuiSync(10)
     public int recipeProgress;

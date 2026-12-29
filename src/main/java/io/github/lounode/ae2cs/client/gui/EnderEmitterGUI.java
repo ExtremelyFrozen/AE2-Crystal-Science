@@ -27,7 +27,7 @@ import appeng.menu.SlotSemantics;
 import appeng.menu.slot.AppEngSlot;
 import appeng.util.ReadableNumberConverter;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
@@ -94,7 +94,7 @@ public class EnderEmitterGUI extends AEBaseScreen<EnderEmitterMenu> {
             }) {
 
                 @Override
-                protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+                protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
                     BroadcastBandsField.Entry entry = getBandAt(visibleRow);
                     if (entry == null) return;
                     boolean selected = entry.name().equals(menu.bandName);
@@ -102,7 +102,7 @@ public class EnderEmitterGUI extends AEBaseScreen<EnderEmitterMenu> {
                     Blitter.texture(EnderEmitterTextures.RANGE).src(0, textureY, 69, 16).dest(getX(), getY()).blit(graphics);
                     int padding = entry.isEncrypted() ? 20 : 8;
                     String name = fitText(Component.literal(entry.name()), getWidth() - padding);
-                    graphics.drawString(font, name, getX() + 4, getY() + (getHeight() - font.lineHeight) / 2,
+                    graphics.text(font, name, getX() + 4, getY() + (getHeight() - font.lineHeight) / 2,
                             selected ? TEXT_COLOR : 0x626174, false);
                     if (entry.isEncrypted()) {
                         AdaptedAE2Icon.LOCKED.getBlitter()
@@ -200,7 +200,7 @@ public class EnderEmitterGUI extends AEBaseScreen<EnderEmitterMenu> {
     }
 
     @Override
-    public void drawBG(GuiGraphics graphics, int x, int y, int mouseX, int mouseY, float partialTick) {
+    public void drawBG(GuiGraphicsExtractor graphics, int x, int y, int mouseX, int mouseY, float partialTick) {
         super.drawBG(graphics, x, y, mouseX, mouseY, partialTick);
         int tier = Math.max(0, Math.min(2, menu.maxLinkDistance - 1));
         // Each 44-pixel atlas cell has a transparent top/left margin around its 43-pixel map.
@@ -223,7 +223,7 @@ public class EnderEmitterGUI extends AEBaseScreen<EnderEmitterMenu> {
     }
 
     @Override
-    public void drawFG(GuiGraphics graphics, int offsetX, int offsetY, int mouseX, int mouseY) {
+    public void drawFG(GuiGraphicsExtractor graphics, int offsetX, int offsetY, int mouseX, int mouseY) {
         super.drawFG(graphics, offsetX, offsetY, mouseX, mouseY);
         Component[] summary = summaryLines();
         drawLine(graphics, summary[0], 119, SUMMARY_Y, 122, 0, TEXT_COLOR);
@@ -290,7 +290,7 @@ public class EnderEmitterGUI extends AEBaseScreen<EnderEmitterMenu> {
         return Component.literal(font.width(exact) <= width ? exact : ReadableNumberConverter.format(Math.max(0, value), 5));
     }
 
-    private void drawMetric(GuiGraphics graphics, String label, Component value, int y) {
+    private void drawMetric(GuiGraphicsExtractor graphics, String label, Component value, int y) {
         drawLine(graphics, panelLabel(label), 111, y, 49, 0, TEXT_COLOR);
         drawLine(graphics, value, METRIC_VALUE_X, y, METRIC_VALUE_WIDTH, 2, TEXT_COLOR);
     }
@@ -301,15 +301,15 @@ public class EnderEmitterGUI extends AEBaseScreen<EnderEmitterMenu> {
         return font.plainSubstrByWidth(value, Math.max(0, width - font.width("..."))) + "...";
     }
 
-    private void drawLine(GuiGraphics graphics, Component text, int x, int y, int width, int alignment, int color) {
+    private void drawLine(GuiGraphicsExtractor graphics, Component text, int x, int y, int width, int alignment, int color) {
         Component value = font.width(text) <= width ? text : Component.literal(fitText(text, width));
         int textX = x + (alignment == 1 ? (width - font.width(value)) / 2 : alignment == 2 ? width - font.width(value) : 0);
-        graphics.drawString(font, value, textX, y, color, false);
+        graphics.text(font, value, textX, y, color, false);
     }
 
     @Override
-    protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
-        super.renderTooltip(graphics, mouseX, mouseY);
+    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        super.extractTooltip(graphics, mouseX, mouseY);
         if (!menu.getCarried().isEmpty()) return;
         Component[] summary = summaryLines();
         if (inside(mouseX, mouseY, TEXT_X, 20, TEXT_WIDTH, 14)) {

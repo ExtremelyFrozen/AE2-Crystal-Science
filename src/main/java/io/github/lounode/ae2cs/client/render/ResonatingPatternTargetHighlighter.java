@@ -15,7 +15,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -34,8 +34,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import static net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS;
-
 @EventBusSubscriber(modid = AECSConstants.MODID, value = Dist.CLIENT)
 public final class ResonatingPatternTargetHighlighter {
 
@@ -52,11 +50,7 @@ public final class ResonatingPatternTargetHighlighter {
     private ResonatingPatternTargetHighlighter() {}
 
     @SubscribeEvent
-    public static void onRenderLevelStage(RenderLevelStageEvent event) {
-        if (event.getStage() != AFTER_TRANSLUCENT_BLOCKS) {
-            return;
-        }
-
+    public static void onRenderLevelStage(RenderLevelStageEvent.AfterTranslucentBlocks event) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) {
             return;
@@ -122,7 +116,7 @@ public final class ResonatingPatternTargetHighlighter {
 
     private static void renderProviderSourceAndLines(RenderLevelStageEvent event, LocalPlayer player,
                                                      BlockPos sourcePos, TargetRenderData renderData) {
-        var cameraPosition = event.getCamera().getPosition();
+        var cameraPosition = Minecraft.getInstance().gameRenderer.getMainCamera().position();
         PoseStack poseStack = event.getPoseStack();
         MultiBufferSource.BufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
         VertexConsumer sourceConsumer = bufferSource.getBuffer(AECSRenderTypes.RESONATING_MARK_FACE);
@@ -158,7 +152,7 @@ public final class ResonatingPatternTargetHighlighter {
                                       int unselectedRed, int unselectedGreen, int unselectedBlue) {
         Minecraft minecraft = Minecraft.getInstance();
         Level level = player.level();
-        var cameraPosition = event.getCamera().getPosition();
+        var cameraPosition = Minecraft.getInstance().gameRenderer.getMainCamera().position();
         PoseStack poseStack = event.getPoseStack();
         MultiBufferSource.BufferSource bufferSource = minecraft.renderBuffers().bufferSource();
         VertexConsumer consumer = bufferSource.getBuffer(AECSRenderTypes.RESONATING_MARK_FACE);
@@ -213,7 +207,7 @@ public final class ResonatingPatternTargetHighlighter {
                                 float x0, float y0, float z0, float x1, float y1, float z1,
                                 float x2, float y2, float z2, float x3, float y3, float z3,
                                 int red, int green, int blue) {
-        int color = FastColor.ARGB32.color(ALPHA, red, green, blue);
+        int color = ARGB.color(ALPHA, red, green, blue);
         consumer.addVertex(matrix, x0, y0, z0).setColor(color);
         consumer.addVertex(matrix, x1, y1, z1).setColor(color);
         consumer.addVertex(matrix, x2, y2, z2).setColor(color);

@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "ae2:fluix_dust"
-    },
-    {
-      "item": "minecraft:sand"
-    }
+    "ae2:fluix_dust",
+    "minecraft:sand"
   ],
   "result": {
     "count": 2,

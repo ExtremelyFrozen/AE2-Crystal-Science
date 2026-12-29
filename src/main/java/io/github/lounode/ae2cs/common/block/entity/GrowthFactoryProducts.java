@@ -3,7 +3,7 @@ package io.github.lounode.ae2cs.common.block.entity;
 import io.github.lounode.ae2cs.common.recipe.mother_rock_growth.MotherRockGrowthRecipe;
 import io.github.lounode.ae2cs.common.recipe.mother_rock_growth.MotherRockGrowthRules;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -22,7 +22,7 @@ final class GrowthFactoryProducts {
         if (recipe == null) {
             return ItemStack.EMPTY;
         }
-        ResourceLocation product = target == ResonatingGrowthFactoryBlockEntity.DUST_TARGET ? recipe.products().dust() : target == ResonatingGrowthFactoryBlockEntity.CRYSTAL_TARGET ? recipe.products().crystal() : null;
+        Identifier product = target == ResonatingGrowthFactoryBlockEntity.DUST_TARGET ? recipe.products().dust() : target == ResonatingGrowthFactoryBlockEntity.CRYSTAL_TARGET ? recipe.products().crystal() : null;
         return MotherRockGrowthRules.itemStack(product);
     }
 

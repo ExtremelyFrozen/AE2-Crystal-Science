@@ -1,5 +1,7 @@
 package io.github.lounode.ae2cs.common.menu;
 
+
+import appeng.menu.guisync.ClientActionKey;
 import io.github.lounode.ae2cs.api.networking.FluidTankState;
 import io.github.lounode.ae2cs.common.block.entity.PulseCentrifugeBlockEntity;
 import io.github.lounode.ae2cs.common.init.AECSMenus;
@@ -17,8 +19,8 @@ import net.neoforged.neoforge.fluids.FluidUtil;
 
 public class PulseCentrifugeMenu extends UpgradeableMenu<PulseCentrifugeBlockEntity> {
 
-    private static final String FILL_FLUID_INPUT_ACTION = "fill_fluid_input";
-    private static final String DRAIN_FLUID_OUTPUT_ACTION = "drain_fluid_output";
+    private static final ClientActionKey<Void> FILL_FLUID_INPUT_ACTION = new ClientActionKey<>("fill_fluid_input");
+    private static final ClientActionKey<Void> DRAIN_FLUID_OUTPUT_ACTION = new ClientActionKey<>("drain_fluid_output");
 
     @GuiSync(10)
     public int recipeProgress;

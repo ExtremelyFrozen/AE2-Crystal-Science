@@ -3,7 +3,7 @@
   "energy_cost": 8000,
   "input": {
     "count": 1,
-    "item": "minecraft:cobblestone"
+    "ingredient": "minecraft:cobblestone"
   },
   "result": {
     "count": 1,

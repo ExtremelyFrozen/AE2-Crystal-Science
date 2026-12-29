@@ -1,5 +1,7 @@
 package io.github.lounode.ae2cs.common.menu;
 
+
+import appeng.menu.guisync.ClientActionKey;
 import io.github.lounode.ae2cs.common.block.entity.ResonatingGrowthFactoryBlockEntity;
 import io.github.lounode.ae2cs.common.init.AECSMenus;
 import io.github.lounode.ae2cs.common.menu.slot.ResonatingStackingSlot;
@@ -18,7 +20,7 @@ public class ResonatingGrowthFactoryMenu extends ResonatingFactoryMenu<Resonatin
     // 按原图逐列定位；左右各四列之间比普通列距多留 1 像素。
     private static final int[] SLOT_COLUMNS = { 6, 27, 48, 69, 91, 112, 133, 154 };
     private static final int[] SLOT_ROWS = { 18, 36, 56, 74, 94, 112 };
-    private static final String CYCLE_GROWTH_STAGE = "cycle_growth_stage";
+    private static final ClientActionKey<Void> CYCLE_GROWTH_STAGE = new ClientActionKey<>("cycle_growth_stage");
 
     @GuiSync(10)
     public int growthStage = 3;

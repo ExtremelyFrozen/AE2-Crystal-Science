@@ -5,39 +5,46 @@ import io.github.lounode.ae2cs.common.init.AECSBlocks;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.renderer.block.model.ItemOverrides;
-import net.minecraft.client.renderer.block.model.ItemTransforms;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.core.Direction;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class CrystalGrowthAcceleratorRenderer implements BlockEntityRenderer<CrystalGrowthChamberBlockEntity> {
+public class CrystalGrowthAcceleratorRenderer implements BlockEntityRenderer<CrystalGrowthChamberBlockEntity, CrystalGrowthAcceleratorRenderer.State> {
 
     private static final float CENTER_CROP_START = 3.0f / 16.0f;
     private static final float CENTER_CROP_SIZE = 10.0f / 16.0f;
+    private static final int[] EMPTY_TINTS = new int[0];
 
     public CrystalGrowthAcceleratorRenderer(BlockEntityRendererProvider.Context context) {}
 
     @Override
-    public void render(@NotNull CrystalGrowthChamberBlockEntity be, float partialTick,
-                       @NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer,
-                       int packedLight, int packedOverlay) {
+    public State createRenderState() {
+        return new State();
+    }
+
+    @Override
+    public void extractRenderState(CrystalGrowthChamberBlockEntity be, State state, float partialTick,
+                                   Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
+        BlockEntityRenderer.super.extractRenderState(be, state, partialTick, cameraPosition, breakProgress);
+        state.blockState = null;
+        state.light = 0;
+
         if (be.getLevel() == null || !be.getBlockState().is(AECSBlocks.CRYSTAL_GROWTH_ACCELERATOR_BLOCK.get())) {
             return;
         }
@@ -47,99 +54,37 @@ public class CrystalGrowthAcceleratorRenderer implements BlockEntityRenderer<Cry
             return;
         }
 
-        int topLight = LevelRenderer.getLightColor(be.getLevel(), be.getBlockPos().above());
-        BlockState crystalState = block.defaultBlockState();
-        BakedModel crystalModel = Minecraft.getInstance().getBlockRenderer().getBlockModel(crystalState);
-        BakedModel topCroppedModel = new CenterCroppedTopModel(crystalModel);
-        VertexConsumer consumer = buffer.getBuffer(RenderType.solid());
+        state.light = LevelRenderer.getLightCoords(be.getLevel(), be.getBlockPos().above());
+        state.blockState = block.defaultBlockState();
+    }
+
+    @Override
+    public void submit(State state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
+        if (state.blockState == null) {
+            return;
+        }
+
+        var model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state.blockState);
+        List<BlockStateModelPart> parts = new ArrayList<>();
+        model.collectParts(RandomSource.create(42), parts);
 
         poseStack.pushPose();
         poseStack.translate(CENTER_CROP_START, 1.001f, CENTER_CROP_START);
         poseStack.scale(CENTER_CROP_SIZE, 0.002f, CENTER_CROP_SIZE);
-        Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(
-                poseStack.last(), consumer, crystalState, topCroppedModel,
-                1.0f, 1.0f, 1.0f, topLight, packedOverlay);
+        submitNodeCollector.submitBlockModel(
+                poseStack,
+                Sheets.cutoutBlockSheet(),
+                parts,
+                EMPTY_TINTS,
+                state.light,
+                OverlayTexture.NO_OVERLAY,
+                0);
         poseStack.popPose();
     }
 
-    /** Keeps only the crystal's UP face and remaps its UVs to the source texture center 10x10. */
-    private static final class CenterCroppedTopModel implements BakedModel {
+    public static final class State extends BlockEntityRenderState {
 
-        private final BakedModel parent;
-
-        private CenterCroppedTopModel(BakedModel parent) {
-            this.parent = parent;
-        }
-
-        @Override
-        public List<BakedQuad> getQuads(BlockState state, Direction side, RandomSource random) {
-            if (side != Direction.UP) {
-                return List.of();
-            }
-
-            List<BakedQuad> source = parent.getQuads(state, Direction.UP, random);
-            List<BakedQuad> result = new ArrayList<>(source.size());
-            for (BakedQuad quad : source) {
-                result.add(cropQuad(quad));
-            }
-            return result;
-        }
-
-        @Override
-        public boolean useAmbientOcclusion() {
-            return parent.useAmbientOcclusion();
-        }
-
-        @Override
-        public boolean isGui3d() {
-            return parent.isGui3d();
-        }
-
-        @Override
-        public boolean usesBlockLight() {
-            return parent.usesBlockLight();
-        }
-
-        @Override
-        public boolean isCustomRenderer() {
-            return parent.isCustomRenderer();
-        }
-
-        @Override
-        public TextureAtlasSprite getParticleIcon() {
-            return parent.getParticleIcon();
-        }
-
-        @Override
-        public ItemTransforms getTransforms() {
-            return parent.getTransforms();
-        }
-
-        @Override
-        public ItemOverrides getOverrides() {
-            return parent.getOverrides();
-        }
-
-        private static BakedQuad cropQuad(BakedQuad quad) {
-            int[] vertices = quad.getVertices().clone();
-            int uvOffset = DefaultVertexFormat.BLOCK.getOffset(DefaultVertexFormat.BLOCK.getElements().get(2)) / 4;
-            int stride = DefaultVertexFormat.BLOCK.getVertexSize() / 4;
-            TextureAtlasSprite sprite = quad.getSprite();
-
-            for (int vertex = 0; vertex < 4; vertex++) {
-                int index = vertex * stride + uvOffset;
-                float u = Float.intBitsToFloat(vertices[index]);
-                float v = Float.intBitsToFloat(vertices[index + 1]);
-                float localU = (u - sprite.getU0()) / (sprite.getU1() - sprite.getU0());
-                float localV = (v - sprite.getV0()) / (sprite.getV1() - sprite.getV0());
-                double croppedU = CENTER_CROP_START + localU * CENTER_CROP_SIZE;
-                double croppedV = CENTER_CROP_START + localV * CENTER_CROP_SIZE;
-                vertices[index] = Float.floatToRawIntBits(sprite.getU((float) croppedU));
-                vertices[index + 1] = Float.floatToRawIntBits(sprite.getV((float) croppedV));
-            }
-
-            return new BakedQuad(vertices, quad.getTintIndex(), quad.getDirection(), sprite,
-                    quad.isShade(), quad.hasAmbientOcclusion());
-        }
+        private @Nullable BlockState blockState;
+        private int light;
     }
 }

@@ -20,7 +20,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
@@ -52,26 +52,26 @@ public record MirroredPatternProviderTarget(GlobalPos pos, @Nullable Direction s
             (pos, side) -> new MirroredPatternProviderTarget(pos, side.orElse(null)));
 
     public static @Nullable MirroredPatternProviderTarget read(CompoundTag root) {
-        if (!root.contains(TAG_MIRROR, Tag.TAG_COMPOUND)) {
+        if (!root.contains(TAG_MIRROR)) {
             return null;
         }
 
-        CompoundTag tag = root.getCompound(TAG_MIRROR);
-        if (!tag.contains(TAG_DIMENSION, Tag.TAG_STRING)) {
+        CompoundTag tag = root.getCompound(TAG_MIRROR).orElse(null);
+        if (tag == null || !tag.contains(TAG_DIMENSION)) {
             return null;
         }
 
-        ResourceLocation dimId = ResourceLocation.tryParse(tag.getString(TAG_DIMENSION));
+        Identifier dimId = Identifier.tryParse(tag.getStringOr(TAG_DIMENSION, ""));
         if (dimId == null) {
             return null;
         }
 
         Direction readSide = null;
-        if (tag.getBoolean(TAG_HAS_SIDE)) {
-            if (!tag.contains(TAG_SIDE, Tag.TAG_INT)) {
+        if (tag.getBooleanOr(TAG_HAS_SIDE, false)) {
+            if (!tag.contains(TAG_SIDE)) {
                 return null;
             }
-            int sideId = tag.getInt(TAG_SIDE);
+            int sideId = tag.getIntOr(TAG_SIDE, -1);
             if (sideId < 0 || sideId >= Direction.values().length) {
                 return null;
             }
@@ -84,16 +84,19 @@ public record MirroredPatternProviderTarget(GlobalPos pos, @Nullable Direction s
     }
 
     private static Optional<BlockPos> readTargetPosition(CompoundTag tag) {
-        if (!tag.contains(TAG_POS, Tag.TAG_COMPOUND)) {
-            return NbtUtils.readBlockPos(tag, TAG_POS);
+        var compound = tag.getCompound(TAG_POS);
+        if (compound.isPresent()) {
+            CompoundTag pos = compound.get();
+            if (!pos.contains("X") || !pos.contains("Y") || !pos.contains("Z")) {
+                return Optional.empty();
+            }
+            return Optional.of(new BlockPos(pos.getIntOr("X", 0), pos.getIntOr("Y", 0), pos.getIntOr("Z", 0)));
         }
-
-        // Older saves may use a compound instead of the current three-element integer array.
-        CompoundTag pos = tag.getCompound(TAG_POS);
-        if (!pos.contains("X", Tag.TAG_INT) || !pos.contains("Y", Tag.TAG_INT) || !pos.contains("Z", Tag.TAG_INT)) {
-            return Optional.empty();
+        int[] arr = tag.getIntArray(TAG_POS).orElse(null);
+        if (arr != null && arr.length == 3) {
+            return Optional.of(new BlockPos(arr[0], arr[1], arr[2]));
         }
-        return Optional.of(new BlockPos(pos.getInt("X"), pos.getInt("Y"), pos.getInt("Z")));
+        return Optional.empty();
     }
 
     public static void write(@Nullable MirroredPatternProviderTarget target, CompoundTag root) {
@@ -103,8 +106,8 @@ public record MirroredPatternProviderTarget(GlobalPos pos, @Nullable Direction s
         }
 
         CompoundTag tag = new CompoundTag();
-        tag.putString(TAG_DIMENSION, target.pos.dimension().location().toString());
-        tag.put(TAG_POS, NbtUtils.writeBlockPos(target.pos.pos()));
+        tag.putString(TAG_DIMENSION, target.pos.dimension().identifier().toString());
+        tag.putIntArray(TAG_POS, new int[] { target.pos.pos().getX(), target.pos.pos().getY(), target.pos.pos().getZ() });
         tag.putBoolean(TAG_HAS_SIDE, target.side != null);
         if (target.side != null) {
             tag.putInt(TAG_SIDE, target.side.get3DDataValue());
@@ -113,7 +116,7 @@ public record MirroredPatternProviderTarget(GlobalPos pos, @Nullable Direction s
     }
 
     public void write(RegistryFriendlyByteBuf buf) {
-        buf.writeResourceLocation(pos.dimension().location());
+        buf.writeIdentifier(pos.dimension().identifier());
         buf.writeBlockPos(pos.pos());
         buf.writeBoolean(side != null);
         if (side != null) {
@@ -122,7 +125,7 @@ public record MirroredPatternProviderTarget(GlobalPos pos, @Nullable Direction s
     }
 
     public static MirroredPatternProviderTarget read(RegistryFriendlyByteBuf buf) {
-        ResourceKey<Level> dim = ResourceKey.create(Registries.DIMENSION, buf.readResourceLocation());
+        ResourceKey<Level> dim = ResourceKey.create(Registries.DIMENSION, buf.readIdentifier());
         var pos = buf.readBlockPos();
         Direction side = buf.readBoolean() ? buf.readEnum(Direction.class) : null;
         return new MirroredPatternProviderTarget(GlobalPos.of(dim, pos), side);

@@ -3,9 +3,12 @@ package io.github.lounode.ae2cs.api.util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
+
+import io.netty.buffer.ByteBuf;
 
 import java.util.Objects;
 
@@ -14,9 +17,11 @@ import java.util.Objects;
  */
 public record GlobalPosJson(String dimensionId, int x, int y, int z) {
 
+    public static final StreamCodec<ByteBuf, GlobalPosJson> STREAM_CODEC = GlobalPos.STREAM_CODEC.map(GlobalPosJson::from, GlobalPosJson::toGlobalPos);
+
     public static GlobalPosJson from(GlobalPos pos) {
         Objects.requireNonNull(pos, "pos");
-        String dim = pos.dimension().location().toString();
+        String dim = pos.dimension().identifier().toString();
         BlockPos bp = pos.pos();
         return new GlobalPosJson(dim, bp.getX(), bp.getY(), bp.getZ());
     }
@@ -26,7 +31,7 @@ public record GlobalPosJson(String dimensionId, int x, int y, int z) {
             throw new IllegalStateException("dimensionId is blank");
         }
 
-        ResourceLocation id = ResourceLocation.tryParse(dimensionId);
+        Identifier id = Identifier.tryParse(dimensionId);
         if (id == null) {
             throw new IllegalStateException("Invalid dimensionId: " + dimensionId);
         }

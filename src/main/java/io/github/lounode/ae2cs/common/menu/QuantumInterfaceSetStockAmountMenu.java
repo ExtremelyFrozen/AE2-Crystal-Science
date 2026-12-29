@@ -1,5 +1,9 @@
 package io.github.lounode.ae2cs.common.menu;
 
+
+
+import net.minecraft.network.codec.ByteBufCodecs;
+import appeng.menu.guisync.ClientActionKey;
 import io.github.lounode.ae2cs.common.init.AECSMenus;
 import io.github.lounode.ae2cs.common.me.logic.QuantumInterfaceLogicHost;
 
@@ -26,7 +30,7 @@ import java.util.Objects;
 // AE原版的SetStockAmountMenu的大数版本，备货数量使用64位长整型
 public class QuantumInterfaceSetStockAmountMenu extends AEBaseMenu implements ISubMenu {
 
-    public static final String ACTION_SET_STOCK_AMOUNT = "setStockAmount";
+    public static final ClientActionKey<Long> ACTION_SET_STOCK_AMOUNT = new ClientActionKey<>("setStockAmount");
 
     /**
      * This slot is used to synchronize a visual representation of what is to be stocked to the client.
@@ -50,7 +54,7 @@ public class QuantumInterfaceSetStockAmountMenu extends AEBaseMenu implements IS
 
     public QuantumInterfaceSetStockAmountMenu(int id, Inventory ip, QuantumInterfaceLogicHost host) {
         super(AECSMenus.QUANTUM_INTERFACE_SET_STOCK_AMOUNT_MENU.get(), id, ip, host);
-        registerClientAction(ACTION_SET_STOCK_AMOUNT, Long.class, this::confirm);
+        registerClientAction(ACTION_SET_STOCK_AMOUNT, ByteBufCodecs.LONG, this::confirm);
         this.host = host;
         this.stockedItem = new InaccessibleSlot(new AppEngInternalInventory(1), 0);
         this.addSlot(this.stockedItem, SlotSemantics.MACHINE_OUTPUT);

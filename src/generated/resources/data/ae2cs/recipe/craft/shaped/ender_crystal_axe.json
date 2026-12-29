@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": {
-      "item": "ae2cs:purified_ender_quartz"
-    },
-    "|": {
-      "tag": "c:rods/wooden"
-    }
+    "#": "ae2cs:purified_ender_quartz",
+    "|": "#c:rods/wooden"
   },
   "pattern": [
     "## ",
@@ -15,7 +11,6 @@
     " | "
   ],
   "result": {
-    "count": 1,
     "id": "ae2cs:ender_crystal_axe"
   }
 }

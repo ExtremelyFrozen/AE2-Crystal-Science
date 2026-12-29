@@ -25,6 +25,8 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 
 @EventBusSubscriber(modid = AECSConstants.MODID)
 public class AECSCapabilities {
@@ -50,7 +52,7 @@ public class AECSCapabilities {
         }
         for (BlockEntityType<?> beType : AECSBlockEntities.getAnnotatedWith(IEnergyStorage.class)) {
             event.registerBlockEntity(
-                    Capabilities.EnergyStorage.BLOCK,
+                    Capabilities.Energy.BLOCK,
                     beType,
                     (be, direction) -> {
                         if (be instanceof IMachineHost host && host.getMachineComponents().hasService(EnergyComponent.class)) {
@@ -61,18 +63,18 @@ public class AECSCapabilities {
         }
         for (BlockEntityType<?> beType : AECSBlockEntities.getAnnotatedWith(IItemHandler.class)) {
             event.registerBlockEntity(
-                    Capabilities.ItemHandler.BLOCK,
+                    Capabilities.Item.BLOCK,
                     beType,
                     (be, direction) -> {
                         if (be instanceof IMachineHost host && host.getMachineComponents().hasService(AppEngInvComponent.class)) {
                             if (host.getMachineComponents().hasService(SideConfigComponent.class)) {
                                 BaseInternalInventory inv = host.getMachineComponents().getService(SideConfigComponent.class).appEngInvForSide(direction);
                                 if (inv != null)
-                                    return inv.toItemHandler();
+                                    return inv.toResourceHandler();
                                 else
                                     return null;
                             } else {
-                                return host.getMachineComponents().getService(AppEngInvComponent.class).combined().toItemHandler();
+                                return host.getMachineComponents().getService(AppEngInvComponent.class).combined().toResourceHandler();
                             }
                         }
                         return null;
@@ -80,11 +82,12 @@ public class AECSCapabilities {
         }
         for (BlockEntityType<?> beType : AECSBlockEntities.getAnnotatedWith(IFluidHandler.class)) {
             event.registerBlockEntity(
-                    Capabilities.FluidHandler.BLOCK,
+                    Capabilities.Fluid.BLOCK,
                     beType,
                     (be, direction) -> {
-                        if (be instanceof MachineFluidHost host) return host.getFluidHandler();
-                        return be instanceof IFluidHandler handler ? handler : null;
+                        IFluidHandler handler = be instanceof MachineFluidHost host ? host.getFluidHandler()
+                                : be instanceof IFluidHandler h ? h : null;
+                        return handler == null ? null : new io.github.lounode.ae2cs.common.machine.LegacyFluidHandlerAdapter(handler);
                     });
         }
         for (BlockEntityType<?> beType : AECSBlockEntities.getAnnotatedWith(GenericInternalInventory.class)) {

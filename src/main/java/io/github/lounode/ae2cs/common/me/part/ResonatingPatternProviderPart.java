@@ -1,6 +1,5 @@
 package io.github.lounode.ae2cs.common.me.part;
 
-import io.github.lounode.ae2cs.AE2CrystalScience;
 import io.github.lounode.ae2cs.common.init.AECSMenus;
 import io.github.lounode.ae2cs.common.init.AECSParts;
 import io.github.lounode.ae2cs.common.me.logic.ResonatingPatternProviderHost;
@@ -8,21 +7,17 @@ import io.github.lounode.ae2cs.common.me.logic.ResonatingPatternProviderLogic;
 
 import appeng.api.AECapabilities;
 import appeng.api.parts.IPartItem;
-import appeng.api.parts.IPartModel;
 import appeng.api.parts.RegisterPartCapabilitiesEvent;
 import appeng.api.stacks.AEItemKey;
-import appeng.core.AppEng;
 import appeng.helpers.patternprovider.PatternProviderLogic;
-import appeng.items.parts.PartModels;
 import appeng.menu.ISubMenu;
 import appeng.menu.MenuOpener;
 import appeng.menu.locator.MenuHostLocator;
-import appeng.parts.PartModel;
 import appeng.parts.crafting.PatternProviderPart;
 import appeng.util.SettingsFrom;
 
 import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -32,35 +27,13 @@ import java.util.List;
 
 public class ResonatingPatternProviderPart extends PatternProviderPart implements ResonatingPatternProviderHost {
 
-    public static final ResourceLocation MODEL_BASE = AE2CrystalScience.makeId(
-            "part/resonating_pattern_provider/base");
 
-    @PartModels
-    public static final PartModel MODELS_OFF = new PartModel(MODEL_BASE,
-            AppEng.makeId("part/interface_off"));
 
-    @PartModels
-    public static final PartModel MODELS_ON = new PartModel(MODEL_BASE,
-            AppEng.makeId("part/interface_on"));
 
-    @PartModels
-    public static final PartModel MODELS_HAS_CHANNEL = new PartModel(MODEL_BASE,
-            AppEng.makeId("part/interface_has_channel"));
 
-    public static final ResourceLocation MODEL_EXTENDED = AE2CrystalScience.makeId(
-            "part/resonating_pattern_provider/extended");
 
-    @PartModels
-    public static final PartModel EXTENDED_MODELS_OFF = new PartModel(MODEL_EXTENDED,
-            AppEng.makeId("part/interface_off"));
 
-    @PartModels
-    public static final PartModel EXTENDED_MODELS_ON = new PartModel(MODEL_EXTENDED,
-            AppEng.makeId("part/interface_on"));
 
-    @PartModels
-    public static final PartModel EXTENDED_MODELS_HAS_CHANNEL = new PartModel(MODEL_EXTENDED,
-            AppEng.makeId("part/interface_has_channel"));
 
     public ResonatingPatternProviderPart(IPartItem<?> partItem) {
         super(partItem);
@@ -76,16 +49,6 @@ public class ResonatingPatternProviderPart extends PatternProviderPart implement
                 ResonatingPatternProviderPart.class);
     }
 
-    @Override
-    public IPartModel getStaticModels() {
-        if (this.isActive() && this.isPowered()) {
-            return isExtended() ? EXTENDED_MODELS_HAS_CHANNEL : MODELS_HAS_CHANNEL;
-        } else if (this.isPowered()) {
-            return isExtended() ? EXTENDED_MODELS_ON : MODELS_ON;
-        } else {
-            return isExtended() ? EXTENDED_MODELS_OFF : MODELS_OFF;
-        }
-    }
 
     @Override
     public boolean isExtended() {

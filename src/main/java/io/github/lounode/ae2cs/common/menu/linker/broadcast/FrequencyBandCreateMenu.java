@@ -8,6 +8,7 @@ import io.github.lounode.ae2cs.common.init.AECSMenus;
 
 import appeng.api.storage.ISubMenuHost;
 import appeng.menu.AEBaseMenu;
+import appeng.menu.guisync.ClientActionKey;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -17,7 +18,7 @@ import java.util.UUID;
 
 public class FrequencyBandCreateMenu extends AEBaseMenu implements CustomReturnableSubMenu {
 
-    private static final String CREATE_BAND_ACTION = "create_band";
+    private static final ClientActionKey<FrequencyBandCreateInfo> CREATE_BAND_ACTION = new ClientActionKey<>("create_band");
 
     private final EnderBroadcasterBlockEntity host;
 
@@ -25,7 +26,7 @@ public class FrequencyBandCreateMenu extends AEBaseMenu implements CustomReturna
         super(AECSMenus.FREQUENCY_BAND_CREATE_MENU.get(), id, playerInventory, host);
         this.host = host;
 
-        registerClientAction(CREATE_BAND_ACTION, FrequencyBandCreateInfo.class, this::createBand);
+        registerClientAction(CREATE_BAND_ACTION, FrequencyBandCreateInfo.STREAM_CODEC, this::createBand);
     }
 
     public void sendCreateBand(FrequencyBandCreateInfo info) {
@@ -40,18 +41,18 @@ public class FrequencyBandCreateMenu extends AEBaseMenu implements CustomReturna
         boolean allowedMemoryCardCopy = info.allowedMemoryCardCopy();
 
         if (name.isEmpty() || ownerId == null) {
-            getPlayer().displayClientMessage(Component.translatable("ae2cs.msg.band_create.no_name"), true);
+            getPlayer().sendOverlayMessage(Component.translatable("ae2cs.msg.band_create.no_name"));
             return;
         } ;
 
         if (FrequencyBandManager.isBandPresent(info.name())) {
-            getPlayer().displayClientMessage(Component.translatable("ae2cs.msg.band_create.band_present"), true);
+            getPlayer().sendOverlayMessage(Component.translatable("ae2cs.msg.band_create.band_present"));
             return;
         } ;
 
         if (FrequencyBandManager.tryCreateBand(name, password, ownerId, isPublic, allowedMemoryCardCopy) != null) {
             // 创建成功，关闭此菜单
-            getPlayer().displayClientMessage(Component.translatable("ae2cs.msg.band_create.success"), true);
+            getPlayer().sendOverlayMessage(Component.translatable("ae2cs.msg.band_create.success"));
             getHost().returnToMainMenu(getPlayer(), this);
         }
     }

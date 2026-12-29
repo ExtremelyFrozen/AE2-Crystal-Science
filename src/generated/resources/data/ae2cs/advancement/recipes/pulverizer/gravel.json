@@ -5,9 +5,6 @@
       "conditions": {
         "items": [
           {
-            "count": {
-              "min": 1
-            },
             "items": "minecraft:cobblestone"
           }
         ]

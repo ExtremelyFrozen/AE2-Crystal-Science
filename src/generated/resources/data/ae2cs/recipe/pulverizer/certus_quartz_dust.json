@@ -3,7 +3,7 @@
   "energy_cost": 8000,
   "input": {
     "count": 1,
-    "tag": "ae2:all_certus_quartz"
+    "ingredient": "#ae2:all_certus_quartz"
   },
   "result": {
     "count": 1,

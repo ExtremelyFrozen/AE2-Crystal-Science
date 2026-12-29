@@ -5,9 +5,6 @@
       "conditions": {
         "items": [
           {
-            "count": {
-              "min": 1
-            },
             "items": "ae2cs:resonating_entanglement_core"
           }
         ]
@@ -18,9 +15,6 @@
       "conditions": {
         "items": [
           {
-            "count": {
-              "min": 1
-            },
             "items": "ae2cs:crystal_growth_core"
           }
         ]
@@ -31,9 +25,6 @@
       "conditions": {
         "items": [
           {
-            "count": {
-              "min": 1
-            },
             "items": "ae2cs:purified_certus_quartz_crystal"
           }
         ]
@@ -44,9 +35,6 @@
       "conditions": {
         "items": [
           {
-            "count": {
-              "min": 1
-            },
             "items": "ae2cs:certus_quartz_seed"
           }
         ]
@@ -57,9 +45,6 @@
       "conditions": {
         "items": [
           {
-            "count": {
-              "min": 1
-            },
             "items": "ae2:quartz_block"
           }
         ]
@@ -70,9 +55,6 @@
       "conditions": {
         "items": [
           {
-            "count": {
-              "min": 1
-            },
             "items": "ae2cs:deepslate_charged_certus_quartz_ore"
           }
         ]

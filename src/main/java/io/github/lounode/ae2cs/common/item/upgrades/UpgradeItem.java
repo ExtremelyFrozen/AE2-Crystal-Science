@@ -10,6 +10,9 @@ import appeng.parts.AEBasePart;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -65,7 +68,7 @@ public class UpgradeItem extends Item {
                 level.setBlock(pos, newState, Block.UPDATE_ALL);
                 BlockEntity newBe = level.getBlockEntity(pos);
                 if (newBe != null) {
-                    newBe.loadWithComponents(originalData, level.registryAccess());
+                    newBe.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), originalData));
                     newBe.setChanged();
                 }
                 context.getItemInHand().shrink(1);
@@ -77,19 +80,20 @@ public class UpgradeItem extends Item {
                 if (part instanceof AEBasePart basePart &&
                         partReplaceInfo.containsKey(part.getPartItem())) {
                     Direction side = basePart.getSide();
-                    CompoundTag contents = new CompoundTag();
+                    TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
                     IPartItem<?> partItem = partReplaceInfo.get(part.getPartItem());
-                    part.writeToNBT(contents, level.registryAccess());
+                    part.writeToNBT(output);
+                    CompoundTag contents = output.buildResult();
                     IPart newPart = cable.replacePart(partItem, side, context.getPlayer(), null);
                     if (newPart != null) {
-                        newPart.readFromNBT(contents, level.registryAccess());
+                        newPart.readFromNBT(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), contents));
                         newPart.addToWorld();
                     }
                     context.getItemInHand().shrink(1);
                 } else {
                     return InteractionResult.PASS;
                 }
-                return InteractionResult.sidedSuccess(level.isClientSide);
+                return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
             }
         }
         return InteractionResult.PASS;

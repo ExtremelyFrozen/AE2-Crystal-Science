@@ -6,11 +6,16 @@ import io.github.lounode.ae2cs.common.recipe.crystal_growth.CrystalGrowthRecipe;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.critereon.InventoryChangeTrigger;
-import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.advancements.criterion.InventoryChangeTrigger;
+import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -51,11 +56,11 @@ public class CrystalGrowthRecipeBuilder implements RecipeBuilder {
     }
 
     public CrystalGrowthRecipeBuilder require(TagKey<Item> input) {
-        return require(Ingredient.of(input));
+        return require(ingredient(input));
     }
 
     public CrystalGrowthRecipeBuilder require(Ingredient input) {
-        if (input != null && !input.isEmpty()) {
+        if (input != null) {
             ingredient = input;
         }
         return this;
@@ -91,13 +96,22 @@ public class CrystalGrowthRecipeBuilder implements RecipeBuilder {
         return this;
     }
 
-    @Override
+    private static Ingredient ingredient(TagKey<Item> tag) {
+        return Ingredient.of(net.minecraft.core.HolderSet.emptyNamed(BuiltInRegistries.ITEM, tag));
+    }
+
     public @NotNull Item getResult() {
         return result.getItem();
     }
 
     @Override
-    public void save(@NotNull RecipeOutput output, @NotNull ResourceLocation id) {
+    public @NotNull ResourceKey<Recipe<?>> defaultId() {
+        return ResourceKey.create(Registries.RECIPE, AE2CrystalScience.makeId("crystal_growth/" + BuiltInRegistries.ITEM.getKey(getResult()).getPath()));
+    }
+
+    @Override
+    public void save(@NotNull RecipeOutput output, @NotNull ResourceKey<Recipe<?>> id) {
+        Identifier recipeId = id.identifier();
         if (ingredient == null) {
             throw new IllegalStateException("CrystalGrowthRecipe requires one input: " + id);
         }
@@ -106,24 +120,23 @@ public class CrystalGrowthRecipeBuilder implements RecipeBuilder {
                 .rewards(AdvancementRewards.Builder.recipe(id))
                 .requirements(AdvancementRequirements.Strategy.OR);
         if (criteria.isEmpty()) {
-            ItemStack[] matchingStacks = ingredient.getItems();
-            Item unlockItem = matchingStacks.length > 0 ? matchingStacks[0].getItem() : getResult();
+            Item unlockItem = ingredient.items().map(holder -> holder.value()).findFirst().orElse(getResult());
             advancement.addCriterion("has_input", InventoryChangeTrigger.TriggerInstance.hasItems(unlockItem));
         } else {
             criteria.forEach(advancement::addCriterion);
         }
 
         CrystalGrowthRecipe recipe = new CrystalGrowthRecipe(ingredient, result, ticks, stages, priority);
-        output.accept(id, recipe, advancement.build(id.withPrefix("recipes/")));
+        output.accept(id, recipe, advancement.build(recipeId.withPrefix("recipes/")));
     }
 
     @Override
     public void save(@NotNull RecipeOutput output, @NotNull String id) {
-        save(output, AE2CrystalScience.parseOrMakeId(id));
+        save(output, ResourceKey.create(Registries.RECIPE, AE2CrystalScience.parseOrMakeId(id)));
     }
 
     @Override
     public void save(@NotNull RecipeOutput output) {
-        save(output, AE2CrystalScience.makeId("crystal_growth/" + RecipeBuilder.getDefaultRecipeId(getResult()).getPath()));
+        save(output, ResourceKey.create(Registries.RECIPE, AE2CrystalScience.makeId("crystal_growth/" + BuiltInRegistries.ITEM.getKey(getResult()).getPath())));
     }
 }

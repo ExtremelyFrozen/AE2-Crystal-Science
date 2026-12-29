@@ -4,27 +4,27 @@
   "inputs": [
     {
       "count": 64,
-      "item": "ae2cs:resonating_entanglement_core"
+      "ingredient": "ae2cs:resonating_entanglement_core"
     },
     {
       "count": 64,
-      "item": "ae2cs:crystal_growth_core"
+      "ingredient": "ae2cs:crystal_growth_core"
     },
     {
       "count": 128,
-      "item": "ae2cs:purified_fluix_crystal"
+      "ingredient": "ae2cs:purified_fluix_crystal"
     },
     {
       "count": 128,
-      "item": "ae2cs:fluix_crystal_seed"
+      "ingredient": "ae2cs:fluix_crystal_seed"
     },
     {
       "count": 128,
-      "item": "ae2:fluix_block"
+      "ingredient": "ae2:fluix_block"
     },
     {
       "count": 1,
-      "item": "ae2cs:deepslate_charged_certus_quartz_ore"
+      "ingredient": "ae2cs:deepslate_charged_certus_quartz_ore"
     }
   ],
   "result": {

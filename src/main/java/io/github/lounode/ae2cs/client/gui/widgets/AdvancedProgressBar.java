@@ -7,7 +7,8 @@ import appeng.client.gui.widgets.ITooltip;
 import appeng.core.localization.GuiText;
 import appeng.menu.interfaces.IProgressProvider;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.renderer.Rect2i;
@@ -63,7 +64,7 @@ public class AdvancedProgressBar extends AbstractWidget implements ITooltip {
     }
 
     @Override
-    public void renderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractWidgetRenderState(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
         if (!this.visible) return;
 
         if (this.baseBlitter != null) {
@@ -223,7 +224,7 @@ public class AdvancedProgressBar extends AbstractWidget implements ITooltip {
         return (int) Math.round(maxVal * t);
     }
 
-    private void blitSub(GuiGraphics g,
+    private void blitSub(GuiGraphicsExtractor g,
                          int srcX, int srcY, int srcW, int srcH,
                          int destX, int destY) {
         if (srcW <= 0 || srcH <= 0) return;
@@ -240,12 +241,12 @@ public class AdvancedProgressBar extends AbstractWidget implements ITooltip {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0 && this.active && this.visible && this.isMouseOver(mouseX, mouseY) && this.clickHandler != null) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (event.button() == 0 && this.active && this.visible && this.isMouseOver(event.x(), event.y()) && this.clickHandler != null) {
             this.clickHandler.run();
             return true;
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override

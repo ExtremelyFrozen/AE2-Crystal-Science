@@ -21,6 +21,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.MinecraftServer;
@@ -688,8 +690,8 @@ public class EnderBroadcasterBlockEntity extends AENetworkedComponentBlockEntity
     // ---------------- NBT ----------------
 
     @Override
-    public void saveAdditional(CompoundTag data, HolderLookup.Provider registries) {
-        super.saveAdditional(data, registries);
+    public void saveAdditional(ValueOutput data) {
+        super.saveAdditional(data);
         data.putString("band_id", bandId);
         data.putString("connection_type", connectionType.name());
         data.putBoolean("enabled_custom_channel", enabledCustomChannel);
@@ -698,16 +700,16 @@ public class EnderBroadcasterBlockEntity extends AENetworkedComponentBlockEntity
     }
 
     @Override
-    public void loadTag(CompoundTag data, HolderLookup.Provider registries) {
-        super.loadTag(data, registries);
-        bandId = data.getString("band_id");
+    public void loadTag(ValueInput data) {
+        super.loadTag(data);
+        bandId = data.getStringOr("band_id", "");
 
-        String t = data.getString("connection_type");
+        String t = data.getStringOr("connection_type", "");
         connectionType = t.isEmpty() ? ConnectionType.NO_CONNECTION : ConnectionType.valueOf(t);
 
-        enabledCustomChannel = data.getBoolean("enabled_custom_channel");
-        customMaxChannels = data.getInt("custom_max_channels");
-        this.expectedChannels = data.contains("expected_channels") ? Math.max(UNLIMITED_CHANNELS, data.getInt("expected_channels")) : DEFAULT_EXPECTED_CHANNELS;
+        enabledCustomChannel = data.getBooleanOr("enabled_custom_channel", false);
+        customMaxChannels = data.getIntOr("custom_max_channels", 0);
+        this.expectedChannels = data.getInt("expected_channels").map(v -> Math.max(UNLIMITED_CHANNELS, v)).orElse(DEFAULT_EXPECTED_CHANNELS);
     }
 
     @Override

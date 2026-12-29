@@ -12,15 +12,17 @@ import io.github.lounode.ae2cs.datagen.builder.recipe.CrystalPulverizerRecipeBui
 import io.github.lounode.ae2cs.datagen.builder.recipe.PulseCentrifugeRecipeBuilder;
 
 import appeng.core.definitions.AEItems;
-import appeng.datagen.providers.tags.ConventionTags;
+import appeng.core.ConventionTags;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.data.recipes.RecipeProvider;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.common.Tags;
 
 import cn.dancingsnow.neoecoae.recipe.IntegratedWorkingStationRecipe;
@@ -28,21 +30,21 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.CompletableFuture;
 
+import static net.neoforged.neoforge.common.conditions.NeoForgeConditions.modLoaded;
+
 public class AECSCompatNeoECORecipeProvider extends AECSRecipeProvider {
 
-    public AECSCompatNeoECORecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-        super(output, registries);
+    public AECSCompatNeoECORecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
+        super(registries, output);
     }
 
-    @Override
-    public @NotNull String getName() {
-        return "AECS NeoECO Compat Recipes";
-    }
+    
 
     @Override
-    protected void buildRecipes(@NotNull RecipeOutput originalOut, HolderLookup.@NotNull Provider registries) {
+    protected void buildRecipes() {
+        var recipeOutput = this.output;
+        var originalOut = recipeOutput;
         var compatOut = originalOut.withConditions(modLoaded(AECSConstants.NEOECOAE_ID));
-        super.buildRecipes(compatOut, registries);
 
         pack2x2(compatOut, RecipeCategory.MISC, AECSItems.PURE_ENERGIZED_CERTUS_QUARTZ_CRYSTAL,
                 externalItem("energized_crystal_block"));
@@ -125,6 +127,22 @@ public class AECSCompatNeoECORecipeProvider extends AECSRecipeProvider {
     }
 
     private static Item externalItem(String path) {
-        return BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(AECSConstants.NEOECOAE_ID, path));
+        return BuiltInRegistries.ITEM.get(Identifier.fromNamespaceAndPath(AECSConstants.NEOECOAE_ID, path)).map(holder -> holder.value()).orElse(Items.AIR);
+    }
+
+    public static class Runner extends RecipeProvider.Runner {
+        public Runner(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+            super(output, lookupProvider);
+        }
+
+        @Override
+        protected RecipeProvider createRecipeProvider(HolderLookup.Provider provider, RecipeOutput output) {
+            return new AECSCompatNeoECORecipeProvider(provider, output);
+        }
+
+        @Override
+        public String getName() {
+            return "AECS NeoECO Compat Recipes";
+        }
     }
 }

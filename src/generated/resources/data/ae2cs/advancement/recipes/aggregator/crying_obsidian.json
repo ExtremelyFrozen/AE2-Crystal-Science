@@ -5,9 +5,6 @@
       "conditions": {
         "items": [
           {
-            "count": {
-              "min": 1
-            },
             "items": "minecraft:obsidian"
           }
         ]
@@ -18,9 +15,6 @@
       "conditions": {
         "items": [
           {
-            "count": {
-              "min": 1
-            },
             "items": "minecraft:amethyst_shard"
           }
         ]

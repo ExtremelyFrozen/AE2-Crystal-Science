@@ -1,10 +1,4 @@
 {
-  "neoforge:conditions": [
-    {
-      "type": "neoforge:item_exists",
-      "item": "appflux:redstone_crystal"
-    }
-  ],
   "type": "minecraft:block",
   "pools": [
     {
@@ -54,7 +48,7 @@
                   "function": "minecraft:explosion_decay"
                 }
               ],
-              "name": "appflux:redstone_crystal"
+              "name": "ae2cs:purified_redstone_crystal"
             }
           ]
         }

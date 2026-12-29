@@ -1,5 +1,7 @@
 package io.github.lounode.ae2cs.common.me.crafting;
 
+
+import com.mojang.serialization.MapCodec;
 import appeng.api.stacks.GenericStack;
 import appeng.core.definitions.AEItems;
 
@@ -43,7 +45,7 @@ public record EncodedResonatingPattern(
             GlobalPos.CODEC.fieldOf("pos").forGetter(Target::pos),
             Direction.CODEC.fieldOf("face").forGetter(Target::face)).apply(b, Target::new));
 
-    public static final Codec<Optional<Target>> OPTIONAL_TARGET_CODEC = Codec.either(TARGET_CODEC, Codec.unit(Unit.INSTANCE))
+    public static final Codec<Optional<Target>> OPTIONAL_TARGET_CODEC = Codec.either(TARGET_CODEC, MapCodec.unitCodec(Unit.INSTANCE))
             .xmap(
                     e -> e.left().map(Optional::of).orElse(Optional.empty()),
                     opt -> opt.<Either<Target, Unit>>map(

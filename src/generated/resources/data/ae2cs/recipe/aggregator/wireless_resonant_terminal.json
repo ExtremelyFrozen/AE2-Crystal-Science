@@ -3,15 +3,15 @@
   "energy_cost": 512000,
   "input_a": {
     "count": 1,
-    "item": "ae2:dense_energy_cell"
+    "ingredient": "ae2:dense_energy_cell"
   },
   "input_b": {
     "count": 1,
-    "item": "ae2cs:resonating_processor"
+    "ingredient": "ae2cs:resonating_processor"
   },
   "input_c": {
     "count": 1,
-    "item": "ae2cs:resonant_template_coding_terminal_part"
+    "ingredient": "ae2cs:resonant_template_coding_terminal_part"
   },
   "result": {
     "count": 1,

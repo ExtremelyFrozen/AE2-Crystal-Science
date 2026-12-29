@@ -3,7 +3,7 @@
   "energy_cost": 16000,
   "input": {
     "count": 1,
-    "item": "ae2cs:deepslate_certus_quartz_ore"
+    "ingredient": "ae2cs:deepslate_certus_quartz_ore"
   },
   "results": [
     {

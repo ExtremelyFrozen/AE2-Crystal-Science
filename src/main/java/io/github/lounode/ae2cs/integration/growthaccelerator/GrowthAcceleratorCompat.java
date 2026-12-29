@@ -3,7 +3,7 @@ package io.github.lounode.ae2cs.integration.growthaccelerator;
 import appeng.core.definitions.AEBlocks;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
@@ -20,15 +20,15 @@ public final class GrowthAcceleratorCompat {
 
     private static final int AE2_GROWTH_ACCELERATOR_VALUE = 1;
 
-    private static final ResourceLocation BOOSTED_GROWTH_ACCELERATOR = ResourceLocation.fromNamespaceAndPath(
+    private static final Identifier BOOSTED_GROWTH_ACCELERATOR = Identifier.fromNamespaceAndPath(
             "growthacceleratortiers", "boosted_growth_accelerator");
 
-    private static final Map<ResourceLocation, Integer> EXTERNAL_GROWTH_VALUES = Map.ofEntries(
-            Map.entry(ResourceLocation.fromNamespaceAndPath("ae2growthtiers", "advanced_growth_accelerator"), 2),
-            Map.entry(ResourceLocation.fromNamespaceAndPath("ae2growthtiers", "elite_growth_accelerator"), 4),
-            Map.entry(ResourceLocation.fromNamespaceAndPath("ae2growthtiers", "ultimate_growth_accelerator"), 8),
-            Map.entry(ResourceLocation.fromNamespaceAndPath("ae2growthtiers", "quantum_growth_accelerator"), 16),
-            Map.entry(ResourceLocation.fromNamespaceAndPath("growthacceleratortiers", "cranked_growth_accelerator"), 8),
+    private static final Map<Identifier, Integer> EXTERNAL_GROWTH_VALUES = Map.ofEntries(
+            Map.entry(Identifier.fromNamespaceAndPath("ae2growthtiers", "advanced_growth_accelerator"), 2),
+            Map.entry(Identifier.fromNamespaceAndPath("ae2growthtiers", "elite_growth_accelerator"), 4),
+            Map.entry(Identifier.fromNamespaceAndPath("ae2growthtiers", "ultimate_growth_accelerator"), 8),
+            Map.entry(Identifier.fromNamespaceAndPath("ae2growthtiers", "quantum_growth_accelerator"), 16),
+            Map.entry(Identifier.fromNamespaceAndPath("growthacceleratortiers", "cranked_growth_accelerator"), 8),
             Map.entry(BOOSTED_GROWTH_ACCELERATOR, 8));
 
     private GrowthAcceleratorCompat() {}

@@ -2,12 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "ae2cs:quartz_oscillator_clock_part"
-    }
+    "ae2cs:quartz_oscillator_clock_part"
   ],
   "result": {
-    "count": 1,
     "id": "ae2cs:quartz_oscillator_clock"
   }
 }

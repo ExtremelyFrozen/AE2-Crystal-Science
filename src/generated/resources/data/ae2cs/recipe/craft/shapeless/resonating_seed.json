@@ -2,21 +2,12 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "tag": "c:dusts/resonating"
-    },
-    {
-      "tag": "c:dusts/fluix"
-    },
-    {
-      "tag": "c:dusts/sky_stone"
-    },
-    {
-      "tag": "c:dusts/redstone"
-    }
+    "#c:dusts/resonating",
+    "#c:dusts/fluix",
+    "#c:dusts/sky_stone",
+    "#c:dusts/redstone"
   ],
   "result": {
-    "count": 1,
     "id": "ae2cs:resonating_seed"
   }
 }

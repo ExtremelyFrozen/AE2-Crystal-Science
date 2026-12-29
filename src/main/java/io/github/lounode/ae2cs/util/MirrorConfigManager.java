@@ -5,8 +5,8 @@ import io.github.lounode.ae2cs.common.me.logic.MirrorPatternProviderLogic;
 import appeng.api.config.Setting;
 import appeng.api.util.IConfigManager;
 
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 import java.util.HashSet;
 import java.util.Map;
@@ -49,13 +49,13 @@ public class MirrorConfigManager implements IConfigManager {
     }
 
     @Override
-    public void writeToNBT(CompoundTag destination, HolderLookup.Provider registries) {
-        this.delegate.writeToNBT(destination, registries);
+    public void writeToNBT(ValueOutput destination) {
+        this.delegate.writeToNBT(destination);
     }
 
     @Override
-    public boolean readFromNBT(CompoundTag src, HolderLookup.Provider registries) {
-        return this.delegate.readFromNBT(src, registries);
+    public boolean readFromNBT(ValueInput src) {
+        return this.delegate.readFromNBT(src);
     }
 
     @Override

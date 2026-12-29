@@ -35,6 +35,8 @@ import appeng.me.helpers.MachineSource;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 
@@ -396,17 +398,17 @@ public class MeteoritePatternProviderLogic extends PatternProviderLogic implemen
     }
 
     @Override
-    public void writeToNBT(CompoundTag tag, HolderLookup.Provider registries) {
-        super.writeToNBT(tag, registries);
-        upgrades.writeToNBT(tag, "upgrades", registries);
-        AEKeyHelper.writeKeyAmountMap(tag, "crafted_contents", craftedContents, registries);
+    public void writeToNBT(ValueOutput tag) {
+        super.writeToNBT(tag);
+        upgrades.writeToNBT(tag, "upgrades");
+        AEKeyHelper.writeKeyAmountMap(tag, "crafted_contents", craftedContents);
     }
 
     @Override
-    public void readFromNBT(CompoundTag tag, HolderLookup.Provider registries) {
-        super.readFromNBT(tag, registries);
-        upgrades.readFromNBT(tag, "upgrades", registries);
-        AEKeyHelper.readKeyAmountMap(tag, "crafted_contents", craftedContents, registries);
+    public void readFromNBT(ValueInput tag) {
+        super.readFromNBT(tag);
+        upgrades.readFromNBT(tag, "upgrades");
+        AEKeyHelper.readKeyAmountMap(tag, "crafted_contents", craftedContents);
         onUpgradesChange();
     }
 

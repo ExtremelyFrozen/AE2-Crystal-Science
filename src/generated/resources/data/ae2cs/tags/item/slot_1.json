@@ -20,34 +20,6 @@
     {
       "id": "#c:storage_blocks/entro",
       "required": false
-    },
-    {
-      "id": "appflux:charged_redstone_block",
-      "required": false
-    },
-    {
-      "id": "appgen:ember_block",
-      "required": false
-    },
-    {
-      "id": "ae2omnicells:ender_ingot_block",
-      "required": false
-    },
-    {
-      "id": "ae2omnicells:netherite_scrap_block",
-      "required": false
-    },
-    {
-      "id": "ae2omnicells:singularity_block",
-      "required": false
-    },
-    {
-      "id": "data_energistics:data_crystal_block",
-      "required": false
-    },
-    {
-      "id": "neoecoae:energized_superconductive_block",
-      "required": false
     }
   ]
 }

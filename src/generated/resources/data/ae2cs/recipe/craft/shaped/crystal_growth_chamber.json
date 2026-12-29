@@ -2,21 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "a": {
-      "item": "ae2:growth_accelerator"
-    },
-    "b": {
-      "tag": "ae2:glass_cable"
-    },
-    "c": {
-      "item": "ae2:quartz_vibrant_glass"
-    },
-    "d": {
-      "item": "ae2cs:resonating_processor"
-    },
-    "e": {
-      "item": "ae2cs:crystal_growth_core"
-    }
+    "a": "ae2:growth_accelerator",
+    "b": "#ae2:glass_cable",
+    "c": "ae2:quartz_vibrant_glass",
+    "d": "ae2cs:resonating_processor",
+    "e": "ae2cs:crystal_growth_core"
   },
   "pattern": [
     "aba",
@@ -24,7 +14,6 @@
     "aea"
   ],
   "result": {
-    "count": 1,
     "id": "ae2cs:crystal_growth_chamber"
   }
 }

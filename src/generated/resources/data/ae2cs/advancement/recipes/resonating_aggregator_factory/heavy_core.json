@@ -5,9 +5,6 @@
       "conditions": {
         "items": [
           {
-            "count": {
-              "min": 1
-            },
             "items": "minecraft:nether_star"
           }
         ]
@@ -18,9 +15,6 @@
       "conditions": {
         "items": [
           {
-            "count": {
-              "min": 1
-            },
             "items": "minecraft:heart_of_the_sea"
           }
         ]
@@ -31,9 +25,6 @@
       "conditions": {
         "items": [
           {
-            "count": {
-              "min": 1
-            },
             "items": "minecraft:ancient_debris"
           }
         ]
@@ -44,9 +35,6 @@
       "conditions": {
         "items": [
           {
-            "count": {
-              "min": 1
-            },
             "items": "minecraft:wind_charge"
           }
         ]
@@ -57,9 +45,6 @@
       "conditions": {
         "items": [
           {
-            "count": {
-              "min": 1
-            },
             "items": "minecraft:anvil"
           }
         ]

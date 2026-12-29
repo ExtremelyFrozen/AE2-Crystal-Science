@@ -6,7 +6,7 @@ import appeng.menu.SlotSemantics;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.recipe.transfer.IRecipeTransferInfo;
 
 import java.util.ArrayList;
@@ -17,9 +17,9 @@ public class MachineRecipeTransferInfo<C extends AEBaseMenu, R> implements IReci
 
     private final Class<? extends C> menuClass;
     private final MenuType<C> menuType;
-    private final RecipeType<R> recipeType;
+    private final IRecipeType<R> recipeType;
 
-    public MachineRecipeTransferInfo(Class<? extends C> menuClass, MenuType<C> menuType, RecipeType<R> recipeType) {
+    public MachineRecipeTransferInfo(Class<? extends C> menuClass, MenuType<C> menuType, IRecipeType<R> recipeType) {
         this.menuClass = menuClass;
         this.menuType = menuType;
         this.recipeType = recipeType;
@@ -36,7 +36,7 @@ public class MachineRecipeTransferInfo<C extends AEBaseMenu, R> implements IReci
     }
 
     @Override
-    public RecipeType<R> getRecipeType() {
+    public IRecipeType<R> getRecipeType() {
         return recipeType;
     }
 

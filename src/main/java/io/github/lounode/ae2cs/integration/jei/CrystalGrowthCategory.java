@@ -8,8 +8,8 @@ import io.github.lounode.ae2cs.common.recipe.crystal_growth.CrystalGrowthRecipe;
 
 import appeng.menu.interfaces.IProgressProvider;
 
-import net.minecraft.Util;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.util.Util;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
@@ -20,16 +20,18 @@ import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IJeiHelpers;
 import mezz.jei.api.recipe.IFocusGroup;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeHolderType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
 
+import net.minecraft.world.item.ItemStack;
 public class CrystalGrowthCategory implements IRecipeCategory<RecipeHolder<CrystalGrowthRecipe>> {
 
-    public static final RecipeType<RecipeHolder<CrystalGrowthRecipe>> RECIPE_TYPE = RecipeType.createRecipeHolderType(
+    public static final IRecipeType<RecipeHolder<CrystalGrowthRecipe>> RECIPE_TYPE = IRecipeHolderType.create(
             AE2CrystalScience.makeId("crystal_growth"));
 
     private static final int ANIM_DURATION_MS = 3_000;
@@ -65,7 +67,7 @@ public class CrystalGrowthCategory implements IRecipeCategory<RecipeHolder<Cryst
     }
 
     @Override
-    public @NotNull RecipeType<RecipeHolder<CrystalGrowthRecipe>> getRecipeType() {
+    public @NotNull IRecipeType<RecipeHolder<CrystalGrowthRecipe>> getRecipeType() {
         return RECIPE_TYPE;
     }
 
@@ -81,10 +83,10 @@ public class CrystalGrowthCategory implements IRecipeCategory<RecipeHolder<Cryst
 
     @Override
     public void draw(@NotNull RecipeHolder<CrystalGrowthRecipe> recipe, @NotNull IRecipeSlotsView recipeSlotsView,
-                     @NotNull GuiGraphics guiGraphics, double mouseX, double mouseY) {
+                     @NotNull GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
         IRecipeCategory.super.draw(recipe, recipeSlotsView, guiGraphics, mouseX, mouseY);
         background.draw(guiGraphics);
-        energyRateBar.renderWidget(guiGraphics, (int) mouseX, (int) mouseY, 0.0f);
+        energyRateBar.extractWidgetRenderState(guiGraphics, (int) mouseX, (int) mouseY, 0.0f);
     }
 
     private int getAnimMsInCycle() {
@@ -112,7 +114,7 @@ public class CrystalGrowthCategory implements IRecipeCategory<RecipeHolder<Cryst
         CrystalGrowthRecipe recipe = holder.value();
         int xIn = 39;
         int yIn = 22;
-        builder.addInputSlot(xIn, yIn).addItemStacks(Arrays.asList(recipe.ingredient().getItems()));
+        builder.addInputSlot(xIn, yIn).addItemStacks(recipe.ingredient().items().map(h -> new ItemStack(h.value())).toList());
 
         int xOut = 107;
         int yOut = yIn;

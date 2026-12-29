@@ -3,6 +3,7 @@ package io.github.lounode.ae2cs.common.init.client;
 import io.github.lounode.ae2cs.api.ids.AECSConstants;
 
 import net.minecraft.client.KeyMapping;
+import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -17,7 +18,7 @@ public class AECSKeyMappings {
             "key.ae2cs.toggle_resonant_template_coding_slot_mode",
             InputConstants.Type.KEYSYM,
             InputConstants.UNKNOWN.getValue(),
-            "key.categories.ae2cs");
+            KeyMapping.Category.register(Identifier.fromNamespaceAndPath(AECSConstants.MODID, "main")));
 
     @SubscribeEvent
     public static void registerKeyMappings(RegisterKeyMappingsEvent event) {

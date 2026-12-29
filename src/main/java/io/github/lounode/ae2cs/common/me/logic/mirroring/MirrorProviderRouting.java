@@ -6,8 +6,8 @@ import appeng.api.stacks.GenericStack;
 import appeng.api.util.IConfigManager;
 import appeng.helpers.patternprovider.PatternProviderReturnInventory;
 
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.item.ItemStack;
 
 import org.jetbrains.annotations.Nullable;
@@ -51,10 +51,10 @@ public interface MirrorProviderRouting extends ICraftingProvider {
     void updateRedstoneState();
 
     /** 将发料队列、逐原料方向、返回库存和锁写入宿主的供应器 NBT。 */
-    void writeToNBT(CompoundTag tag, HolderLookup.Provider registries);
+    void writeToNBT(ValueOutput tag);
 
     /** 在节点创建前读取同一格式的运行状态；兼容普通供应器已有的公共 NBT 字段。 */
-    void readFromNBT(CompoundTag tag, HolderLookup.Provider registries);
+    void readFromNBT(ValueInput tag);
 
     /** 拆除时收集镜像实际持有的物品；不会掉落主源的样板。 */
     void addDrops(List<ItemStack> drops);

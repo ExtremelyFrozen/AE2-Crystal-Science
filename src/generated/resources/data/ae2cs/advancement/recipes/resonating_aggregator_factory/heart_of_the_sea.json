@@ -5,9 +5,6 @@
       "conditions": {
         "items": [
           {
-            "count": {
-              "min": 1
-            },
             "items": "minecraft:prismarine_bricks"
           }
         ]
@@ -18,9 +15,6 @@
       "conditions": {
         "items": [
           {
-            "count": {
-              "min": 1
-            },
             "items": "minecraft:nautilus_shell"
           }
         ]
@@ -31,9 +25,6 @@
       "conditions": {
         "items": [
           {
-            "count": {
-              "min": 1
-            },
             "items": "minecraft:dark_prismarine"
           }
         ]
@@ -44,9 +35,6 @@
       "conditions": {
         "items": [
           {
-            "count": {
-              "min": 1
-            },
             "items": "minecraft:prismarine_shard"
           }
         ]
@@ -57,9 +45,6 @@
       "conditions": {
         "items": [
           {
-            "count": {
-              "min": 1
-            },
             "items": "minecraft:turtle_egg"
           }
         ]
@@ -70,9 +55,6 @@
       "conditions": {
         "items": [
           {
-            "count": {
-              "min": 1
-            },
             "items": "minecraft:prismarine_crystals"
           }
         ]
@@ -83,9 +65,6 @@
       "conditions": {
         "items": [
           {
-            "count": {
-              "min": 1
-            },
             "items": "minecraft:prismarine"
           }
         ]
@@ -96,9 +75,6 @@
       "conditions": {
         "items": [
           {
-            "count": {
-              "min": 1
-            },
             "items": "minecraft:ender_eye"
           }
         ]
@@ -109,9 +85,6 @@
       "conditions": {
         "items": [
           {
-            "count": {
-              "min": 1
-            },
             "items": "minecraft:sea_lantern"
           }
         ]

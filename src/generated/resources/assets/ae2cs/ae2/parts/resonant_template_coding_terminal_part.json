@@ -1,0 +1,17 @@
+{
+  "model": {
+    "type": "ae2:composite",
+    "models": [
+      {
+        "type": "ae2:model",
+        "model": "ae2cs:part/resonant_template_coding_terminal_base"
+      },
+      {
+        "type": "ae2:status_indicator",
+        "active": "ae2cs:part/resonant_template_coding_terminal_has_channel",
+        "powered": "ae2cs:part/resonant_template_coding_terminal_on",
+        "unpowered": "ae2cs:part/resonant_template_coding_terminal_off"
+      }
+    ]
+  }
+}

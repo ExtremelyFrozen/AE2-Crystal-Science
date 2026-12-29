@@ -19,9 +19,9 @@ import appeng.helpers.patternprovider.PatternProviderLogic;
 import appeng.helpers.patternprovider.PatternProviderLogicHost;
 import appeng.helpers.patternprovider.PatternProviderReturnInventory;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.ModList;
 
@@ -264,23 +264,25 @@ public class MirrorPatternProviderLogic extends PatternProviderLogic {
     }
 
     @Override
-    public void writeToNBT(CompoundTag tag, HolderLookup.Provider registries) {
+    public void writeToNBT(ValueOutput tag) {
         if (routing == null) {
-            super.writeToNBT(tag, registries);
+            super.writeToNBT(tag);
         } else {
-            routing.writeToNBT(tag, registries);
+            routing.writeToNBT(tag);
         }
-        MirroredPatternProviderTarget.write(mirrorTarget, tag);
+        if (mirrorTarget != null) {
+            tag.store("mirror_target", MirroredPatternProviderTarget.CODEC, mirrorTarget);
+        }
     }
 
     @Override
-    public void readFromNBT(CompoundTag tag, HolderLookup.Provider registries) {
-        this.mirrorTarget = MirroredPatternProviderTarget.read(tag);
+    public void readFromNBT(ValueInput tag) {
+        this.mirrorTarget = tag.read("mirror_target", MirroredPatternProviderTarget.CODEC).orElse(null);
         this.cachedTarget = new WeakReference<>(null);
         if (routing == null) {
-            super.readFromNBT(tag, registries);
+            super.readFromNBT(tag);
         } else {
-            routing.readFromNBT(tag, registries);
+            routing.readFromNBT(tag);
         }
         if (isMirroring()) {
             updatePatterns();

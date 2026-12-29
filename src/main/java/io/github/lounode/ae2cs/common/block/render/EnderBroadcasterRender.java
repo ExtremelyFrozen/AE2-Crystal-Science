@@ -4,48 +4,65 @@ import io.github.lounode.ae2cs.common.block.entity.EnderBroadcasterBlockEntity;
 import io.github.lounode.ae2cs.common.init.client.AECSAdditionalModels;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.resources.model.BakedModel;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.phys.Vec3;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-public class EnderBroadcasterRender implements BlockEntityRenderer<EnderBroadcasterBlockEntity> {
+public class EnderBroadcasterRender implements BlockEntityRenderer<EnderBroadcasterBlockEntity, EnderBroadcasterRender.State> {
 
     // 缓存参数，避免每帧重复生成
     private static final Map<String, AnimParams> PARAM_CACHE = new ConcurrentHashMap<>();
+    private static final int[] EMPTY_TINTS = new int[0];
 
     public EnderBroadcasterRender(BlockEntityRendererProvider.Context ctx) {}
 
     @Override
-    public void render(@NotNull EnderBroadcasterBlockEntity be, float partialTick, @NotNull PoseStack poseStack,
-                       @NotNull MultiBufferSource buffer, int packedLight, int packedOverlay) {
+    public State createRenderState() {
+        return new State();
+    }
+
+    @Override
+    public void extractRenderState(
+                                   EnderBroadcasterBlockEntity be,
+                                   State state,
+                                   float partialTick,
+                                   Vec3 cameraPosition,
+                                   ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
+        BlockEntityRenderer.super.extractRenderState(be, state, partialTick, cameraPosition, breakProgress);
+
+        state.coreModel = null;
+        state.scale = 1.0f;
+        state.rotation.identity();
+
         var level = be.getLevel();
         if (level == null) return;
 
         // 拿到核心的 baked model
-        BakedModel coreModel;
+        var modelManager = Minecraft.getInstance().getModelManager();
         if (be.isActiveForClient()) {
             if (be.isAsSenderForClient())
-                coreModel = Minecraft.getInstance().getModelManager().getModel(AECSAdditionalModels.BROADCASTER_SENDER_CORE_MODEL);
+                state.coreModel = modelManager.getStandaloneModel(AECSAdditionalModels.BROADCASTER_SENDER_CORE_MODEL);
             else
-                coreModel = Minecraft.getInstance().getModelManager().getModel(AECSAdditionalModels.BROADCASTER_RECEIVER_CORE_MODEL);
+                state.coreModel = modelManager.getStandaloneModel(AECSAdditionalModels.BROADCASTER_RECEIVER_CORE_MODEL);
         } else {
-            coreModel = Minecraft.getInstance().getModelManager().getModel(AECSAdditionalModels.BROADCASTER_OFF_CORE);
+            state.coreModel = modelManager.getStandaloneModel(AECSAdditionalModels.BROADCASTER_OFF_CORE);
         }
-
-        RenderType rt = RenderType.cutout();
-        VertexConsumer vc = buffer.getBuffer(rt);
 
         // 根据band name产生动画
         String name = be.getBandName();
@@ -81,28 +98,36 @@ public class EnderBroadcasterRender implements BlockEntityRenderer<EnderBroadcas
             q = slerp(new Quaternionf(p.qAB), new Quaternionf(), e); // 回到原始姿态
         }
 
+        state.scale = scale;
+        state.rotation.set(q);
+    }
+
+    @Override
+    public void submit(State state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
+        if (state.coreModel == null) {
+            return;
+        }
+
         // 围绕方块中心应用：缩放 + 旋转
         poseStack.pushPose();
         poseStack.translate(0.5, 0.5, 0.5);
 
         // 缩放
-        poseStack.scale(scale, scale, scale);
+        poseStack.scale(state.scale, state.scale, state.scale);
 
         // 旋转
-        poseStack.mulPose(q);
+        poseStack.mulPose(state.rotation);
 
         poseStack.translate(-0.5, -0.5, -0.5);
 
-        Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(
-                poseStack.last(),
-                vc,
-                be.getBlockState(),
-                coreModel,
-                1.0f, 1.0f, 1.0f,
-                packedLight,
-                packedOverlay,
-                ModelData.EMPTY,
-                rt);
+        submitNodeCollector.submitBlockModel(
+                poseStack,
+                Sheets.cutoutBlockSheet(),
+                List.of(state.coreModel),
+                EMPTY_TINTS,
+                state.lightCoords,
+                OverlayTexture.NO_OVERLAY,
+                0);
         poseStack.popPose();
     }
 
@@ -229,5 +254,12 @@ public class EnderBroadcasterRender implements BlockEntityRenderer<EnderBroadcas
             long m = (r >>> 1) % bound;
             return (int) m;
         }
+    }
+
+    public static final class State extends BlockEntityRenderState {
+
+        private BlockStateModelPart coreModel;
+        private float scale = 1.0f;
+        private final Quaternionf rotation = new Quaternionf();
     }
 }

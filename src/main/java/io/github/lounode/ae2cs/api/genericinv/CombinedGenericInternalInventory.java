@@ -1,6 +1,8 @@
 package io.github.lounode.ae2cs.api.genericinv;
 
 import appeng.api.behaviors.GenericInternalInventory;
+
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import appeng.api.config.Actionable;
 import appeng.api.stacks.AEKey;
 import appeng.api.stacks.AEKeyType;
@@ -227,6 +229,13 @@ public class CombinedGenericInternalInventory implements GenericInternalInventor
         return r < 0 ? Long.MAX_VALUE : r;
     }
 
+    @Override
+    public void updateSnapshots(TransactionContext transaction) {
+        for (GenericInternalInventory inv : delegates) {
+            if (inv != null) inv.updateSnapshots(transaction);
+        }
+    }
+
     // 当槽位/委托索引非法时使用的最小空库存，确保调用安全。
     private static final class EmptyInventory implements GenericInternalInventory {
 
@@ -306,5 +315,8 @@ public class CombinedGenericInternalInventory implements GenericInternalInventor
 
         @Override
         public void onChange() {}
+
+        @Override
+        public void updateSnapshots(TransactionContext transaction) {}
     }
 }

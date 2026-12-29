@@ -10,6 +10,7 @@ import appeng.core.definitions.AEItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
 
@@ -19,18 +20,15 @@ import java.util.concurrent.CompletableFuture;
 
 public class AECSEtcherRecipeProvider extends AECSRecipeProvider {
 
-    public AECSEtcherRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-        super(output, registries);
+    public AECSEtcherRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
+        super(registries, output);
     }
 
-    @Override
-    public @NotNull String getName() {
-        return "AECS Etcher Recipes";
-    }
+    
 
     @Override
-    protected void buildRecipes(@NotNull RecipeOutput recipeOutput, HolderLookup.@NotNull Provider registries) {
-        super.buildRecipes(recipeOutput, registries);
+    protected void buildRecipes() {
+        var recipeOutput = this.output;
 
         CircuitEtcherRecipeBuilder.etching(AECSItems.RESONATING_PROCESSOR, 36, 57600)
                 .require(AECSTags.Items.STORAGE_BLOCK_PURE_CRYSTAL_RESONATING_CRYSTAL, 4)
@@ -61,5 +59,21 @@ public class AECSEtcherRecipeProvider extends AECSRecipeProvider {
                 .require(Tags.Items.STORAGE_BLOCKS_REDSTONE, 4)
                 .require(AECSTags.Items.STORAGE_BLOCK_SILICON, 4)
                 .save(recipeOutput);
+    }
+
+    public static class Runner extends RecipeProvider.Runner {
+        public Runner(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+            super(output, lookupProvider);
+        }
+
+        @Override
+        protected RecipeProvider createRecipeProvider(HolderLookup.Provider provider, RecipeOutput output) {
+            return new AECSEtcherRecipeProvider(provider, output);
+        }
+
+        @Override
+        public String getName() {
+            return "AECS Etcher Recipes";
+        }
     }
 }

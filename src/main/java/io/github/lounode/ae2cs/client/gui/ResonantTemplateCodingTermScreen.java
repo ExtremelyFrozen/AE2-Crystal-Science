@@ -13,7 +13,7 @@ import appeng.api.stacks.GenericStack;
 import appeng.client.Point;
 import appeng.client.gui.AEBaseScreen;
 import appeng.client.gui.ICompositeWidget;
-import appeng.client.gui.Icon;
+import appeng.util.Icon;
 import appeng.client.gui.Tooltip;
 import appeng.client.gui.WidgetContainer;
 import appeng.client.gui.me.common.StackSizeRenderer;
@@ -40,7 +40,10 @@ import appeng.parts.encoding.EncodingMode;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.InputWithModifiers;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -51,19 +54,23 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SmithingTemplateItem;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.StonecutterRecipe;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
+import net.minecraft.world.item.crafting.display.SlotDisplayContext;
+import net.minecraft.world.item.crafting.display.StonecutterRecipeDisplay;
 import net.minecraft.world.level.Level;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.vertex.PoseStack;
 import de.mari_023.ae2wtlib.api.gui.ScrollingUpgradesPanel;
 import de.mari_023.ae2wtlib.api.terminal.IUniversalTerminalCapable;
 import de.mari_023.ae2wtlib.api.terminal.WTMenuHost;
@@ -105,9 +112,9 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
     private static final String STONECUTTING_VIRTUAL_MODE_PANEL_BACKGROUND_ID = "resonantStonecuttingVirtualModePanel";
     private static final String STONECUTTING_PULLED_MODE_PANEL_BACKGROUND_ID = "resonantStonecuttingPulledModePanel";
     private static final String ANVIL_PULLED_MODE_PANEL_BACKGROUND_ID = "resonantAnvilPulledModePanel";
-    private static final List<ResourceLocation> EMPTY_SMITHING_TEMPLATE_SLOT_ICONS = List.of(
-            ResourceLocation.withDefaultNamespace("item/empty_slot_smithing_template_armor_trim"),
-            ResourceLocation.withDefaultNamespace("item/empty_slot_smithing_template_netherite_upgrade"));
+    private static final List<Identifier> EMPTY_SMITHING_TEMPLATE_SLOT_ICONS = List.of(
+            Identifier.withDefaultNamespace("item/empty_slot_smithing_template_armor_trim"),
+            Identifier.withDefaultNamespace("item/empty_slot_smithing_template_netherite_upgrade"));
     private static final Component MISSING_SMITHING_TEMPLATE_TOOLTIP = Component.translatable("container.upgrade.missing_template_tooltip");
     private static final Blitter STONECUTTING_RECIPE_SLOT = Blitter.texture("guis/pattern_modes.png").src(124, 140, 20, 22);
     private static final Blitter STONECUTTING_RECIPE_SLOT_SELECTED = Blitter.texture("guis/pattern_modes.png").src(124, 162, 20, 22);
@@ -151,7 +158,7 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
                                             Component title, ScreenStyle style) {
         super(menu, playerInventory, title, style);
         if (menu.isWUT()) {
-            this.addToLeftToolbar(this.cycleTerminalButton());
+            this.addTerminalSelectionPanel(this.widgets);
         }
         this.upgradesPanel = menu.isWirelessTerminal() ? this.addUpgradePanel(this.widgets, menu) : null;
         if (menu.pullProcessingRecipeInputs && menu.pulledAnvilMode) {
@@ -271,7 +278,7 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
     }
 
     @Override
-    public void drawFG(GuiGraphics guiGraphics, int offsetX, int offsetY, int mouseX, int mouseY) {
+    public void drawFG(GuiGraphicsExtractor guiGraphics, int offsetX, int offsetY, int mouseX, int mouseY) {
         super.drawFG(guiGraphics, offsetX, offsetY, mouseX, mouseY);
         if (!isPulledAnvilModeSelected() || this.menu.getPulledAnvilResultSlot().getItem().isEmpty()) {
             return;
@@ -280,11 +287,12 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
         Component costText = this.menu.isPulledAnvilTooExpensive() ? Component.translatable("container.repair.expensive") : Component.translatable("container.repair.cost", this.menu.pulledAnvilCost);
         Rect2i bounds = getStyledWidgetBounds(ANVIL_COST_TEXT_ID);
         int color = shouldRenderPulledAnvilCostAsError() ? 0xFF6060 : 0x80FF20;
-        guiGraphics.drawString(this.font, costText, bounds.getX(), bounds.getY(), color, true);
+        guiGraphics.text(this.font, costText, bounds.getX(), bounds.getY(), color, true);
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        int button = event.button();
         if (this.menu.usesNetworkBlankPatternProxy() && (button == 0 || button == 1)) {
             Slot slot = this.getSlotUnderMouse();
             if (slot != null && this.menu.getSlotSemantic(slot) == SlotSemantics.BLANK_PATTERN) {
@@ -300,16 +308,16 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
             }
         }
 
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (Minecraft.getInstance().options.keyInventory.matches(keyCode, scanCode)) {
-            return super.keyPressed(keyCode, scanCode, modifiers);
+    public boolean keyPressed(KeyEvent event) {
+        if (Minecraft.getInstance().options.keyInventory.matches(event)) {
+            return super.keyPressed(event);
         }
 
-        if (AECSKeyMappings.TOGGLE_RESONANT_TEMPLATE_CODING_SLOT_MODE.matches(keyCode, scanCode)) {
+        if (AECSKeyMappings.TOGGLE_RESONANT_TEMPLATE_CODING_SLOT_MODE.matches(event)) {
             this.menu.setPullProcessingRecipeInputs(!this.menu.pullProcessingRecipeInputs);
             if (this.menu.pullProcessingRecipeInputs && isPulledAnvilModeSelected()) {
                 this.pulledDisplayMode = PulledDisplayMode.FOLLOW_ENCODING_MODE;
@@ -318,8 +326,8 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
             }
             return true;
         }
-        boolean handled = super.keyPressed(keyCode, scanCode, modifiers);
-        return handled || this.menu.isWirelessTerminal() && this.checkForTerminalKeys(keyCode, scanCode);
+        boolean handled = super.keyPressed(event);
+        return handled || this.menu.isWirelessTerminal() && this.checkForTerminalKeys(event);
     }
 
     private boolean shouldRenderPulledAnvilCostAsError() {
@@ -328,20 +336,16 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
     }
 
     @Override
-    public void renderSlot(GuiGraphics guiGraphics, Slot slot) {
-        super.renderSlot(guiGraphics, slot);
+    public void extractSlot(GuiGraphicsExtractor guiGraphics, Slot slot, int mouseX, int mouseY) {
+        super.extractSlot(guiGraphics, slot, mouseX, mouseY);
         renderSyncedBlankPatternSlot(guiGraphics, slot);
         if (shouldShowCraftableIndicatorForPulledSlot(slot)) {
-            PoseStack poseStack = guiGraphics.pose();
-            poseStack.pushPose();
-            poseStack.translate(0.0f, 0.0f, 100.0f);
             StackSizeRenderer.renderSizeLabel(guiGraphics, this.font, slot.x - 11, slot.y - 11, "+", false);
-            poseStack.popPose();
         }
         renderEmptyPulledSmithingSlotIcon(guiGraphics, slot);
     }
 
-    private void renderSyncedBlankPatternSlot(GuiGraphics guiGraphics, Slot slot) {
+    private void renderSyncedBlankPatternSlot(GuiGraphicsExtractor guiGraphics, Slot slot) {
         if (this.menu.getSlotSemantic(slot) != SlotSemantics.BLANK_PATTERN || !slot.getItem().isEmpty()) {
             return;
         }
@@ -351,11 +355,11 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
             return;
         }
 
-        guiGraphics.renderItem(AEItems.BLANK_PATTERN.stack(), slot.x, slot.y);
+        guiGraphics.item(AEItems.BLANK_PATTERN.stack(), slot.x, slot.y);
         renderStackCount(guiGraphics, slot, displayedCount);
     }
 
-    private void renderStackCount(GuiGraphics guiGraphics, Slot slot, int count) {
+    private void renderStackCount(GuiGraphicsExtractor guiGraphics, Slot slot, int count) {
         String text = LargeNumberFormat.formatStackAmount(count);
         Component displayText = ReliableRecountCompat.styleAmount(text);
         int width = this.font.width(displayText);
@@ -363,11 +367,7 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
         int textX = slot.x + 17 - width;
         int textY = slot.y + 17 - lineHeight;
 
-        PoseStack poseStack = guiGraphics.pose();
-        poseStack.pushPose();
-        poseStack.translate(0.0f, 0.0f, 200.0f);
-        guiGraphics.drawString(this.font, displayText, textX, textY, 0xFFFFFF, true);
-        poseStack.popPose();
+        guiGraphics.text(this.font, displayText, textX, textY, 0xFFFFFF, true);
     }
 
     private int getNetworkBlankPatternCount() {
@@ -403,12 +403,12 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
         return slotContent != null && this.repo.isCraftable(slotContent.what());
     }
 
-    private void renderEmptyPulledSmithingSlotIcon(GuiGraphics guiGraphics, Slot slot) {
+    private void renderEmptyPulledSmithingSlotIcon(GuiGraphicsExtractor guiGraphics, Slot slot) {
         if (!this.menu.pullProcessingRecipeInputs || this.menu.getMode() != EncodingMode.SMITHING_TABLE || slot.hasItem()) {
             return;
         }
 
-        ResourceLocation icon = null;
+        Identifier icon = null;
         AppEngSlot[] pulledSlots = this.menu.getPulledSmithingInputSlots();
         if (pulledSlots.length > 0 && slot == pulledSlots[0]) {
             icon = getCyclingSlotIcon(EMPTY_SMITHING_TEMPLATE_SLOT_ICONS);
@@ -425,9 +425,10 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
         }
 
         if (icon != null) {
-            TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS)
-                    .apply(icon);
-            guiGraphics.blit(slot.x, slot.y, 0, 16, 16, sprite, 1.0F, 1.0F, 1.0F, 1.0F);
+            TextureAtlasSprite sprite = Minecraft.getInstance().getAtlasManager()
+                    .getAtlasOrThrow(TextureAtlas.LOCATION_BLOCKS)
+                    .getSprite(icon);
+            Blitter.sprite(sprite).dest(slot.x, slot.y, 16, 16).blit(guiGraphics);
         }
     }
 
@@ -441,7 +442,7 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
         return !templateStack.isEmpty() && templateStack.getItem() instanceof SmithingTemplateItem smithingTemplateItem ? java.util.Optional.of(smithingTemplateItem) : java.util.Optional.empty();
     }
 
-    private ResourceLocation getCyclingSlotIcon(List<ResourceLocation> icons) {
+    private Identifier getCyclingSlotIcon(List<Identifier> icons) {
         if (icons.isEmpty()) {
             return null;
         }
@@ -451,12 +452,12 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
     }
 
     @Override
-    protected void renderTooltip(GuiGraphics guiGraphics, int x, int y) {
-        super.renderTooltip(guiGraphics, x, y);
+    protected void extractTooltip(GuiGraphicsExtractor guiGraphics, int x, int y) {
+        super.extractTooltip(guiGraphics, x, y);
 
         Component smithingTooltip = getPulledSmithingOnboardingTooltip();
         if (smithingTooltip != null) {
-            guiGraphics.renderTooltip(this.font, this.font.split(smithingTooltip, 115), x, y);
+            guiGraphics.setTooltipForNextFrame(this.font, this.font.split(smithingTooltip, 115), x, y);
         }
     }
 
@@ -1092,7 +1093,7 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
         }
 
         @Override
-        public void drawBackgroundLayer(GuiGraphics guiGraphics, Rect2i bounds, Point mouse) {
+        public void drawBackgroundLayer(GuiGraphicsExtractor guiGraphics, Rect2i bounds, Point mouse) {
             Rect2i panelBounds = getBounds();
             Point drawPosition = new Point(panelBounds.getX(), panelBounds.getY()).move(bounds.getX(), bounds.getY());
             Blitter background = getStyle().getImage(this.imageId);
@@ -1115,7 +1116,7 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
         }
 
         @Override
-        public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partial) {
+        public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial) {
             if (!this.visible) {
                 return;
             }
@@ -1124,7 +1125,7 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
             if (!this.active) {
                 icon.opacity(0.5f);
             }
-            icon.dest(this.getX(), this.getY()).zOffset(20).blit(guiGraphics);
+            icon.dest(this.getX(), this.getY()).blit(guiGraphics);
         }
 
         @Override
@@ -1148,7 +1149,7 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
         }
 
         @Override
-        public void onPress() {
+        public void onPress(InputWithModifiers input) {
             this.listener.onChange(!this.state);
         }
 
@@ -1167,7 +1168,7 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
         }
 
         @Override
-        public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partial) {
+        public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial) {
             if (!this.visible) {
                 return;
             }
@@ -1178,7 +1179,7 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
             int bgY = this.getY() + yOffset;
             int bgWidth = 18;
             int bgHeight = 20;
-            backgroundIcon.getBlitter().dest(bgX, bgY, bgWidth, bgHeight).zOffset(2).blit(guiGraphics);
+            Blitter.icon(backgroundIcon).dest(bgX, bgY, bgWidth, bgHeight).blit(guiGraphics);
 
             Blitter icon = (this.state ? REAL_SLOT_MODE_ICON : VIRTUAL_SLOT_MODE_ICON).copy();
             if (!this.active) {
@@ -1188,7 +1189,7 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
             int iconHeight = icon.getSrcHeight();
             int iconX = bgX + (bgWidth - iconWidth) / 2;
             int iconY = bgY + (bgHeight - iconHeight) / 2 - 1;
-            icon.dest(iconX, iconY).zOffset(3).blit(guiGraphics);
+            icon.dest(iconX, iconY).blit(guiGraphics);
         }
 
         private static MutableComponent getSlotModeKeyName() {
@@ -1209,12 +1210,12 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
         }
 
         @Override
-        public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partial) {
+        public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial) {
             if (!this.visible) {
                 return;
             }
             if (!menu.pullProcessingRecipeInputs) {
-                super.renderWidget(guiGraphics, mouseX, mouseY, partial);
+                super.extractContents(guiGraphics, mouseX, mouseY, partial);
                 return;
             }
 
@@ -1231,11 +1232,11 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
                 }
             };
             if (!this.isDisableBackground()) {
-                backdrop.getBlitter().dest(this.getX(), this.getY()).blit(guiGraphics);
+                Blitter.icon(backdrop).dest(this.getX(), this.getY()).blit(guiGraphics);
             }
 
             Blitter icon = getModeTabIcon(this.iconIndex).getBlitter();
-            icon.dest(this.getX() + 3, this.getY() + 2).zOffset(3).blit(guiGraphics);
+            icon.dest(this.getX() + 3, this.getY() + 2).blit(guiGraphics);
         }
     }
 
@@ -1257,7 +1258,7 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
         }
 
         @Override
-        public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partial) {
+        public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial) {
             if (!this.visible) {
                 return;
             }
@@ -1270,7 +1271,7 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
             if (!this.active) {
                 icon.opacity(0.5f);
             }
-            icon.dest(this.getX(), this.getY()).zOffset(20).blit(guiGraphics);
+            icon.dest(this.getX(), this.getY()).blit(guiGraphics);
         }
 
         @Override
@@ -1384,7 +1385,7 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
         }
 
         @Override
-        public void drawBackgroundLayer(GuiGraphics guiGraphics, Rect2i bounds, Point mouse) {
+        public void drawBackgroundLayer(GuiGraphicsExtractor guiGraphics, Rect2i bounds, Point mouse) {
             Rect2i panelBounds = getBounds();
             Point drawPosition = new Point(panelBounds.getX(), panelBounds.getY()).move(bounds.getX(), bounds.getY());
             String imageId = menu.pullProcessingRecipeInputs ? STONECUTTING_PULLED_MODE_PANEL_BACKGROUND_ID : STONECUTTING_VIRTUAL_MODE_PANEL_BACKGROUND_ID;
@@ -1394,11 +1395,11 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
             drawRecipes(guiGraphics, bounds, mouse);
         }
 
-        private void drawRecipes(GuiGraphics guiGraphics, Rect2i bounds, Point mouse) {
+        private void drawRecipes(GuiGraphicsExtractor guiGraphics, Rect2i bounds, Point mouse) {
             List<RecipeHolder<StonecutterRecipe>> recipes = menu.getStonecuttingRecipes();
             int startIndex = this.scrollbar.getCurrentScroll() * RECIPE_COLUMNS;
             int endIndex = startIndex + RECIPE_COLUMNS * VISIBLE_RECIPE_ROWS;
-            ResourceLocation selectedRecipe = menu.getStonecuttingRecipeId();
+            ResourceKey<Recipe<?>> selectedRecipe = menu.getStonecuttingRecipeId();
 
             for (int i = startIndex; i < endIndex && i < recipes.size(); i++) {
                 Rect2i recipeBounds = getRecipeBounds(i - startIndex);
@@ -1409,12 +1410,22 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
                 int renderY = bounds.getY() + recipeBounds.getY();
                 slotBackground.dest(renderX, renderY).blit(guiGraphics);
 
-                ItemStack resultItem = recipe.value().getResultItem(getRegistryAccess());
+                ItemStack resultItem = getStonecutterResult(recipe);
                 int itemYOffset = selected || mouse.isIn(recipeBounds) ? 3 : 2;
-                guiGraphics.renderItem(resultItem, renderX + 2, renderY + itemYOffset);
-                guiGraphics.renderItemDecorations(Minecraft.getInstance().font, resultItem, renderX + 2,
-                        renderY + itemYOffset);
+                guiGraphics.item(resultItem, renderX + 2, renderY + itemYOffset);
             }
+        }
+
+        private ItemStack getStonecutterResult(RecipeHolder<StonecutterRecipe> recipe) {
+            Level level = Minecraft.getInstance().level;
+            if (level == null) {
+                return ItemStack.EMPTY;
+            }
+            List<RecipeDisplay> displays = recipe.value().display();
+            if (!displays.isEmpty() && displays.get(0) instanceof StonecutterRecipeDisplay display) {
+                return display.result().resolveForFirstStack(SlotDisplayContext.fromLevel(level));
+            }
+            return ItemStack.EMPTY;
         }
 
         private HolderLookup.Provider getRegistryAccess() {
@@ -1441,7 +1452,7 @@ public class ResonantTemplateCodingTermScreen extends PatternEncodingTermScreen<
                 return null;
             }
 
-            ItemStack resultItem = recipe.value().getResultItem(getRegistryAccess());
+            ItemStack resultItem = getStonecutterResult(recipe);
             return new Tooltip(getTooltipFromContainerItem(resultItem));
         }
 

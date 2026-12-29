@@ -1,5 +1,7 @@
 package io.github.lounode.ae2cs.common.item;
 
+
+import io.github.lounode.ae2cs.util.ServerUtil;
 import io.github.lounode.ae2cs.common.me.logic.MirrorPatternProviderHost;
 import io.github.lounode.ae2cs.common.me.logic.MirroredPatternProviderTarget;
 
@@ -9,7 +11,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -59,31 +60,31 @@ public class MirrorLinkerItem extends Item {
     }
 
     @Override
-    public @NotNull InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
+    public @NotNull InteractionResult use(Level level, Player player, InteractionHand usedHand) {
         ItemStack stack = player.getItemInHand(usedHand);
         InteractionResult result = SimplePatternProviderMirrorHelper.tryClear(stack, player);
         if (result != InteractionResult.PASS) {
-            return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+            return InteractionResult.SUCCESS;
         }
         return super.use(level, player, usedHand);
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, Item.TooltipContext context, @NotNull List<Component> tooltipComponents, @NotNull TooltipFlag tooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
-        tooltipComponents.add(Component.translatable("ae2cs.item.mirror_linker.select_source").withStyle(ChatFormatting.GRAY));
-        tooltipComponents.add(Component.translatable("ae2cs.item.mirror_linker.bind_mirror").withStyle(ChatFormatting.GRAY));
-        tooltipComponents.add(Component.translatable("ae2cs.item.mirror_linker.bind_connected").withStyle(ChatFormatting.GRAY));
-        tooltipComponents.add(Component.translatable("ae2cs.item.mirror_linker.clear_source").withStyle(ChatFormatting.GRAY));
+    public void appendHoverText(net.minecraft.world.item.ItemStack stack, net.minecraft.world.item.Item.TooltipContext context, net.minecraft.world.item.component.TooltipDisplay tooltipDisplay, java.util.function.Consumer<Component> tooltipOutput, net.minecraft.world.item.TooltipFlag tooltipFlag) {
+        super.appendHoverText(stack, context, tooltipDisplay, tooltipOutput, tooltipFlag);
+        tooltipOutput.accept(Component.translatable("ae2cs.item.mirror_linker.select_source").withStyle(ChatFormatting.GRAY));
+        tooltipOutput.accept(Component.translatable("ae2cs.item.mirror_linker.bind_mirror").withStyle(ChatFormatting.GRAY));
+        tooltipOutput.accept(Component.translatable("ae2cs.item.mirror_linker.bind_connected").withStyle(ChatFormatting.GRAY));
+        tooltipOutput.accept(Component.translatable("ae2cs.item.mirror_linker.clear_source").withStyle(ChatFormatting.GRAY));
         var target = SimplePatternProviderMirrorHelper.getTarget(stack);
         if (target == null) {
-            tooltipComponents.add(Component.translatable("ae2cs.item.mirror_pattern_provider.target.unbound").withStyle(ChatFormatting.GRAY));
+            tooltipOutput.accept(Component.translatable("ae2cs.item.mirror_pattern_provider.target.unbound").withStyle(ChatFormatting.GRAY));
             return;
         }
 
         var pos = target.pos().pos();
-        tooltipComponents.add(Component.translatable("ae2cs.item.mirror_pattern_provider.target.pos", pos.getX(), pos.getY(), pos.getZ()).withStyle(ChatFormatting.GRAY));
-        tooltipComponents.add(Component.translatable("ae2cs.item.mirror_pattern_provider.target.side",
+        tooltipOutput.accept(Component.translatable("ae2cs.item.mirror_pattern_provider.target.pos", pos.getX(), pos.getY(), pos.getZ()).withStyle(ChatFormatting.GRAY));
+        tooltipOutput.accept(Component.translatable("ae2cs.item.mirror_pattern_provider.target.side",
                 target.side() == null ? Component.translatable("ae2cs.item.mirror_pattern_provider.target.side.block") : Component.literal(target.side().getName()))
                 .withStyle(ChatFormatting.GRAY));
     }
@@ -92,7 +93,7 @@ public class MirrorLinkerItem extends Item {
         MirroredPatternProviderTarget target = SimplePatternProviderMirrorHelper.getTarget(stack);
         if (!player.level().isClientSide()) {
             host.getMirroringLogic().setMirrorTarget(target);
-            player.displayClientMessage(Component.translatable(target == null ? "ae2cs.msg.mirror_linker.cleared_provider" : "ae2cs.msg.mirror_linker.applied")
+            ServerUtil.sendMessage(player, Component.translatable(target == null ? "ae2cs.msg.mirror_linker.cleared_provider" : "ae2cs.msg.mirror_linker.applied")
                     .withStyle(ChatFormatting.GRAY), true);
         }
         return true;
@@ -149,7 +150,7 @@ public class MirrorLinkerItem extends Item {
         }
 
         if (!player.level().isClientSide()) {
-            player.displayClientMessage(Component.translatable(target == null ? "ae2cs.msg.mirror_linker.cleared_batch" : "ae2cs.msg.mirror_linker.applied_batch",
+            ServerUtil.sendMessage(player, Component.translatable(target == null ? "ae2cs.msg.mirror_linker.cleared_batch" : "ae2cs.msg.mirror_linker.applied_batch",
                     hosts.size()).withStyle(ChatFormatting.GRAY), true);
         }
 

@@ -14,6 +14,8 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -75,6 +77,11 @@ public final class GenericStackInvComponent extends BaseMachineComponent {
                         public long extract(int slot, AEKey what, long amount, Actionable mode) {
                             return 0;
                         }
+
+                        @Override
+                        public boolean canExtract() {
+                            return false;
+                        }
                     };
                     list.add(wrapper);
                     portWrappers.put(InvPort.INPUT, wrapper);
@@ -87,6 +94,11 @@ public final class GenericStackInvComponent extends BaseMachineComponent {
                         @Override
                         public long insert(int slot, AEKey what, long amount, Actionable mode) {
                             return 0;
+                        }
+
+                        @Override
+                        public boolean canInsert() {
+                            return false;
                         }
                     };
                     list.add(wrapper);
@@ -127,13 +139,15 @@ public final class GenericStackInvComponent extends BaseMachineComponent {
     }
 
     @Override
-    public void writeNbt(CompoundTag tag, HolderLookup.Provider r) {
-        for (var e : ports.entrySet()) e.getValue().writeToChildTag(tag, "inv_" + e.getKey().name().toLowerCase(), r);
+    public void writeNbt(ValueOutput data) {
+        super.writeNbt(data);
+        for (var e : ports.entrySet()) e.getValue().writeToChildTag(data, "inv_" + e.getKey().name().toLowerCase());
     }
 
     @Override
-    public void readNbt(CompoundTag tag, HolderLookup.Provider r) {
-        for (var e : ports.entrySet()) e.getValue().readFromChildTag(tag, "inv_" + e.getKey().name().toLowerCase(), r);
+    public void readNbt(ValueInput input) {
+        super.readNbt(input);
+        for (var e : ports.entrySet()) e.getValue().readFromChildTag(input, "inv_" + e.getKey().name().toLowerCase());
     }
 
     @Override

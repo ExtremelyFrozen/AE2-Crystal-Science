@@ -19,6 +19,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -90,15 +92,15 @@ public class AENetworkedComponentBlockEntity extends AENetworkedBlockEntity impl
     }
 
     @Override
-    public void saveAdditional(CompoundTag data, HolderLookup.Provider registries) {
-        super.saveAdditional(data, registries);
-        machineComponents.writeNbt(data, registries);
+    public void saveAdditional(ValueOutput data) {
+        super.saveAdditional(data);
+        machineComponents.writeNbt(data);
     }
 
     @Override
-    public void loadTag(CompoundTag data, HolderLookup.Provider registries) {
-        super.loadTag(data, registries);
-        machineComponents.readNbt(data, registries);
+    public void loadTag(ValueInput data) {
+        super.loadTag(data);
+        machineComponents.readNbt(data);
     }
 
     @Override

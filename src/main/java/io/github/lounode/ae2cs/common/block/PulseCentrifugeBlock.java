@@ -51,6 +51,6 @@ public class PulseCentrifugeBlock extends AEBaseEntityBlock<PulseCentrifugeBlock
         if (!level.isClientSide() && !player.isShiftKeyDown() && level.getBlockEntity(pos) instanceof PulseCentrifugeBlockEntity centrifuge) {
             MenuOpener.open(AECSMenus.PULSE_CENTRIFUGE_MENU.get(), player, MenuLocators.forBlockEntity(centrifuge));
         }
-        return InteractionResult.SUCCESS_NO_ITEM_USED;
+        return InteractionResult.SUCCESS;
     }
 }

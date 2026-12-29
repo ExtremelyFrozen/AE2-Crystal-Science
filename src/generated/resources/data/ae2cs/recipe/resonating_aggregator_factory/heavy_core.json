@@ -3,28 +3,28 @@
   "energy_cost": 160000,
   "fluid_input": {
     "amount": 1000,
-    "fluid": "minecraft:lava"
+    "ingredient": "minecraft:lava"
   },
   "inputs": [
     {
       "count": 1,
-      "item": "minecraft:nether_star"
+      "ingredient": "minecraft:nether_star"
     },
     {
       "count": 1,
-      "item": "minecraft:heart_of_the_sea"
+      "ingredient": "minecraft:heart_of_the_sea"
     },
     {
       "count": 1,
-      "item": "minecraft:ancient_debris"
+      "ingredient": "minecraft:ancient_debris"
     },
     {
       "count": 64,
-      "item": "minecraft:wind_charge"
+      "ingredient": "minecraft:wind_charge"
     },
     {
       "count": 64,
-      "item": "minecraft:anvil"
+      "ingredient": "minecraft:anvil"
     }
   ],
   "result": {

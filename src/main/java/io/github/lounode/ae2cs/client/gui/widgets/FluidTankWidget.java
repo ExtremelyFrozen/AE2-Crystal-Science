@@ -6,17 +6,13 @@ import io.github.lounode.ae2cs.client.gui.icon.AECSBlitter;
 import appeng.client.gui.widgets.ITooltip;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.inventory.InventoryMenu;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.fluids.FluidStack;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -53,34 +49,27 @@ public class FluidTankWidget extends AbstractWidget implements ITooltip {
     }
 
     @Override
-    protected void renderWidget(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         FluidTankState tank = state.get();
         FluidStack fluid = tank.fluid();
         if (!fluid.isEmpty() && tank.capacity() > 0) {
             int fillHeight = Math.max(1, Math.min(height - 2, fluid.getAmount() * (height - 2) / tank.capacity()));
-            int tint = IClientFluidTypeExtensions.of(fluid.getFluid()).getTintColor(fluid);
-            TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
-                    .apply(IClientFluidTypeExtensions.of(fluid.getFluid()).getStillTexture(fluid));
+            // TODO 26.1 fluid sprites/tints are data-driven now; draw a tinted column until the fluid model API is wired up.
+            int hash = fluid.getFluid().hashCode();
+            int r = (hash >> 16) & 0xFF;
+            int g = (hash >> 8) & 0xFF;
+            int b = hash & 0xFF;
+            int color = (200 << 24) | (r << 16) | (g << 8) | b;
             int x = getX() + 1;
             int y = getY() + height - 1 - fillHeight;
-            int remaining = fillHeight;
-
-            RenderSystem.setShaderColor(((tint >> 16) & 0xFF) / 255.0F, ((tint >> 8) & 0xFF) / 255.0F,
-                    (tint & 0xFF) / 255.0F, 1.0F);
-            while (remaining > 0) {
-                int tileHeight = Math.min(16, remaining);
-                graphics.blit(x, y, 0, width - 2, tileHeight, sprite);
-                y += tileHeight;
-                remaining -= tileHeight;
-            }
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            graphics.fill(x, y, x + width - 2, y + fillHeight, color);
         }
         AECSBlitter.fluidCellOverlay.copy().dest(getX(), getY()).blit(graphics);
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0 && active && visible && isMouseOver(mouseX, mouseY)) {
+    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+        if (event.button() == 0 && active && visible && isMouseOver(event.x(), event.y())) {
             clickAction.run();
             return true;
         }

@@ -323,6 +323,7 @@
   "jade.ae2cs.mirror_pattern_provider.target.side": "面: %s",
   "jade.ae2cs.mirror_pattern_provider.target.side.block": "ブロック",
   "jade.ae2cs.mirror_pattern_provider.target.unbound": "対象: 未バインド",
+  "config.jade.plugin_ae2cs.charged_resonating_generator": "チャージド共鳴発電機情報",
   "config.jade.plugin_ae2cs.ender_emitter": "MEエンダーエミッター情報",
   "config.jade.plugin_ae2cs.ender_broadcaster": "MEエンダーブロードキャスター情報",
   "config.jade.plugin_ae2cs.mirror_pattern_provider": "ミラーパターンプロバイダー情報",

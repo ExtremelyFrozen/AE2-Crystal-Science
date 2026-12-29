@@ -1,5 +1,18 @@
 package io.github.lounode.ae2cs.common.menu;
 
+
+
+
+
+
+
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.StreamCodec;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import appeng.menu.guisync.ClientActionKey;
 import io.github.lounode.ae2cs.common.init.AECSMenus;
 import io.github.lounode.ae2cs.common.me.ResonantPatternEncodingCapacity;
 import io.github.lounode.ae2cs.common.me.crafting.ResonatingPatternDetails;
@@ -13,7 +26,7 @@ import appeng.api.networking.IGridNode;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.GenericStack;
 import appeng.api.storage.StorageHelper;
-import appeng.client.gui.Icon;
+import appeng.util.Icon;
 import appeng.core.definitions.AEItems;
 import appeng.helpers.ICraftingGridMenu;
 import appeng.helpers.IPatternTerminalMenuHost;
@@ -35,7 +48,7 @@ import appeng.util.inv.AppEngInternalInventory;
 import appeng.util.inv.PlayerInternalInventory;
 
 import net.minecraft.core.NonNullList;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -44,7 +57,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AnvilMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
@@ -79,25 +92,25 @@ public class ResonantTemplateCodingTermMenu extends PatternEncodingTermMenu impl
     private static final java.util.Comparator<GridInventoryEntry> ENTRY_COMPARATOR = java.util.Comparator.comparing(GridInventoryEntry::isCraftable)
             .thenComparing(ResonantTemplateCodingTermMenu::isUndamaged)
             .thenComparing(GridInventoryEntry::getStoredAmount);
-    private static final String ACTION_SET_RESONATING_PATTERN_ENCODING = "setResonatingPatternEncoding";
-    private static final String ACTION_SET_PULL_PROCESSING_RECIPE_INPUTS = "setPullProcessingRecipeInputs";
-    private static final String ACTION_PULL_ENCODED_INPUTS_TO_GRID = "pullEncodedInputsToGrid";
-    private static final String ACTION_CLEAR_PULLED_INPUTS_TO_NETWORK = "clearPulledInputsToNetwork";
-    private static final String ACTION_CLEAR_PULLED_INPUTS_TO_PLAYER = "clearPulledInputsToPlayer";
-    private static final String ACTION_SET_PULLED_STONECUTTING_RECIPE_ID = "setPulledStonecuttingRecipeId";
-    private static final String ACTION_PREPARE_TRANSFER_MODE = "prepareTransferMode";
-    private static final String ACTION_PULL_TRANSFER_TO_GRID = "pullTransferToGrid";
-    private static final String ACTION_PULL_PROCESSING_TRANSFER_TO_GRID = "pullProcessingTransferToGrid";
-    private static final String ACTION_PULL_PROCESSING_TRANSFER_TO_GRID_AND_REQUEST_AUTO_CRAFT = "pullProcessingTransferToGridAndRequestAutoCraft";
-    private static final String ACTION_SET_PROCESSING_INGREDIENT_TRANSFER_MODE = "setProcessingIngredientTransferMode";
-    private static final String ACTION_CYCLE_PROCESSING_INGREDIENT_TRANSFER_MODE = "cycleProcessingIngredientTransferMode";
-    private static final String ACTION_SET_PULLED_ANVIL_MODE = "setPulledAnvilMode";
-    private static final String ACTION_SET_PULLED_ANVIL_ITEM_NAME = "setPulledAnvilItemName";
-    private static final String ACTION_CLEAR_PULLED_ANVIL_INPUTS_TO_NETWORK = "clearPulledAnvilInputsToNetwork";
-    private static final String ACTION_CLEAR_PULLED_ANVIL_INPUTS_TO_PLAYER = "clearPulledAnvilInputsToPlayer";
-    private static final String ACTION_REQUEST_MISSING_PULLED_PROCESSING_INPUTS_AUTO_CRAFT = "requestMissingPulledProcessingInputsAutoCraft";
-    private static final String ACTION_DEPOSIT_NETWORK_BLANK_PATTERNS = "ae2csDepositNetworkBlankPatterns";
-    private static final String ACTION_PICKUP_NETWORK_BLANK_PATTERNS = "ae2csPickupNetworkBlankPatterns";
+    private static final ClientActionKey<Boolean> ACTION_SET_RESONATING_PATTERN_ENCODING = new ClientActionKey<>("setResonatingPatternEncoding");
+    private static final ClientActionKey<Boolean> ACTION_SET_PULL_PROCESSING_RECIPE_INPUTS = new ClientActionKey<>("setPullProcessingRecipeInputs");
+    private static final ClientActionKey<Void> ACTION_PULL_ENCODED_INPUTS_TO_GRID = new ClientActionKey<>("pullEncodedInputsToGrid");
+    private static final ClientActionKey<Void> ACTION_CLEAR_PULLED_INPUTS_TO_NETWORK = new ClientActionKey<>("clearPulledInputsToNetwork");
+    private static final ClientActionKey<Void> ACTION_CLEAR_PULLED_INPUTS_TO_PLAYER = new ClientActionKey<>("clearPulledInputsToPlayer");
+    private static final ClientActionKey<ResourceKey<Recipe<?>>> ACTION_SET_PULLED_STONECUTTING_RECIPE_ID = new ClientActionKey<>("setPulledStonecuttingRecipeId");
+    private static final ClientActionKey<EncodingMode> ACTION_PREPARE_TRANSFER_MODE = new ClientActionKey<>("prepareTransferMode");
+    private static final ClientActionKey<EncodingMode> ACTION_PULL_TRANSFER_TO_GRID = new ClientActionKey<>("pullTransferToGrid");
+    private static final ClientActionKey<Void> ACTION_PULL_PROCESSING_TRANSFER_TO_GRID = new ClientActionKey<>("pullProcessingTransferToGrid");
+    private static final ClientActionKey<Void> ACTION_PULL_PROCESSING_TRANSFER_TO_GRID_AND_REQUEST_AUTO_CRAFT = new ClientActionKey<>("pullProcessingTransferToGridAndRequestAutoCraft");
+    private static final ClientActionKey<ProcessingIngredientTransferMode> ACTION_SET_PROCESSING_INGREDIENT_TRANSFER_MODE = new ClientActionKey<>("setProcessingIngredientTransferMode");
+    private static final ClientActionKey<Void> ACTION_CYCLE_PROCESSING_INGREDIENT_TRANSFER_MODE = new ClientActionKey<>("cycleProcessingIngredientTransferMode");
+    private static final ClientActionKey<Boolean> ACTION_SET_PULLED_ANVIL_MODE = new ClientActionKey<>("setPulledAnvilMode");
+    private static final ClientActionKey<String> ACTION_SET_PULLED_ANVIL_ITEM_NAME = new ClientActionKey<>("setPulledAnvilItemName");
+    private static final ClientActionKey<Void> ACTION_CLEAR_PULLED_ANVIL_INPUTS_TO_NETWORK = new ClientActionKey<>("clearPulledAnvilInputsToNetwork");
+    private static final ClientActionKey<Void> ACTION_CLEAR_PULLED_ANVIL_INPUTS_TO_PLAYER = new ClientActionKey<>("clearPulledAnvilInputsToPlayer");
+    private static final ClientActionKey<Void> ACTION_REQUEST_MISSING_PULLED_PROCESSING_INPUTS_AUTO_CRAFT = new ClientActionKey<>("requestMissingPulledProcessingInputsAutoCraft");
+    private static final ClientActionKey<Boolean> ACTION_DEPOSIT_NETWORK_BLANK_PATTERNS = new ClientActionKey<>("ae2csDepositNetworkBlankPatterns");
+    private static final ClientActionKey<Boolean> ACTION_PICKUP_NETWORK_BLANK_PATTERNS = new ClientActionKey<>("ae2csPickupNetworkBlankPatterns");
     private static final String DATA_ENERGISTICS_MOD_ID = "data_energistics";
     private static final Field ENCODING_LOGIC_FIELD = getEncodingLogicField();
     private static final Field PROCESSING_INPUT_SLOTS_FIELD = getSlotField("processingInputSlots");
@@ -228,33 +241,32 @@ public class ResonantTemplateCodingTermMenu extends PatternEncodingTermMenu impl
         this.pulledAnvilResultSlot = this.addSlot(new PulledAnvilResultSlot(this.pulledAnvilResultInv, 0),
                 PULLED_ANVIL_RESULT);
 
-        this.registerClientAction(ACTION_SET_RESONATING_PATTERN_ENCODING, Boolean.class,
+        this.registerClientAction(ACTION_SET_RESONATING_PATTERN_ENCODING, ByteBufCodecs.BOOL,
                 this::setEncodeResonatingPattern);
-        this.registerClientAction(ACTION_SET_PULL_PROCESSING_RECIPE_INPUTS, Boolean.class,
+        this.registerClientAction(ACTION_SET_PULL_PROCESSING_RECIPE_INPUTS, ByteBufCodecs.BOOL,
                 this::setPullProcessingRecipeInputs);
         this.registerClientAction(ACTION_PULL_ENCODED_INPUTS_TO_GRID, this::pullEncodedInputsToGrid);
         this.registerClientAction(ACTION_CLEAR_PULLED_INPUTS_TO_NETWORK, this::clearPulledInputsToNetwork);
         this.registerClientAction(ACTION_CLEAR_PULLED_INPUTS_TO_PLAYER, this::clearPulledInputsToPlayer);
-        this.registerClientAction(ACTION_SET_PULLED_STONECUTTING_RECIPE_ID, ResourceLocation.class,
+        this.registerClientAction(ACTION_SET_PULLED_STONECUTTING_RECIPE_ID, ResourceKey.streamCodec(Registries.RECIPE),
                 this::setStonecuttingRecipeId);
-        this.registerClientAction(ACTION_PREPARE_TRANSFER_MODE, EncodingMode.class, this::prepareTransferMode);
-        this.registerClientAction(ACTION_PULL_TRANSFER_TO_GRID, EncodingMode.class, this::pullTransferToGrid);
+        this.registerClientAction(ACTION_PREPARE_TRANSFER_MODE, EncodingMode.STREAM_CODEC, this::prepareTransferMode);
+        this.registerClientAction(ACTION_PULL_TRANSFER_TO_GRID, EncodingMode.STREAM_CODEC, this::pullTransferToGrid);
         this.registerClientAction(ACTION_PULL_PROCESSING_TRANSFER_TO_GRID, this::pullProcessingTransferToGrid);
         this.registerClientAction(ACTION_PULL_PROCESSING_TRANSFER_TO_GRID_AND_REQUEST_AUTO_CRAFT,
                 this::pullProcessingTransferToGridAndRequestAutoCraft);
-        this.registerClientAction(ACTION_SET_PROCESSING_INGREDIENT_TRANSFER_MODE,
-                ProcessingIngredientTransferMode.class, this::setProcessingIngredientTransferMode);
+        this.registerClientAction(ACTION_SET_PROCESSING_INGREDIENT_TRANSFER_MODE, ProcessingIngredientTransferMode.STREAM_CODEC, this::setProcessingIngredientTransferMode);
         this.registerClientAction(ACTION_CYCLE_PROCESSING_INGREDIENT_TRANSFER_MODE,
                 this::cycleProcessingIngredientTransferMode);
-        this.registerClientAction(ACTION_SET_PULLED_ANVIL_MODE, Boolean.class, this::setPulledAnvilMode);
-        this.registerClientAction(ACTION_SET_PULLED_ANVIL_ITEM_NAME, String.class, this::setPulledAnvilItemName);
+        this.registerClientAction(ACTION_SET_PULLED_ANVIL_MODE, ByteBufCodecs.BOOL, this::setPulledAnvilMode);
+        this.registerClientAction(ACTION_SET_PULLED_ANVIL_ITEM_NAME, ByteBufCodecs.STRING_UTF8, this::setPulledAnvilItemName);
         this.registerClientAction(ACTION_CLEAR_PULLED_ANVIL_INPUTS_TO_NETWORK, this::clearPulledAnvilInputsToNetwork);
         this.registerClientAction(ACTION_CLEAR_PULLED_ANVIL_INPUTS_TO_PLAYER, this::clearPulledAnvilInputsToPlayer);
         this.registerClientAction(ACTION_REQUEST_MISSING_PULLED_PROCESSING_INPUTS_AUTO_CRAFT,
                 this::requestMissingPulledProcessingInputsAutoCraft);
-        this.registerClientAction(ACTION_DEPOSIT_NETWORK_BLANK_PATTERNS, Boolean.class,
+        this.registerClientAction(ACTION_DEPOSIT_NETWORK_BLANK_PATTERNS, ByteBufCodecs.BOOL,
                 this::depositNetworkBlankPatterns);
-        this.registerClientAction(ACTION_PICKUP_NETWORK_BLANK_PATTERNS, Boolean.class,
+        this.registerClientAction(ACTION_PICKUP_NETWORK_BLANK_PATTERNS, ByteBufCodecs.BOOL,
                 this::pickupNetworkBlankPatterns);
         if (this.isServerSide()) {
             syncCurrentPulledInputsToEncodedSlots();
@@ -674,7 +686,7 @@ public class ResonantTemplateCodingTermMenu extends PatternEncodingTermMenu impl
     }
 
     @Override
-    public void setStonecuttingRecipeId(ResourceLocation id) {
+    public void setStonecuttingRecipeId(ResourceKey<Recipe<?>> id) {
         if (this.isClientSide()) {
             this.stonecuttingRecipeId = id;
             this.sendClientAction(ACTION_SET_PULLED_STONECUTTING_RECIPE_ID, id);
@@ -967,18 +979,18 @@ public class ResonantTemplateCodingTermMenu extends PatternEncodingTermMenu impl
     }
 
     @Override
-    public void clicked(int slotId, int button, ClickType clickType, Player player) {
+    public void clicked(int slotId, int button, ContainerInput clickType, Player player) {
         if (slotId >= 0 && slotId < this.slots.size()) {
             Slot slot = this.getSlot(slotId);
             if (slot instanceof PulledAnvilResultSlot resultSlot && resultSlot.isActive()) {
                 if (!this.isClientSide()) {
-                    resultSlot.doClick(clickType == ClickType.QUICK_MOVE ? InventoryAction.CRAFT_SHIFT : InventoryAction.CRAFT_ITEM, player);
+                    resultSlot.doClick(clickType == ContainerInput.QUICK_MOVE ? InventoryAction.CRAFT_SHIFT : InventoryAction.CRAFT_ITEM, player);
                 }
                 return;
             }
             if (slot instanceof PulledResultSlot resultSlot && resultSlot.isActive()) {
                 if (!this.isClientSide()) {
-                    resultSlot.doClick(clickType == ClickType.QUICK_MOVE ? InventoryAction.CRAFT_SHIFT : InventoryAction.CRAFT_ITEM, player);
+                    resultSlot.doClick(clickType == ContainerInput.QUICK_MOVE ? InventoryAction.CRAFT_SHIFT : InventoryAction.CRAFT_ITEM, player);
                 }
                 return;
             }
@@ -1186,10 +1198,10 @@ public class ResonantTemplateCodingTermMenu extends PatternEncodingTermMenu impl
     private ItemStack getPulledCraftingResult() {
         CraftingInput input = createPulledCraftingInput();
         Level level = this.getPlayer().level();
-        RecipeHolder<CraftingRecipe> recipe = level.getRecipeManager()
+        RecipeHolder<CraftingRecipe> recipe = level.getServer().getRecipeManager()
                 .getRecipeFor(RecipeType.CRAFTING, input, level)
                 .orElse(null);
-        return recipe == null ? ItemStack.EMPTY : recipe.value().assemble(input, level.registryAccess());
+        return recipe == null ? ItemStack.EMPTY : recipe.value().assemble(input);
     }
 
     private CraftingInput createPulledCraftingInput() {
@@ -1203,10 +1215,10 @@ public class ResonantTemplateCodingTermMenu extends PatternEncodingTermMenu impl
     private ItemStack getPulledSmithingResult() {
         SmithingRecipeInput input = createPulledSmithingInput();
         Level level = this.getPlayer().level();
-        RecipeHolder<SmithingRecipe> recipe = level.getRecipeManager()
+        RecipeHolder<SmithingRecipe> recipe = level.getServer().getRecipeManager()
                 .getRecipeFor(RecipeType.SMITHING, input, level)
                 .orElse(null);
-        return recipe == null ? ItemStack.EMPTY : recipe.value().assemble(input, level.registryAccess());
+        return recipe == null ? ItemStack.EMPTY : recipe.value().assemble(input);
     }
 
     private SmithingRecipeInput createPulledSmithingInput() {
@@ -1224,9 +1236,9 @@ public class ResonantTemplateCodingTermMenu extends PatternEncodingTermMenu impl
 
         SingleRecipeInput input = new SingleRecipeInput(inputStack);
         Level level = this.getPlayer().level();
-        RecipeHolder<StonecutterRecipe> recipe = this.getStonecuttingRecipeId() == null ? level.getRecipeManager().getRecipeFor(RecipeType.STONECUTTING, input, level).orElse(null) : level.getRecipeManager().getRecipeFor(RecipeType.STONECUTTING, input, level,
+        RecipeHolder<StonecutterRecipe> recipe = this.getStonecuttingRecipeId() == null ? level.getServer().getRecipeManager().getRecipeFor(RecipeType.STONECUTTING, input, level).orElse(null) : level.getServer().getRecipeManager().getRecipeFor(RecipeType.STONECUTTING, input, level,
                 this.getStonecuttingRecipeId()).orElse(null);
-        return recipe == null ? ItemStack.EMPTY : recipe.value().assemble(input, level.registryAccess());
+        return recipe == null ? ItemStack.EMPTY : recipe.value().assemble(input);
     }
 
     private ItemStack getPulledAnvilResult() {
@@ -1269,8 +1281,8 @@ public class ResonantTemplateCodingTermMenu extends PatternEncodingTermMenu impl
         if (!inputStack.isEmpty()) {
             SingleRecipeInput input = new SingleRecipeInput(inputStack);
             Level level = this.getPlayer().level();
-            this.getStonecuttingRecipes().addAll(level.getRecipeManager()
-                    .getRecipesFor(RecipeType.STONECUTTING, input, level));
+            this.getStonecuttingRecipes().addAll(level.getServer().getRecipeManager()
+                    .recipeMap().getRecipesFor(RecipeType.STONECUTTING, input, level).toList());
         }
 
         if (this.stonecuttingRecipeId != null && this.getStonecuttingRecipes().stream().noneMatch(recipe -> recipe.id().equals(this.stonecuttingRecipeId))) {
@@ -1416,14 +1428,14 @@ public class ResonantTemplateCodingTermMenu extends PatternEncodingTermMenu impl
     private ItemStack craftPulledCraftingResult(Player player) {
         CraftingInput input = createPulledCraftingInput();
         Level level = player.level();
-        RecipeHolder<CraftingRecipe> recipe = level.getRecipeManager()
+        RecipeHolder<CraftingRecipe> recipe = level.getServer().getRecipeManager()
                 .getRecipeFor(RecipeType.CRAFTING, input, level)
                 .orElse(null);
         if (recipe == null) {
             return ItemStack.EMPTY;
         }
 
-        ItemStack result = recipe.value().assemble(input, level.registryAccess());
+        ItemStack result = recipe.value().assemble(input);
         NonNullList<ItemStack> remaining = recipe.value().getRemainingItems(input);
         consumePulledInputs(EncodingMode.CRAFTING, this.pulledCraftingInputSlots, this.getCraftingGridSlots(),
                 remaining, player);
@@ -1433,14 +1445,14 @@ public class ResonantTemplateCodingTermMenu extends PatternEncodingTermMenu impl
     private ItemStack craftPulledSmithingResult(Player player) {
         SmithingRecipeInput input = createPulledSmithingInput();
         Level level = player.level();
-        RecipeHolder<SmithingRecipe> recipe = level.getRecipeManager()
+        RecipeHolder<SmithingRecipe> recipe = level.getServer().getRecipeManager()
                 .getRecipeFor(RecipeType.SMITHING, input, level)
                 .orElse(null);
         if (recipe == null) {
             return ItemStack.EMPTY;
         }
 
-        ItemStack result = recipe.value().assemble(input, level.registryAccess());
+        ItemStack result = recipe.value().assemble(input);
         consumePulledInputs(EncodingMode.SMITHING_TABLE, this.pulledSmithingInputSlots, new Slot[] {
                 this.getSmithingTableTemplateSlot(),
                 this.getSmithingTableBaseSlot(),
@@ -1457,15 +1469,15 @@ public class ResonantTemplateCodingTermMenu extends PatternEncodingTermMenu impl
 
         SingleRecipeInput input = new SingleRecipeInput(inputStack);
         Level level = player.level();
-        RecipeHolder<StonecutterRecipe> recipe = this.getStonecuttingRecipeId() == null ? level.getRecipeManager().getRecipeFor(RecipeType.STONECUTTING, input, level).orElse(null) : level.getRecipeManager().getRecipeFor(RecipeType.STONECUTTING, input, level,
+        RecipeHolder<StonecutterRecipe> recipe = this.getStonecuttingRecipeId() == null ? level.getServer().getRecipeManager().getRecipeFor(RecipeType.STONECUTTING, input, level).orElse(null) : level.getServer().getRecipeManager().getRecipeFor(RecipeType.STONECUTTING, input, level,
                 this.getStonecuttingRecipeId()).orElse(null);
         if (recipe == null) {
             return ItemStack.EMPTY;
         }
 
-        ItemStack result = recipe.value().assemble(input, level.registryAccess());
+        ItemStack result = recipe.value().assemble(input);
         consumePulledInputs(EncodingMode.STONECUTTING, new AppEngSlot[] { this.pulledStonecuttingInputSlot },
-                new Slot[] { this.getStonecuttingInputSlotReflective() }, recipe.value().getRemainingItems(input),
+                new Slot[] { this.getStonecuttingInputSlotReflective() }, NonNullList.withSize(1, ItemStack.EMPTY),
                 player);
         return result;
     }
@@ -1746,12 +1758,12 @@ public class ResonantTemplateCodingTermMenu extends PatternEncodingTermMenu impl
         }
 
         Level level = this.getPlayer().level();
-        return level.getRecipeManager().getAllRecipesFor(RecipeType.SMITHING).stream()
+        return level.getServer().getRecipeManager().recipeMap().byType(RecipeType.SMITHING).stream()
                 .map(RecipeHolder::value)
                 .anyMatch(recipe -> switch (smithingSlot) {
-                    case 0 -> recipe.isTemplateIngredient(stack);
-                    case 1 -> recipe.isBaseIngredient(stack);
-                    case 2 -> recipe.isAdditionIngredient(stack);
+                    case 0 -> recipe.templateIngredient().map(i -> i.test(stack)).orElse(false);
+                    case 1 -> recipe.baseIngredient().test(stack);
+                    case 2 -> recipe.additionIngredient().map(i -> i.test(stack)).orElse(false);
                     default -> false;
                 });
     }
@@ -2068,6 +2080,8 @@ public class ResonantTemplateCodingTermMenu extends PatternEncodingTermMenu impl
         MERGE,
         PARTIAL_SPLIT,
         FULL_SPLIT;
+
+        public static final StreamCodec<ByteBuf, ProcessingIngredientTransferMode> STREAM_CODEC = ByteBufCodecs.STRING_UTF8.map(ProcessingIngredientTransferMode::valueOf, Enum::name);
 
         public ProcessingIngredientTransferMode next() {
             ProcessingIngredientTransferMode[] values = values();

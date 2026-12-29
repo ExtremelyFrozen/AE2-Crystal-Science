@@ -12,11 +12,10 @@ import appeng.api.parts.IPartHost;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -38,16 +37,14 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
-import static net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS;
-
 @EventBusSubscriber(modid = AECSConstants.MODID, value = Dist.CLIENT)
 public final class MirrorPatternProviderHighlighter {
 
-    private static final int SOURCE_COLOR = FastColor.ARGB32.color(90, 0, 180, 255);
-    private static final int SELECTED_MIRROR_COLOR = FastColor.ARGB32.color(110, 255, 215, 0);
-    private static final int UNSELECTED_MIRROR_COLOR = FastColor.ARGB32.color(90, 0, 65, 180);
-    private static final int SELECTED_LINE_COLOR = FastColor.ARGB32.color(255, 100, 220, 255);
-    private static final int UNSELECTED_LINE_COLOR = FastColor.ARGB32.color(200, 0, 65, 180);
+    private static final int SOURCE_COLOR = ARGB.color(90, 0, 180, 255);
+    private static final int SELECTED_MIRROR_COLOR = ARGB.color(110, 255, 215, 0);
+    private static final int UNSELECTED_MIRROR_COLOR = ARGB.color(90, 0, 65, 180);
+    private static final int SELECTED_LINE_COLOR = ARGB.color(255, 100, 220, 255);
+    private static final int UNSELECTED_LINE_COLOR = ARGB.color(200, 0, 65, 180);
     private static final AABB BLOCK_MARKER_BOUNDS = new AABB(-0.2D, -0.2D, -0.2D, 0.2D, 0.2D, 0.2D);
     private static final AABB PART_MARKER_BOUNDS = new AABB(-0.1D, -0.1D, -0.1D, 0.1D, 0.1D, 0.1D);
     private static final double PART_MARKER_OFFSET = 0.375D;
@@ -57,11 +54,7 @@ public final class MirrorPatternProviderHighlighter {
     private MirrorPatternProviderHighlighter() {}
 
     @SubscribeEvent
-    public static void onRenderLevelStage(RenderLevelStageEvent event) {
-        if (event.getStage() != AFTER_TRANSLUCENT_BLOCKS) {
-            return;
-        }
-
+    public static void onRenderLevelStage(RenderLevelStageEvent.AfterTranslucentBlocks event) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
         ClientLevel level = minecraft.level;
@@ -81,7 +74,7 @@ public final class MirrorPatternProviderHighlighter {
             return;
         }
 
-        var cameraPosition = event.getCamera().getPosition();
+        var cameraPosition = minecraft.gameRenderer.getMainCamera().position();
         PoseStack poseStack = event.getPoseStack();
         MultiBufferSource.BufferSource bufferSource = minecraft.renderBuffers().bufferSource();
         VertexConsumer consumer = bufferSource.getBuffer(AECSRenderTypes.MIRROR_MARKER_FACE);
@@ -106,8 +99,7 @@ public final class MirrorPatternProviderHighlighter {
             Vec3 center = anchorOf(highlight.pos(), highlight.side());
             poseStack.pushPose();
             poseStack.translate(center.x - cameraPosition.x, center.y - cameraPosition.y, center.z - cameraPosition.z);
-            LevelRenderer.renderLineBox(poseStack, lineConsumer, markerBounds(highlight.side()),
-                    FastColor.ARGB32.red(color) / 255F, FastColor.ARGB32.green(color) / 255F, FastColor.ARGB32.blue(color) / 255F, 0.9F);
+            drawLineBox(poseStack, lineConsumer, markerBounds(highlight.side()), color);
             poseStack.popPose();
 
             MirroredPatternProviderTarget source = highlight.source();
@@ -137,7 +129,7 @@ public final class MirrorPatternProviderHighlighter {
 
     private static HighlightCache getHighlights(ClientLevel level, LocalPlayer player,
                                                 @Nullable MirroredPatternProviderTarget target, int renderDistance) {
-        ChunkPos center = new ChunkPos(player.blockPosition());
+        ChunkPos center = ChunkPos.containing(player.blockPosition());
         HighlightCache previous = cache;
         long gameTime = level.getGameTime();
         if (previous != null && previous.matches(level, target, center, renderDistance, gameTime)) {
@@ -149,8 +141,8 @@ public final class MirrorPatternProviderHighlighter {
         if (target != null && level.dimension().equals(target.pos().dimension())) {
             sources.add(target);
         }
-        for (int chunkX = center.x - renderDistance; chunkX <= center.x + renderDistance; chunkX++) {
-            for (int chunkZ = center.z - renderDistance; chunkZ <= center.z + renderDistance; chunkZ++) {
+        for (int chunkX = center.x() - renderDistance; chunkX <= center.x() + renderDistance; chunkX++) {
+            for (int chunkZ = center.z() - renderDistance; chunkZ <= center.z() + renderDistance; chunkZ++) {
                 var chunk = level.getChunkSource().getChunkNow(chunkX, chunkZ);
                 if (chunk == null) {
                     continue;
@@ -199,6 +191,42 @@ public final class MirrorPatternProviderHighlighter {
     private static Vec3 anchorOf(BlockPos pos, @Nullable Direction side) {
         Vec3 center = Vec3.atCenterOf(pos);
         return side == null ? center : center.add(side.getStepX() * PART_MARKER_OFFSET, side.getStepY() * PART_MARKER_OFFSET, side.getStepZ() * PART_MARKER_OFFSET);
+    }
+
+    private static void drawLineBox(PoseStack poseStack, VertexConsumer consumer, AABB bounds, int color) {
+        int lineColor = ARGB.color(230, ARGB.red(color), ARGB.green(color), ARGB.blue(color));
+        float x0 = (float) bounds.minX;
+        float x1 = (float) bounds.maxX;
+        float y0 = (float) bounds.minY;
+        float y1 = (float) bounds.maxY;
+        float z0 = (float) bounds.minZ;
+        float z1 = (float) bounds.maxZ;
+        PoseStack.Pose pose = poseStack.last();
+        drawLineEdge(consumer, pose, x0, y0, z0, x1, y0, z0, lineColor);
+        drawLineEdge(consumer, pose, x1, y0, z0, x1, y0, z1, lineColor);
+        drawLineEdge(consumer, pose, x1, y0, z1, x0, y0, z1, lineColor);
+        drawLineEdge(consumer, pose, x0, y0, z1, x0, y0, z0, lineColor);
+        drawLineEdge(consumer, pose, x0, y1, z0, x1, y1, z0, lineColor);
+        drawLineEdge(consumer, pose, x1, y1, z0, x1, y1, z1, lineColor);
+        drawLineEdge(consumer, pose, x1, y1, z1, x0, y1, z1, lineColor);
+        drawLineEdge(consumer, pose, x0, y1, z1, x0, y1, z0, lineColor);
+        drawLineEdge(consumer, pose, x0, y0, z0, x0, y1, z0, lineColor);
+        drawLineEdge(consumer, pose, x1, y0, z0, x1, y1, z0, lineColor);
+        drawLineEdge(consumer, pose, x1, y0, z1, x1, y1, z1, lineColor);
+        drawLineEdge(consumer, pose, x0, y0, z1, x0, y1, z1, lineColor);
+    }
+
+    private static void drawLineEdge(VertexConsumer consumer, PoseStack.Pose pose,
+                                     float x0, float y0, float z0, float x1, float y1, float z1, int color) {
+        float dx = x1 - x0;
+        float dy = y1 - y0;
+        float dz = z1 - z0;
+        float length = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
+        float nx = length == 0F ? 0F : dx / length;
+        float ny = length == 0F ? 0F : dy / length;
+        float nz = length == 0F ? 0F : dz / length;
+        consumer.addVertex(pose.pose(), x0, y0, z0).setColor(color).setNormal(pose, nx, ny, nz);
+        consumer.addVertex(pose.pose(), x1, y1, z1).setColor(color).setNormal(pose, nx, ny, nz);
     }
 
     private static void drawLine(PoseStack poseStack, VertexConsumer consumer, Vec3 camera, Vec3 start, Vec3 end, int color) {

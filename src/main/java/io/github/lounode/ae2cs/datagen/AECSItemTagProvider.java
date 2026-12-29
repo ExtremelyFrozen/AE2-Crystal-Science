@@ -8,30 +8,29 @@ import io.github.lounode.ae2cs.common.init.AECSTags;
 
 import appeng.core.definitions.AEBlocks;
 import appeng.core.definitions.AEItems;
-import appeng.datagen.providers.tags.ConventionTags;
+import appeng.core.ConventionTags;
 
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.data.tags.ItemTagsProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.common.data.ItemTagsProvider;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.registries.DeferredItem;
 
-import com.glodblock.github.extendedae.util.EAETags;
-import org.checkerframework.checker.nullness.qual.Nullable;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.CompletableFuture;
 
 public class AECSItemTagProvider extends ItemTagsProvider {
 
-    public AECSItemTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, CompletableFuture<TagLookup<Block>> blockTags, @Nullable ExistingFileHelper existingFileHelper) {
-        super(output, lookupProvider, blockTags, AECSConstants.MODID, existingFileHelper);
+    public AECSItemTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+        super(output, lookupProvider, AECSConstants.MODID);
     }
 
     @Override
@@ -182,12 +181,10 @@ public class AECSItemTagProvider extends ItemTagsProvider {
                 .add(AECSItems.LINK_CRYSTAL.get())
                 .addTag(AECSTags.Items.PURE_LINK_CRYSTAL);
         tag(AECSTags.Items.GEM_DATA_CRYSTAL)
-                .addOptional(ResourceLocation.fromNamespaceAndPath(AECSConstants.DATA_ENERGISTICS_ID, "data_crystal"))
                 .addTag(AECSTags.Items.PURE_DATA_CRYSTAL);
         tag(AECSTags.Items.GEM_LATTRA_CRYSTAL)
-                .addOptional(ResourceLocation.fromNamespaceAndPath(AECSConstants.EAEP_ID, "lattra_crystal"))
                 .addTag(AECSTags.Items.PURE_LATTRA_CRYSTAL);
-        tag(EAETags.ENTRO_CRYSTAL)
+        tag(TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "gems/entro")))
                 .addTag(AECSTags.Items.PURE_ENTRO_CRYSTAL);
 
         // 矿
@@ -305,23 +302,15 @@ public class AECSItemTagProvider extends ItemTagsProvider {
                 .add(Blocks.QUARTZ_BLOCK.asItem())
                 .add(AECSBlocks.CHARGED_OVERLOAD_CRYSTAL_BLOCK.asItem())
                 .addOptionalTag(AECSTags.Items.STORAGE_BLOCK_CERTUS_QUARTZ)
-                .addOptionalTag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "storage_blocks/sky_steel")))
-                .addOptionalTag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "storage_blocks/quantum_alloy")))
-                .addOptionalTag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "storage_blocks/entro")))
-                .addOptional(ResourceLocation.fromNamespaceAndPath("appflux", "charged_redstone_block"))
-                .addOptional(ResourceLocation.fromNamespaceAndPath("appgen", "ember_block"))
-                .addOptional(ResourceLocation.fromNamespaceAndPath("ae2omnicells", "ender_ingot_block"))
-                .addOptional(ResourceLocation.fromNamespaceAndPath("ae2omnicells", "netherite_scrap_block"))
-                .addOptional(ResourceLocation.fromNamespaceAndPath("ae2omnicells", "singularity_block"))
-                .addOptional(ResourceLocation.fromNamespaceAndPath("data_energistics", "data_crystal_block"))
-                .addOptional(ResourceLocation.fromNamespaceAndPath("neoecoae", "energized_superconductive_block"));
+                .addOptionalTag(ItemTags.create(Identifier.fromNamespaceAndPath("c", "storage_blocks/sky_steel")))
+                .addOptionalTag(ItemTags.create(Identifier.fromNamespaceAndPath("c", "storage_blocks/quantum_alloy")))
+                .addOptionalTag(ItemTags.create(Identifier.fromNamespaceAndPath("c", "storage_blocks/entro")));
         tag(AECSTags.Items.CIRCUIT_ETCHER_SLOT_2)
                 .addTag(AECSTags.Items.STORAGE_BLOCK_PURE_CRYSTAL_METEOR_CRYSTAL)
                 .addTag(Tags.Items.STORAGE_BLOCKS_REDSTONE)
                 .add(AEBlocks.FLUIX_BLOCK.asItem())
                 .add(AEItems.QUANTUM_ENTANGLED_SINGULARITY.get())
-                .add(AECSBlocks.PURE_CRYSTAL_GRID_BLOCK.asItem())
-                .addOptional(ResourceLocation.fromNamespaceAndPath("ae2omnicells", "singularity_block"));
+                .add(AECSBlocks.PURE_CRYSTAL_GRID_BLOCK.asItem());
         tag(AECSTags.Items.CIRCUIT_ETCHER_SLOT_3)
                 .addTag(AECSTags.Items.STORAGE_BLOCK_SILICON);
     }

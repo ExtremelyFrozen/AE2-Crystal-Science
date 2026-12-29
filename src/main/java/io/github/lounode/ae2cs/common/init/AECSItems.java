@@ -13,6 +13,8 @@ import appeng.api.upgrades.Upgrades;
 import appeng.items.tools.powered.powersink.PoweredItemCapabilities;
 
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -189,7 +191,7 @@ public class AECSItems {
 
     // 快速物品状态
     public static Item.Properties defaultBuilder() {
-        return new Item.Properties();
+        return withCurrentId(new Item.Properties().stacksTo(64));
     }
 
     // getter
@@ -215,9 +217,9 @@ public class AECSItems {
 
     // 工具方法
     private static <T extends Item> DeferredItem<T> registerItem(String name, Supplier<T> supplier) {
-        DeferredItem<T> obj = ITEMS.register(name, () -> {
+        DeferredItem<T> obj = registerWithId(name, () -> {
             T t = supplier.get();
-            return t instanceof Item ? t : (T) new Item(new Item.Properties());
+            return t instanceof Item ? t : (T) new Item(withCurrentId(new Item.Properties().stacksTo(64)));
         });
         ALL.add(obj);
         return obj;
@@ -254,15 +256,37 @@ public class AECSItems {
         return obj;
     }
 
+    private static final ThreadLocal<ResourceKey<Item>> CURRENT_ITEM_ID = new ThreadLocal<>();
+
+    public static Item.Properties withCurrentId(Item.Properties properties) {
+        ResourceKey<Item> key = CURRENT_ITEM_ID.get();
+        return key == null ? properties : properties.setId(key);
+    }
+
+    public static <T extends Item> DeferredItem<T> registerWithId(String name, Supplier<T> supplier) {
+        ResourceKey<Item> key = ResourceKey.create(Registries.ITEM,
+                Identifier.fromNamespaceAndPath(AECSConstants.MODID, name));
+        return ITEMS.register(name, () -> {
+            CURRENT_ITEM_ID.set(key);
+            try {
+                return supplier.get();
+            } finally {
+                CURRENT_ITEM_ID.remove();
+            }
+        });
+    }
+
     private static void registerEarlyItems(RegisterEvent event) {
-        event.register(Registries.ITEM, AE2CrystalScience.makeId(AECSItemIds.WIRELESS_RESONANT_TERMINAL),
-                WirelessResonantTerminalItem::new);
+        Identifier itemId = AE2CrystalScience.makeId(AECSItemIds.WIRELESS_RESONANT_TERMINAL);
+        ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, itemId);
+        event.register(Registries.ITEM, itemId,
+                () -> new WirelessResonantTerminalItem(new Item.Properties().setId(key)));
     }
 
     private static void registerItemCapabilities(RegisterCapabilitiesEvent event) {
         WirelessResonantTerminalItem item = WIRELESS_RESONANT_TERMINAL.get();
-        event.registerItem(Capabilities.EnergyStorage.ITEM,
-                (stack, context) -> new PoweredItemCapabilities(stack, item),
+        event.registerItem(Capabilities.Energy.ITEM,
+                (stack, access) -> new PoweredItemCapabilities(access, item, item),
                 item);
     }
 

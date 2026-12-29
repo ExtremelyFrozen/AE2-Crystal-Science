@@ -16,9 +16,10 @@ import appeng.api.util.AEColor;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -94,13 +95,13 @@ public final class MirrorProviderGridNode implements IManagedGridNode {
     }
 
     @Override
-    public void loadFromNBT(CompoundTag nodeData) {
-        delegate.loadFromNBT(nodeData);
+    public void deserialize(ValueInput input) {
+        delegate.deserialize(input);
     }
 
     @Override
-    public void saveToNBT(CompoundTag nodeData) {
-        delegate.saveToNBT(nodeData);
+    public void serialize(ValueOutput output) {
+        delegate.serialize(output);
     }
 
     @Override

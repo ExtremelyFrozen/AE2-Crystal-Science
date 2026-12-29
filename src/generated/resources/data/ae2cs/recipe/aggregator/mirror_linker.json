@@ -3,15 +3,15 @@
   "energy_cost": 16000,
   "input_a": {
     "count": 1,
-    "item": "ae2:wireless_receiver"
+    "ingredient": "ae2:wireless_receiver"
   },
   "input_b": {
     "count": 4,
-    "item": "ae2cs:purified_link_crystal"
+    "ingredient": "ae2cs:purified_link_crystal"
   },
   "input_c": {
     "count": 1,
-    "item": "ae2cs:resonating_processor"
+    "ingredient": "ae2cs:resonating_processor"
   },
   "result": {
     "count": 1,

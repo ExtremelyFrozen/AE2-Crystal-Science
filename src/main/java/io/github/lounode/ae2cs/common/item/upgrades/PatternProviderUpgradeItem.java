@@ -26,10 +26,9 @@ public class PatternProviderUpgradeItem extends UpgradeItem {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context,
-                                @NotNull List<Component> tooltipComponents, @NotNull TooltipFlag tooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+    public void appendHoverText(net.minecraft.world.item.ItemStack stack, net.minecraft.world.item.Item.TooltipContext context, net.minecraft.world.item.component.TooltipDisplay tooltipDisplay, java.util.function.Consumer<Component> tooltipOutput, net.minecraft.world.item.TooltipFlag tooltipFlag) {
+        super.appendHoverText(stack, context, tooltipDisplay, tooltipOutput, tooltipFlag);
 
-        tooltipComponents.add(Component.translatable("ae2cs.item.pattern_provider_upgrade.tooltip").withStyle(ChatFormatting.GRAY));
+        tooltipOutput.accept(Component.translatable("ae2cs.item.pattern_provider_upgrade.tooltip").withStyle(ChatFormatting.GRAY));
     }
 }

@@ -5,22 +5,6 @@
       "conditions": {
         "items": [
           {
-            "count": {
-              "min": 1
-            },
-            "items": "minecraft:barrier"
-          }
-        ]
-      },
-      "trigger": "minecraft:inventory_changed"
-    },
-    "has_input_1": {
-      "conditions": {
-        "items": [
-          {
-            "count": {
-              "min": 1
-            },
             "items": "ae2:certus_quartz_crystal"
           }
         ]
@@ -37,8 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_input_0",
-      "has_input_1"
+      "has_input_0"
     ]
   ],
   "rewards": {

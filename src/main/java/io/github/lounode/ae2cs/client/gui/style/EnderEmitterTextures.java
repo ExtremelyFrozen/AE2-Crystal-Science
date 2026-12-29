@@ -6,13 +6,13 @@ import io.github.lounode.ae2cs.client.gui.icon.AECSIcon;
 import appeng.client.gui.style.Blitter;
 import appeng.client.gui.widgets.Scrollbar;
 
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
 
 /** Artwork used by the emitter; the supplied background and range atlas remain unmodified. */
 public final class EnderEmitterTextures {
 
-    public static final ResourceLocation RANGE = AE2CrystalScience.makeId("textures/gui/ender_emitter/range.png");
+    public static final Identifier RANGE = AE2CrystalScience.makeId("textures/gui/ender_emitter/range.png");
     public static final Scrollbar.Style BAND_SCROLLBAR = Scrollbar.Style.create(
             AE2CrystalScience.makeId("ender_emitter/scrollbar"),
             AE2CrystalScience.makeId("ender_emitter/scrollbar_disabled"));
@@ -31,7 +31,7 @@ public final class EnderEmitterTextures {
     }
 
     /** Preserve the bevel and clipped corner of the 34-by-11 card component. */
-    public static void drawCard(GuiGraphics graphics, int x, int y, int width, int height) {
+    public static void drawCard(GuiGraphicsExtractor graphics, int x, int y, int width, int height) {
         int[] sourceX = { 0, 2, 30 };
         int[] sourceY = { 0, 2, 7 };
         int[] sourceWidths = { 2, 28, 4 };
@@ -51,7 +51,7 @@ public final class EnderEmitterTextures {
     }
 
     /** Draw the four-pixel channel indicator shared by the channel counters and received-channel row. */
-    public static void drawChannelIcon(GuiGraphics graphics, int x, int y, boolean linked) {
+    public static void drawChannelIcon(GuiGraphicsExtractor graphics, int x, int y, boolean linked) {
         state(CHANNEL_ICON_X, linked ? LINKED_CHANNEL_ICON_Y : CHANNEL_ICON_Y, 4, 4)
                 .dest(x, y).blit(graphics);
     }

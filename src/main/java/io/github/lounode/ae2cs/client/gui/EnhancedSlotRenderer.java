@@ -3,12 +3,12 @@ package io.github.lounode.ae2cs.client.gui;
 import io.github.lounode.ae2cs.client.compat.ReliableRecountCompat;
 import io.github.lounode.ae2cs.util.LargeNumberFormat;
 
-import appeng.api.client.AEKeyRendering;
+import appeng.client.api.AEKeyRendering;
 import appeng.api.stacks.GenericStack;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -21,7 +21,7 @@ public final class EnhancedSlotRenderer {
 
     private EnhancedSlotRenderer() {}
 
-    public static boolean renderWrappedStack(GuiGraphics graphics, Font font, Slot slot, ItemStack stack) {
+    public static boolean renderWrappedStack(GuiGraphicsExtractor graphics, Font font, Slot slot, ItemStack stack) {
         GenericStack genericStack = GenericStack.unwrapItemStack(stack);
         if (genericStack == null) {
             return false;
@@ -34,15 +34,11 @@ public final class EnhancedSlotRenderer {
         return true;
     }
 
-    public static void drawAmount(GuiGraphics graphics, Font font, Slot slot, String label) {
+    public static void drawAmount(GuiGraphicsExtractor graphics, Font font, Slot slot, String label) {
         Component labelText = ReliableRecountCompat.styleAmount(label);
         int width = font.width(labelText);
         int lineHeight = ReliableRecountCompat.countLineHeight(font.lineHeight);
 
-        var pose = graphics.pose();
-        pose.pushPose();
-        pose.translate(slot.x + 16 - width, slot.y + 16 - lineHeight, 200);
-        graphics.drawString(font, labelText, 0, 0, 0xFFFFFF, true);
-        pose.popPose();
+        graphics.text(font, labelText, slot.x + 16 - width, slot.y + 16 - lineHeight, 0xFFFFFF, true);
     }
 }

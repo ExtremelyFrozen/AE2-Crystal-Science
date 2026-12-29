@@ -86,7 +86,7 @@ public class QuantumInterfaceBlockEntity extends InterfaceBlockEntity implements
                     continue;
                 }
                 long remaining = stack.amount();
-                if (grid != null && level != null && !level.isClientSide) {
+                if (grid != null && level != null && !level.isClientSide()) {
                     long inserted = StorageHelper.poweredInsert(
                             grid.getEnergyService(),
                             grid.getStorageService().getInventory(),

@@ -2,24 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "a": {
-      "tag": "c:gems/resonating"
-    },
-    "b": {
-      "item": "ae2:energy_acceptor"
-    },
-    "c": {
-      "tag": "c:ingots/iron"
-    },
-    "d": {
-      "item": "ae2cs:resonating_processor"
-    },
-    "e": {
-      "tag": "c:gems/sky_stone_crystal"
-    },
-    "f": {
-      "item": "ae2:vibration_chamber"
-    }
+    "a": "#c:gems/resonating",
+    "b": "ae2:energy_acceptor",
+    "c": "#c:ingots/iron",
+    "d": "ae2cs:resonating_processor",
+    "e": "#c:gems/sky_stone_crystal",
+    "f": "ae2:vibration_chamber"
   },
   "pattern": [
     "aba",
@@ -27,7 +15,6 @@
     "efe"
   ],
   "result": {
-    "count": 1,
     "id": "ae2cs:crystal_vibration_chamber"
   }
 }

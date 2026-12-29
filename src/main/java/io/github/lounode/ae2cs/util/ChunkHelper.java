@@ -29,7 +29,7 @@ public class ChunkHelper {
         List<BlockEntity> blockEntitiesInChunks = new ArrayList<BlockEntity>();
         for (int offsetX = -offset; offsetX <= offset; offsetX++) {
             for (int offsetZ = -offset; offsetZ <= offset; offsetZ++) {
-                LevelChunk chunk = level.getChunkSource().getChunkNow(centerChunk.x + offsetX, centerChunk.z + offsetZ);
+                LevelChunk chunk = level.getChunkSource().getChunkNow(centerChunk.x() + offsetX, centerChunk.z() + offsetZ);
                 if (chunk == null) continue;
 
                 blockEntitiesInChunks.addAll(chunk.getBlockEntities().values());
@@ -49,8 +49,8 @@ public class ChunkHelper {
         }
 
         for (long packedPos : loadedChunks) {
-            ChunkPos chunkPos = new ChunkPos(packedPos);
-            LevelChunk chunk = level.getChunkSource().getChunkNow(chunkPos.x, chunkPos.z);
+            ChunkPos chunkPos = ChunkPos.unpack(packedPos);
+            LevelChunk chunk = level.getChunkSource().getChunkNow(chunkPos.x(), chunkPos.z());
             if (chunk != null) {
                 blockEntities.addAll(chunk.getBlockEntities().values());
             }
@@ -63,7 +63,7 @@ public class ChunkHelper {
         if (!(event.getLevel() instanceof ServerLevel level) || !(event.getChunk() instanceof LevelChunk chunk)) {
             return;
         }
-        LOADED_CHUNKS.computeIfAbsent(level, ignored -> new HashSet<>()).add(chunk.getPos().toLong());
+        LOADED_CHUNKS.computeIfAbsent(level, ignored -> new HashSet<>()).add(chunk.getPos().pack());
     }
 
     @SubscribeEvent
@@ -77,7 +77,7 @@ public class ChunkHelper {
             return;
         }
 
-        loadedChunks.remove(event.getChunk().getPos().toLong());
+        loadedChunks.remove(event.getChunk().getPos().pack());
         if (loadedChunks.isEmpty()) {
             LOADED_CHUNKS.remove(level);
         }

@@ -6,11 +6,16 @@ import io.github.lounode.ae2cs.common.recipe.crystal_infuser.CrystalInfuserRecip
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.critereon.InventoryChangeTrigger;
-import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.advancements.criterion.InventoryChangeTrigger;
+import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -49,7 +54,7 @@ public class CrystalInfuserRecipeBuilder implements RecipeBuilder {
     }
 
     public CrystalInfuserRecipeBuilder require(Ingredient ingredient, int count) {
-        if (ingredient != null && !ingredient.isEmpty() && count > 0) {
+        if (ingredient != null && count > 0) {
             input = new SizedIngredient(ingredient, count);
         }
         return this;
@@ -60,7 +65,7 @@ public class CrystalInfuserRecipeBuilder implements RecipeBuilder {
     }
 
     public CrystalInfuserRecipeBuilder require(TagKey<Item> tag, int count) {
-        return require(Ingredient.of(tag), count);
+        return require(Ingredient.of(HolderSet.emptyNamed(BuiltInRegistries.ITEM, tag)), count);
     }
 
     public CrystalInfuserRecipeBuilder addResult(ItemLike result, int count) {
@@ -91,13 +96,18 @@ public class CrystalInfuserRecipeBuilder implements RecipeBuilder {
         return this;
     }
 
-    @Override
     public @NotNull Item getResult() {
         return results.getFirst().getItem();
     }
 
     @Override
-    public void save(@NotNull RecipeOutput output, @NotNull ResourceLocation id) {
+    public @NotNull ResourceKey<Recipe<?>> defaultId() {
+        return ResourceKey.create(Registries.RECIPE, AE2CrystalScience.makeId("infuser/" + BuiltInRegistries.ITEM.getKey(getResult()).getPath()));
+    }
+
+    @Override
+    public void save(@NotNull RecipeOutput output, @NotNull ResourceKey<Recipe<?>> id) {
+        Identifier recipeId = id.identifier();
         if (input == null) {
             throw new IllegalStateException("CrystalInfuserRecipe requires one input: " + id);
         }
@@ -106,23 +116,22 @@ public class CrystalInfuserRecipeBuilder implements RecipeBuilder {
                 .rewards(AdvancementRewards.Builder.recipe(id))
                 .requirements(AdvancementRequirements.Strategy.OR);
         if (criteria.isEmpty()) {
-            ItemStack[] matchingStacks = input.ingredient().getItems();
-            Item unlockItem = matchingStacks.length > 0 ? matchingStacks[0].getItem() : getResult();
+            Item unlockItem = input.ingredient().items().map(holder -> holder.value()).findFirst().orElse(getResult());
             advancement.addCriterion("has_input", InventoryChangeTrigger.TriggerInstance.hasItems(unlockItem));
         } else {
             criteria.forEach(advancement::addCriterion);
         }
         output.accept(id, new CrystalInfuserRecipe(input, results, fluidOutput, energyCost),
-                advancement.build(id.withPrefix("recipes/")));
+                advancement.build(recipeId.withPrefix("recipes/")));
     }
 
     @Override
     public void save(@NotNull RecipeOutput output, @NotNull String id) {
-        save(output, AE2CrystalScience.parseOrMakeId(id));
+        save(output, ResourceKey.create(Registries.RECIPE, AE2CrystalScience.parseOrMakeId(id)));
     }
 
     @Override
     public void save(@NotNull RecipeOutput output) {
-        save(output, AE2CrystalScience.makeId("infuser/" + RecipeBuilder.getDefaultRecipeId(getResult()).getPath()));
+        save(output, ResourceKey.create(Registries.RECIPE, AE2CrystalScience.makeId("infuser/" + BuiltInRegistries.ITEM.getKey(getResult()).getPath())));
     }
 }

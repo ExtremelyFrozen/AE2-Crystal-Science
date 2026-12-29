@@ -7,21 +7,23 @@ import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.critereon.InventoryChangeTrigger;
-import net.minecraft.advancements.critereon.ItemPredicate;
-import net.minecraft.advancements.critereon.MinMaxBounds;
-import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
+import net.minecraft.advancements.criterion.InventoryChangeTrigger;
+import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -30,41 +32,43 @@ import java.util.*;
 
 public class CrystalPulverizerRecipeBuilder implements RecipeBuilder {
 
-    private final ItemStack result;
+    private final ItemStackTemplate result;
     private final int energyCost;
 
     private @Nullable SizedIngredient input = null;
-    private @Nullable SizedFluidIngredient fluidInput;
-    private FluidStack fluidOutput = FluidStack.EMPTY;
 
     private final Map<String, Criterion<?>> criteria = new LinkedHashMap<>();
 
     // 自动成就解锁：如果没有手写 unlockedBy，则自动从输入推导
-    private final List<ItemPredicate.Builder> autoUnlockPredicates = new ArrayList<>(1);
+    private final List<Item> autoUnlockItems = new ArrayList<>(1);
 
-    private CrystalPulverizerRecipeBuilder(ItemStack result, int energyCost) {
+    private CrystalPulverizerRecipeBuilder(ItemStackTemplate result, int energyCost) {
         this.result = result;
         this.energyCost = energyCost;
     }
 
-    public static CrystalPulverizerRecipeBuilder pulverizing(ItemStack result, int energyCost) {
+    public static CrystalPulverizerRecipeBuilder pulverizing(ItemStackTemplate result, int energyCost) {
         return new CrystalPulverizerRecipeBuilder(result, energyCost);
     }
 
+    public static CrystalPulverizerRecipeBuilder pulverizing(ItemStack result, int energyCost) {
+        return pulverizing(ItemStackTemplate.fromNonEmptyStack(result), energyCost);
+    }
+
     public static CrystalPulverizerRecipeBuilder pulverizing(ItemLike result, int count, int energyCost) {
-        return new CrystalPulverizerRecipeBuilder(new ItemStack(result, count), energyCost);
+        return new CrystalPulverizerRecipeBuilder(new ItemStackTemplate(result.asItem(), count), energyCost);
     }
 
     /**
      * 设置输入（带数量）
      */
     public CrystalPulverizerRecipeBuilder require(Ingredient ing, int count) {
-        if (ing == null || ing.isEmpty() || count <= 0) {
+        if (ing == null || count <= 0) {
             return this;
         }
 
         this.input = new SizedIngredient(ing, count);
-        this.autoUnlockPredicates.clear();
+        this.autoUnlockItems.clear();
         tryAddAutoUnlockFromIngredient(ing);
         return this;
     }
@@ -75,23 +79,7 @@ public class CrystalPulverizerRecipeBuilder implements RecipeBuilder {
     }
 
     public CrystalPulverizerRecipeBuilder require(TagKey<Item> tag, int count) {
-        return require(Ingredient.of(tag), count);
-    }
-
-    public CrystalPulverizerRecipeBuilder require(SizedFluidIngredient ingredient) {
-        if (ingredient == null || ingredient.amount() <= 0) {
-            throw new IllegalArgumentException("Fluid input must be non-empty");
-        }
-        this.fluidInput = ingredient;
-        return this;
-    }
-
-    public CrystalPulverizerRecipeBuilder output(FluidStack stack) {
-        if (stack == null || stack.isEmpty()) {
-            throw new IllegalArgumentException("Fluid output must be non-empty");
-        }
-        this.fluidOutput = stack.copy();
-        return this;
+        return require(ingredient(tag), count);
     }
 
     @Override
@@ -106,23 +94,28 @@ public class CrystalPulverizerRecipeBuilder implements RecipeBuilder {
         return this;
     }
 
-    @Override
     public @NotNull Item getResult() {
-        return result.getItem();
+        return result.item().value();
     }
 
     @Override
-    public void save(@NotNull RecipeOutput output, @NotNull ResourceLocation id) {
-        if (this.input == null || this.input.ingredient().isEmpty() || this.input.count() <= 0) {
+    public @NotNull ResourceKey<Recipe<?>> defaultId() {
+        return recipeKey(AE2CrystalScience.makeId("pulverizer/" + getItemName(getResult())));
+    }
+
+    @Override
+    public void save(@NotNull RecipeOutput output, @NotNull ResourceKey<Recipe<?>> id) {
+        if (this.input == null || this.input.count() <= 0) {
             throw new IllegalStateException("CrystalPulverizerRecipe requires exactly 1 valid input: " + id);
         }
         if (this.energyCost <= 0) {
             throw new IllegalStateException("CrystalPulverizerRecipe time must be positive: " + id);
         }
-        if (this.result.isEmpty()) {
+        if (this.result == null || this.result.count() <= 0) {
             throw new IllegalStateException("CrystalPulverizerRecipe result cannot be empty: " + id);
         }
 
+        Identifier advancementId = id.identifier().withPrefix("recipes/");
         Advancement.Builder adv = output.advancement()
                 .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(id))
                 .rewards(AdvancementRewards.Builder.recipe(id))
@@ -134,20 +127,24 @@ public class CrystalPulverizerRecipeBuilder implements RecipeBuilder {
         } else {
             // 否则自动生成：拥有输入即可解锁；推不出来就用结果兜底
             Set<String> usedNames = new HashSet<>();
-            if (!this.autoUnlockPredicates.isEmpty()) {
+            if (!this.autoUnlockItems.isEmpty()) {
                 int idx = 0;
-                for (ItemPredicate.Builder p : this.autoUnlockPredicates) {
+                for (Item item : this.autoUnlockItems) {
                     String name = uniqueCriterionName("has_input_" + idx++, usedNames);
-                    adv.addCriterion(name, InventoryChangeTrigger.TriggerInstance.hasItems(p));
+                    adv.addCriterion(name, InventoryChangeTrigger.TriggerInstance.hasItems(item));
                 }
             } else {
                 adv.addCriterion("has_result",
-                        InventoryChangeTrigger.TriggerInstance.hasItems(this.result.getItem()));
+                        InventoryChangeTrigger.TriggerInstance.hasItems(this.result.item().value()));
             }
         }
 
-        var recipe = new CrystalPulverizerRecipe(this.input, this.result, this.fluidInput, this.fluidOutput, this.energyCost);
-        output.accept(id, recipe, adv.build(id.withPrefix("recipes/")));
+        var recipe = new CrystalPulverizerRecipe(this.input, this.result.create(), this.energyCost);
+        output.accept(id, recipe, adv.build(advancementId));
+    }
+
+    public void save(@NotNull RecipeOutput output, @NotNull Identifier id) {
+        save(output, recipeKey(id));
     }
 
     @Override
@@ -157,36 +154,37 @@ public class CrystalPulverizerRecipeBuilder implements RecipeBuilder {
 
     @Override
     public void save(@NotNull RecipeOutput recipeOutput) {
-        ResourceLocation path = AE2CrystalScience.makeId("pulverizer/" + RecipeBuilder.getDefaultRecipeId(getResult()).getPath());
-        save(recipeOutput, path);
+        save(recipeOutput, defaultId());
     }
 
     // 用于自动生成成就解锁条件
-    private void addAutoUnlockPredicateForItem(Item item) {
-        MinMaxBounds.Ints countBound = MinMaxBounds.Ints.atLeast(1);
-
-        autoUnlockPredicates.add(
-                ItemPredicate.Builder.item()
-                        .of(item)
-                        .withCount(countBound));
+    private void addAutoUnlockItem(Item item) {
+        autoUnlockItems.add(item);
     }
 
     /**
      * 尽力推导自动解锁：Ingredient 取第一个非空物品作为解锁条件
      */
     private void tryAddAutoUnlockFromIngredient(Ingredient ing) {
-        ItemStack[] stacks = ing.getItems();
-        if (stacks.length == 0) return;
+        try {
+            ing.items()
+                    .map(holder -> holder.value())
+                    .distinct()
+                    .findFirst()
+                    .ifPresent(this::addAutoUnlockItem);
+        } catch (IllegalStateException | UnsupportedOperationException ignored) {}
+    }
 
-        List<Item> items = Arrays.stream(stacks)
-                .filter(s -> s != null && !s.isEmpty())
-                .map(ItemStack::getItem)
-                .distinct()
-                .toList();
+    private static Ingredient ingredient(TagKey<Item> tag) {
+        return Ingredient.of(HolderSet.emptyNamed(BuiltInRegistries.ITEM, tag));
+    }
 
-        if (!items.isEmpty()) {
-            addAutoUnlockPredicateForItem(items.getFirst());
-        }
+    private static ResourceKey<Recipe<?>> recipeKey(Identifier id) {
+        return ResourceKey.create(Registries.RECIPE, id);
+    }
+
+    private static String getItemName(Item item) {
+        return BuiltInRegistries.ITEM.getKey(item).getPath();
     }
 
     private static String uniqueCriterionName(String base, Set<String> used) {

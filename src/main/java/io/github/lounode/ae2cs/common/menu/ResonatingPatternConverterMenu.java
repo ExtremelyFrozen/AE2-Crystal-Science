@@ -1,5 +1,7 @@
 package io.github.lounode.ae2cs.common.menu;
 
+
+import appeng.menu.guisync.ClientActionKey;
 import io.github.lounode.ae2cs.common.init.AECSItems;
 import io.github.lounode.ae2cs.common.me.crafting.ResonatingPatternDetails;
 import io.github.lounode.ae2cs.common.me.menuhost.ResonatingPatternConverterMenuHost;
@@ -18,7 +20,7 @@ import net.minecraft.world.item.ItemStack;
 
 public class ResonatingPatternConverterMenu extends UpgradeableMenu<ResonatingPatternConverterMenuHost> {
 
-    private static final String converterPattern = "converter_pattern";
+    private static final ClientActionKey<Void> converterPattern = new ClientActionKey<>("converter_pattern");
     private static final int LEFT_BOUNDARY = 9;
 
     public ResonatingPatternConverterMenu(MenuType<?> menuType, int id, Inventory playerInventory, ResonatingPatternConverterMenuHost host) {

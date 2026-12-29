@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "ae2cs:meteor_crystal_block"
-    }
+    "ae2cs:meteor_crystal_block"
   ],
   "result": {
     "count": 9,

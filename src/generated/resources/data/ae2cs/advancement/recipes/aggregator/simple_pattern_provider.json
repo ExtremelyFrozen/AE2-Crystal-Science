@@ -5,9 +5,6 @@
       "conditions": {
         "items": [
           {
-            "count": {
-              "min": 1
-            },
             "items": "ae2cs:simple_processor"
           }
         ]
@@ -18,23 +15,7 @@
       "conditions": {
         "items": [
           {
-            "count": {
-              "min": 1
-            },
             "items": "minecraft:crafting_table"
-          }
-        ]
-      },
-      "trigger": "minecraft:inventory_changed"
-    },
-    "has_input_2": {
-      "conditions": {
-        "items": [
-          {
-            "count": {
-              "min": 1
-            },
-            "items": "minecraft:barrier"
           }
         ]
       },
@@ -51,8 +32,7 @@
     [
       "has_the_recipe",
       "has_input_0",
-      "has_input_1",
-      "has_input_2"
+      "has_input_1"
     ]
   ],
   "rewards": {

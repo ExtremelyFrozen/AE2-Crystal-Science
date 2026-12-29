@@ -4,27 +4,27 @@
   "inputs": [
     {
       "count": 16,
-      "item": "ae2cs:circuit_etcher"
+      "ingredient": "ae2cs:circuit_etcher"
     },
     {
       "count": 8,
-      "item": "ae2:inscriber"
+      "ingredient": "ae2:inscriber"
     },
     {
       "count": 16,
-      "item": "ae2cs:resonating_processor"
+      "ingredient": "ae2cs:resonating_processor"
     },
     {
       "count": 4,
-      "item": "ae2:fluix_smart_dense_cable"
+      "ingredient": "ae2:fluix_smart_dense_cable"
     },
     {
       "count": 16,
-      "item": "ae2:quartz_vibrant_glass"
+      "ingredient": "ae2:quartz_vibrant_glass"
     },
     {
       "count": 8,
-      "item": "ae2cs:resonating_entanglement_core"
+      "ingredient": "ae2cs:resonating_entanglement_core"
     }
   ],
   "result": {

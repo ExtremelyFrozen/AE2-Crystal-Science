@@ -1,5 +1,12 @@
 package io.github.lounode.ae2cs.common.block.entity;
 
+
+
+
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import io.github.lounode.ae2cs.api.cap.ProvideCaps;
 import io.github.lounode.ae2cs.api.submenu.CustomReturnableSubMenuHost;
 import io.github.lounode.ae2cs.common.init.AECSBlockEntities;
@@ -26,7 +33,7 @@ import appeng.util.inv.AppEngInternalInventory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
@@ -67,7 +74,7 @@ public class PulseCentrifugeBlockEntity extends AENetworkedSelfPoweredBlockEntit
     @Nullable
     private RecipeHolder<PulseCentrifugeRecipe> activeRecipe;
     @Nullable
-    private ResourceLocation activeRecipeId;
+    private Identifier activeRecipeId;
 
     public PulseCentrifugeBlockEntity(BlockPos pos, BlockState blockState) {
         super(AECSBlockEntities.PULSE_CENTRIFUGE_BLOCK_ENTITY.get(), pos, blockState,
@@ -196,7 +203,7 @@ public class PulseCentrifugeBlockEntity extends AENetworkedSelfPoweredBlockEntit
 
     private boolean recipeCacheChanged() {
         if (activeRecipe == null) return false;
-        return level.getRecipeManager().byKey(activeRecipe.id())
+        return level.getServer().getRecipeManager().byKey(activeRecipe.id())
                 .map(current -> current.value() != activeRecipe.value())
                 .orElse(true);
     }
@@ -209,7 +216,7 @@ public class PulseCentrifugeBlockEntity extends AENetworkedSelfPoweredBlockEntit
         if (level == null || level.isClientSide()) return;
 
         SingleRecipeInput input = new SingleRecipeInput(getInputInv().getStackInSlot(0));
-        var match = level.getRecipeManager().getRecipeFor(AECSRecipeTypes.PULSE_CENTRIFUGE.get(), input, level);
+        var match = level.getServer().getRecipeManager().getRecipeFor(AECSRecipeTypes.PULSE_CENTRIFUGE.get(), input, level);
         if (match.isEmpty()) {
             clearRecipeState();
             return;
@@ -270,34 +277,31 @@ public class PulseCentrifugeBlockEntity extends AENetworkedSelfPoweredBlockEntit
     }
 
     @Override
-    public void saveAdditional(CompoundTag data, HolderLookup.Provider registries) {
-        super.saveAdditional(data, registries);
-        upgrades.writeToNBT(data, "upgrades", registries);
-        fluidTanks.writeToNbt(data, registries);
+    public void saveAdditional(ValueOutput data) {
+        super.saveAdditional(data);
+        upgrades.writeToNBT(data, "upgrades");
+        fluidTanks.writeToNbt(data);
         data.putInt("recipe_progress", recipeProgress);
         if (activeRecipe != null) {
-            data.putString("active_recipe_id", activeRecipe.id().toString());
+            data.putString("active_recipe_id", activeRecipe.id().identifier().toString());
         }
     }
 
     @Override
-    public void loadTag(CompoundTag data, HolderLookup.Provider registries) {
-        super.loadTag(data, registries);
-        upgrades.readFromNBT(data, "upgrades", registries);
-        fluidTanks.readFromNbt(data, registries);
-        recipeProgress = data.getInt("recipe_progress");
-        if (data.contains("active_recipe_id")) {
-            activeRecipeId = ResourceLocation.parse(data.getString("active_recipe_id"));
-        }
+    public void loadTag(ValueInput data) {
+        super.loadTag(data);
+        upgrades.readFromNBT(data, "upgrades");
+        fluidTanks.readFromNbt(data);
+        recipeProgress = data.getIntOr("recipe_progress", 0);
+        activeRecipeId = data.getString("active_recipe_id").map(Identifier::parse).orElse(null);
     }
-
     @Override
     @SuppressWarnings("unchecked")
     public void onLoad() {
         super.onLoad();
         onUpgradesChanged();
         if (activeRecipeId != null && level != null) {
-            level.getRecipeManager().byKey(activeRecipeId).ifPresent(holder -> {
+            level.getServer().getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, activeRecipeId)).ifPresent(holder -> {
                 if (holder.value() instanceof PulseCentrifugeRecipe) {
                     activeRecipe = (RecipeHolder<PulseCentrifugeRecipe>) (RecipeHolder<?>) holder;
                 }

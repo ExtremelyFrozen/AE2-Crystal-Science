@@ -11,13 +11,14 @@ import io.github.lounode.ae2cs.datagen.builder.recipe.CrystalAggregatorRecipeBui
 import io.github.lounode.ae2cs.datagen.builder.recipe.CrystalPulverizerRecipeBuilder;
 
 import appeng.core.definitions.AEItems;
-import appeng.datagen.providers.tags.ConventionTags;
+import appeng.core.ConventionTags;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.data.recipes.RecipeProvider;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.common.Tags;
 import net.pedroksl.advanced_ae.common.definitions.AAEFluids;
@@ -29,21 +30,21 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.CompletableFuture;
 
+import static net.neoforged.neoforge.common.conditions.NeoForgeConditions.modLoaded;
+
 public class AECSCompatAAERecipeProvider extends AECSRecipeProvider {
 
-    public AECSCompatAAERecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-        super(output, registries);
+    public AECSCompatAAERecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
+        super(registries, output);
     }
 
-    @Override
-    public @NotNull String getName() {
-        return "AECS AAE Compat Recipes";
-    }
+    
 
     @Override
-    protected void buildRecipes(@NotNull RecipeOutput originalOut, HolderLookup.@NotNull Provider registries) {
+    protected void buildRecipes() {
+        var recipeOutput = this.output;
+        var originalOut = recipeOutput;
         var compatOut = originalOut.withConditions(modLoaded(AECSConstants.AAE_ID));
-        super.buildRecipes(compatOut, registries);
 
         packAndUnpack3x3(compatOut, RecipeCategory.MISC, RecipeCategory.MISC,
                 AECSItems.PURE_QUANTUM_CRYSTAL, AECSBlocks.PURE_QUANTUM_CRYSTAL_BLOCK);
@@ -56,10 +57,10 @@ public class AECSCompatAAERecipeProvider extends AECSRecipeProvider {
                 .save(compatOut);
 
         ReactionChamberRecipeBuilder.react(AECSItems.QUANTUM_CRYSTAL_SEED, 4, 80000)
-                .input(ConventionTags.SKY_STONE_DUST)
-                .input(AECSTags.Items.DUST_QUANTUM_ALLOY)
-                .input(AECSTags.Items.DUST_QUARTZ)
-                .fluid(AAEFluids.QUANTUM_INFUSION.stack(1000))
+                .input(AEItems.SKY_DUST)
+                .input(AECSItems.QUANTUM_CRYSTAL_DUST)
+                .input(AECSItems.NETHER_QUARTZ_DUST)
+                .fluid(AAEFluids.QUANTUM_INFUSION.source(), 1000)
                 .save(compatOut, getReactionPath(AECSItems.QUANTUM_CRYSTAL_SEED));
 
         CrystalPulverizerRecipeBuilder.pulverizing(AECSItems.QUANTUM_CRYSTAL_DUST, 1, 8000)
@@ -83,7 +84,23 @@ public class AECSCompatAAERecipeProvider extends AECSRecipeProvider {
                 .save(compatOut);
     }
 
-    protected static ResourceLocation getReactionPath(ItemLike output) {
+    protected static Identifier getReactionPath(ItemLike output) {
         return AE2CrystalScience.makeId(getPrefixedItemName("reaction", output));
+    }
+
+    public static class Runner extends RecipeProvider.Runner {
+        public Runner(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+            super(output, lookupProvider);
+        }
+
+        @Override
+        protected RecipeProvider createRecipeProvider(HolderLookup.Provider provider, RecipeOutput output) {
+            return new AECSCompatAAERecipeProvider(provider, output);
+        }
+
+        @Override
+        public String getName() {
+            return "AECS AAE Compat Recipes";
+        }
     }
 }

@@ -13,20 +13,20 @@ import appeng.api.stacks.AEItemKey;
 import appeng.block.crafting.PatternProviderBlock;
 import appeng.block.crafting.PushDirection;
 import appeng.blockentity.grid.AENetworkedBlockEntity;
-import appeng.helpers.externalstorage.GenericStackFluidStorage;
-import appeng.helpers.externalstorage.GenericStackItemStorage;
+import appeng.helpers.externalstorage.GenericStackFluidHandler;
+import appeng.helpers.externalstorage.GenericStackItemHandler;
 import appeng.util.SettingsFrom;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
@@ -62,18 +62,18 @@ public class IntegratedInterfaceBlockEntity extends AENetworkedBlockEntity imple
                 AECSBlockEntities.INTEGRATED_INTERFACE_BLOCK_ENTITY.get(),
                 (be, direction) -> be.getLogic().getExposedMEStorage(direction));
         event.registerBlockEntity(
-                Capabilities.ItemHandler.BLOCK,
+                Capabilities.Item.BLOCK,
                 AECSBlockEntities.INTEGRATED_INTERFACE_BLOCK_ENTITY.get(),
                 (be, direction) -> {
                     var inv = be.getLogic().getStorageInv();
-                    return inv != null ? new GenericStackItemStorage(inv) : null;
+                    return inv != null ? new GenericStackItemHandler(inv) : null;
                 });
         event.registerBlockEntity(
-                Capabilities.FluidHandler.BLOCK,
+                Capabilities.Fluid.BLOCK,
                 AECSBlockEntities.INTEGRATED_INTERFACE_BLOCK_ENTITY.get(),
                 (be, direction) -> {
                     var inv = be.getLogic().getStorageInv();
-                    return inv != null ? new GenericStackFluidStorage(inv) : null;
+                    return inv != null ? new GenericStackFluidHandler(inv) : null;
                 });
 
         event.registerBlockEntity(
@@ -85,18 +85,18 @@ public class IntegratedInterfaceBlockEntity extends AENetworkedBlockEntity imple
                 AECSBlockEntities.EX_INTEGRATED_INTERFACE_BLOCK_ENTITY.get(),
                 (be, direction) -> be.getLogic().getExposedMEStorage(direction));
         event.registerBlockEntity(
-                Capabilities.ItemHandler.BLOCK,
+                Capabilities.Item.BLOCK,
                 AECSBlockEntities.EX_INTEGRATED_INTERFACE_BLOCK_ENTITY.get(),
                 (be, direction) -> {
                     var inv = be.getLogic().getStorageInv();
-                    return inv != null ? new GenericStackItemStorage(inv) : null;
+                    return inv != null ? new GenericStackItemHandler(inv) : null;
                 });
         event.registerBlockEntity(
-                Capabilities.FluidHandler.BLOCK,
+                Capabilities.Fluid.BLOCK,
                 AECSBlockEntities.EX_INTEGRATED_INTERFACE_BLOCK_ENTITY.get(),
                 (be, direction) -> {
                     var inv = be.getLogic().getStorageInv();
-                    return inv != null ? new GenericStackFluidStorage(inv) : null;
+                    return inv != null ? new GenericStackFluidHandler(inv) : null;
                 });
     }
 
@@ -194,17 +194,17 @@ public class IntegratedInterfaceBlockEntity extends AENetworkedBlockEntity imple
     }
 
     @Override
-    public void saveAdditional(CompoundTag data, HolderLookup.Provider registries) {
-        super.saveAdditional(data, registries);
-        this.logic.save(data, registries);
+    public void saveAdditional(ValueOutput data) {
+        super.saveAdditional(data);
+        this.logic.save(data);
         data.putInt("priority", this.priority);
     }
 
     @Override
-    public void loadTag(CompoundTag data, HolderLookup.Provider registries) {
-        super.loadTag(data, registries);
-        this.logic.load(data, registries);
-        this.priority = data.getInt("priority");
+    public void loadTag(ValueInput data) {
+        super.loadTag(data);
+        this.logic.load(data);
+        this.priority = data.getIntOr("priority", 0);
     }
 
     @Override

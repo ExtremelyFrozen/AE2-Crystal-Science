@@ -12,11 +12,12 @@ import appeng.api.util.AEColor;
 import appeng.core.definitions.AEBlocks;
 import appeng.core.definitions.AEItems;
 import appeng.core.definitions.AEParts;
-import appeng.datagen.providers.tags.ConventionTags;
+import appeng.core.ConventionTags;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
@@ -31,18 +32,15 @@ import java.util.concurrent.CompletableFuture;
 
 public class AECSAggregatorRecipeProvider extends AECSRecipeProvider {
 
-    public AECSAggregatorRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-        super(output, registries);
+    public AECSAggregatorRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
+        super(registries, output);
     }
 
-    @Override
-    public @NotNull String getName() {
-        return "AECS Aggregator Recipes";
-    }
+    
 
     @Override
-    protected void buildRecipes(@NotNull RecipeOutput recipeOutput, HolderLookup.@NotNull Provider registries) {
-        super.buildRecipes(recipeOutput, registries);
+    protected void buildRecipes() {
+        var recipeOutput = this.output;
 
         // 谐振晶能聚合工厂
         CrystalAggregatorRecipeBuilder.aggregating(AECSBlocks.RESONATING_AGGREGATOR_FACTORY_BLOCK.toStack(), 16000)
@@ -284,13 +282,13 @@ public class AECSAggregatorRecipeProvider extends AECSRecipeProvider {
 
         CrystalAggregatorRecipeBuilder.aggregating(AECSItems.LINK_CRYSTAL_DUST, 8, 16000)
                 .require(AECSTags.Items.DUST_QUARTZ, 8)
-                .require(Items.CHAIN, 16)
+                .require(Blocks.IRON_CHAIN, 16)
                 .require(ConventionTags.ENDER_PEARL_DUST, 8)
                 .save(recipeOutput);
 
         CrystalAggregatorRecipeBuilder.aggregating(AECSItems.LINK_CRYSTAL_SEED, 32, 16000)
                 .require(AECSItems.LINK_CRYSTAL_DUST, 16)
-                .require(Items.CHAIN, 16)
+                .require(Blocks.IRON_CHAIN, 16)
                 .require(AECSTags.Items.DUST_QUARTZ, 8)
                 .save(recipeOutput);
 
@@ -510,5 +508,21 @@ public class AECSAggregatorRecipeProvider extends AECSRecipeProvider {
                 .require(crystalBlock, 128)
                 .require(AECSBlocks.DEEPSLATE_CHARGED_CERTUS_QUARTZ_ORE, 1)
                 .save(recipeOutput);
+    }
+
+    public static class Runner extends RecipeProvider.Runner {
+        public Runner(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+            super(output, lookupProvider);
+        }
+
+        @Override
+        protected RecipeProvider createRecipeProvider(HolderLookup.Provider provider, RecipeOutput output) {
+            return new AECSAggregatorRecipeProvider(provider, output);
+        }
+
+        @Override
+        public String getName() {
+            return "AECS Aggregator Recipes";
+        }
     }
 }

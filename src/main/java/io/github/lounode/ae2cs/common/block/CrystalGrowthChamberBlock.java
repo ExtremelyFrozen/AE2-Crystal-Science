@@ -8,9 +8,8 @@ import io.github.lounode.ae2cs.common.init.AECSMenus;
 import appeng.api.orientation.IOrientationStrategy;
 import appeng.api.orientation.OrientationStrategies;
 import appeng.block.AEBaseEntityBlock;
-import appeng.client.render.effects.ParticleTypes;
+import appeng.core.particles.ParticleTypes;
 import appeng.core.AEConfig;
-import appeng.core.AppEngClient;
 import appeng.menu.MenuOpener;
 import appeng.menu.locator.MenuLocators;
 
@@ -24,9 +23,11 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import static io.github.lounode.ae2cs.common.init.AECSBlockProperties.ACTIVE;
 
@@ -52,7 +53,7 @@ public class CrystalGrowthChamberBlock extends AEBaseEntityBlock<CrystalGrowthCh
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, net.minecraft.util.RandomSource random) {
-        if (!state.is(AECSBlocks.CRYSTAL_GROWTH_ACCELERATOR_BLOCK.get()) || !state.getValue(ACTIVE) || !AEConfig.instance().isEnableEffects() || !AppEngClient.instance().shouldAddParticles(random)) {
+        if (!state.is(AECSBlocks.CRYSTAL_GROWTH_ACCELERATOR_BLOCK.get()) || !state.getValue(ACTIVE) || !AEConfig.instance().isEnableEffects()) {
             return;
         }
 
@@ -84,12 +85,12 @@ public class CrystalGrowthChamberBlock extends AEBaseEntityBlock<CrystalGrowthCh
                 MenuOpener.open(menu, player, MenuLocators.forBlockEntity(be));
             }
         }
-        return InteractionResult.SUCCESS_NO_ITEM_USED;
+        return InteractionResult.SUCCESS;
     }
 
     @Override
-    protected void neighborChanged(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Block neighborBlock, @NotNull BlockPos neighborPos, boolean movedByPiston) {
-        super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, @Nullable Orientation orientation, boolean movedByPiston) {
+        super.neighborChanged(state, level, pos, neighborBlock, orientation, movedByPiston);
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof CrystalGrowthChamberBlockEntity be)
             be.updateGrowthNum();
     }

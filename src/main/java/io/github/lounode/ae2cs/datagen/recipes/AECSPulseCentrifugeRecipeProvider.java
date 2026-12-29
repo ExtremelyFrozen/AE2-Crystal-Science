@@ -9,6 +9,7 @@ import appeng.core.definitions.AEItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.world.item.Items;
 
 import org.jetbrains.annotations.NotNull;
@@ -19,17 +20,15 @@ public class AECSPulseCentrifugeRecipeProvider extends AECSRecipeProvider {
 
     private static final int ENERGY_COST = 51200;
 
-    public AECSPulseCentrifugeRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-        super(output, registries);
+    public AECSPulseCentrifugeRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
+        super(registries, output);
     }
 
-    @Override
-    public @NotNull String getName() {
-        return "AECS Pulse Centrifuge Recipes";
-    }
+    
 
     @Override
-    protected void buildRecipes(@NotNull RecipeOutput recipeOutput, HolderLookup.@NotNull Provider registries) {
+    protected void buildRecipes() {
+        var recipeOutput = this.output;
         PulseCentrifugeRecipeBuilder.separating(AEItems.CERTUS_QUARTZ_CRYSTAL, 64, ENERGY_COST)
                 .require(AECSItems.PURE_CERTUS_QUARTZ_CRYSTAL, 32)
                 .save(recipeOutput, "pulse_centrifuge/certus_quartz_crystal");
@@ -54,5 +53,21 @@ public class AECSPulseCentrifugeRecipeProvider extends AECSRecipeProvider {
         PulseCentrifugeRecipeBuilder.separating(AECSItems.LINK_CRYSTAL, 64, ENERGY_COST)
                 .require(AECSItems.PURE_LINK_CRYSTAL, 32)
                 .save(recipeOutput, "pulse_centrifuge/link_crystal");
+    }
+
+    public static class Runner extends RecipeProvider.Runner {
+        public Runner(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+            super(output, lookupProvider);
+        }
+
+        @Override
+        protected RecipeProvider createRecipeProvider(HolderLookup.Provider provider, RecipeOutput output) {
+            return new AECSPulseCentrifugeRecipeProvider(provider, output);
+        }
+
+        @Override
+        public String getName() {
+            return "AECS Pulse Centrifuge Recipes";
+        }
     }
 }

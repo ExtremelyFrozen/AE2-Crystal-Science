@@ -4,27 +4,27 @@
   "inputs": [
     {
       "count": 2,
-      "item": "ae2:interface"
+      "ingredient": "ae2:interface"
     },
     {
       "count": 64,
-      "item": "ae2cs:resonating_entanglement_core"
+      "ingredient": "ae2cs:resonating_entanglement_core"
     },
     {
       "count": 64,
-      "item": "ae2cs:resonating_processor"
+      "ingredient": "ae2cs:resonating_processor"
     },
     {
       "count": 256,
-      "item": "ae2cs:resonating_stacking_card"
+      "ingredient": "ae2cs:resonating_stacking_card"
     },
     {
       "count": 64,
-      "item": "ae2cs:overload_card"
+      "ingredient": "ae2cs:overload_card"
     },
     {
       "count": 256,
-      "item": "ae2:singularity"
+      "ingredient": "ae2:singularity"
     }
   ],
   "result": {

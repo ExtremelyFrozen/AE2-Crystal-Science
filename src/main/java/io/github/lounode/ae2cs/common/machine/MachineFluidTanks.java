@@ -1,7 +1,7 @@
 package io.github.lounode.ae2cs.common.machine;
 
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
@@ -37,18 +37,14 @@ public final class MachineFluidTanks implements IFluidHandler {
         return output;
     }
 
-    public void writeToNbt(CompoundTag tag, HolderLookup.Provider registries) {
-        CompoundTag inputTag = new CompoundTag();
-        CompoundTag outputTag = new CompoundTag();
-        input.writeToNBT(registries, inputTag);
-        output.writeToNBT(registries, outputTag);
-        tag.put("fluid_input", inputTag);
-        tag.put("fluid_output", outputTag);
+    public void writeToNbt(ValueOutput data) {
+        input.serialize(data.child("fluid_input"));
+        output.serialize(data.child("fluid_output"));
     }
 
-    public void readFromNbt(CompoundTag tag, HolderLookup.Provider registries) {
-        if (tag.contains("fluid_input")) input.readFromNBT(registries, tag.getCompound("fluid_input"));
-        if (tag.contains("fluid_output")) output.readFromNBT(registries, tag.getCompound("fluid_output"));
+    public void readFromNbt(ValueInput data) {
+        input.deserialize(data.childOrEmpty("fluid_input"));
+        output.deserialize(data.childOrEmpty("fluid_output"));
     }
 
     public void clear() {

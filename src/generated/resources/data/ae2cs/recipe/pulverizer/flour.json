@@ -3,7 +3,7 @@
   "energy_cost": 8000,
   "input": {
     "count": 1,
-    "tag": "c:crops/wheat"
+    "ingredient": "#c:crops/wheat"
   },
   "result": {
     "count": 2,

@@ -15,10 +15,12 @@ import appeng.api.util.IConfigManager;
 import appeng.core.definitions.AEItems;
 import appeng.menu.MenuOpener;
 import appeng.menu.SlotSemantics;
+import appeng.menu.guisync.ClientActionKey;
 import appeng.menu.guisync.GuiSync;
 import appeng.menu.implementations.UpgradeableMenu;
 import appeng.menu.slot.RestrictedInputSlot;
 
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
@@ -27,14 +29,14 @@ import java.util.List;
 
 public class EnderEmitterMenu extends UpgradeableMenu<EnderEmitterBlockEntity> {
 
-    private static final String changeDistanceAction = "change_distance";
-    private static final String trySacnAllAction = "try_sacn_all";
-    private static final String destroyAllAction = "destroy_all";
-    private static final String openBandMenuAction = "open_band_menu";
-    private static final String cleanBandConnectionAction = "clean_band_connection";
-    private static final String selectBandAction = "select_band";
-    private static final String changeExpectedChannelsAction = "change_expected_channels";
-    private static final String toggleUnlimitedChannelsAction = "toggle_unlimited_channels";
+    private static final ClientActionKey<Integer> changeDistanceAction = new ClientActionKey<>("change_distance");
+    private static final ClientActionKey<Void> trySacnAllAction = new ClientActionKey<>("try_sacn_all");
+    private static final ClientActionKey<Void> destroyAllAction = new ClientActionKey<>("destroy_all");
+    private static final ClientActionKey<Void> openBandMenuAction = new ClientActionKey<>("open_band_menu");
+    private static final ClientActionKey<Void> cleanBandConnectionAction = new ClientActionKey<>("clean_band_connection");
+    private static final ClientActionKey<String> selectBandAction = new ClientActionKey<>("select_band");
+    private static final ClientActionKey<Integer> changeExpectedChannelsAction = new ClientActionKey<>("change_expected_channels");
+    private static final ClientActionKey<Void> toggleUnlimitedChannelsAction = new ClientActionKey<>("toggle_unlimited_channels");
 
     @GuiSync(10)
     public int linkDistance;
@@ -81,13 +83,13 @@ public class EnderEmitterMenu extends UpgradeableMenu<EnderEmitterBlockEntity> {
     public EnderEmitterMenu(MenuType<?> menuType, int id, Inventory ip, EnderEmitterBlockEntity host) {
         super(menuType, id, ip, host);
 
-        registerClientAction(changeDistanceAction, Integer.class, this::onChangeDistance);
+        registerClientAction(changeDistanceAction, ByteBufCodecs.INT, this::onChangeDistance);
         registerClientAction(trySacnAllAction, this::onSacnAll);
         registerClientAction(destroyAllAction, this::onDestroyAll);
         registerClientAction(openBandMenuAction, this::onOpenBandMenu);
         registerClientAction(cleanBandConnectionAction, this::onCleanBandConnection);
-        registerClientAction(selectBandAction, String.class, this::onSelectBand);
-        registerClientAction(changeExpectedChannelsAction, Integer.class, this::onChangeExpectedChannels);
+        registerClientAction(selectBandAction, ByteBufCodecs.STRING_UTF8, this::onSelectBand);
+        registerClientAction(changeExpectedChannelsAction, ByteBufCodecs.INT, this::onChangeExpectedChannels);
         registerClientAction(toggleUnlimitedChannelsAction, this::onToggleUnlimitedChannels);
     }
 

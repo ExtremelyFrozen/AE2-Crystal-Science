@@ -1,5 +1,9 @@
 package io.github.lounode.ae2cs.common.me.logic;
 
+
+
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import io.github.lounode.ae2cs.AE2CrystalScience;
 import io.github.lounode.ae2cs.AE2CrystalScience.Mods;
 import io.github.lounode.ae2cs.api.settings.AECSSettings;
@@ -47,7 +51,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
@@ -138,53 +142,42 @@ public class ResonatingPatternProviderLogic extends PatternProviderLogic impleme
     }
 
     @Override
-    public void writeToNBT(CompoundTag tag, HolderLookup.Provider registries) {
-        super.writeToNBT(tag, registries);
+    public void writeToNBT(ValueOutput tag) {
+        super.writeToNBT(tag);
 
-        this.upgrades.writeToNBT(tag, "upgrades", registries);
+        this.upgrades.writeToNBT(tag, "upgrades");
         writeDefaultsToNBT(tag);
 
-        var list = new ListTag();
+        var list = tag.childrenList("resonating_send_list");
         for (var p : resonatingSendList) {
-            var e = new CompoundTag();
-            e.putString("dim", p.target().pos().dimension().location().toString());
+            var e = list.addChild();
+            e.store("dim", ResourceKey.codec(Registries.DIMENSION), p.target().pos().dimension());
             e.putLong("pos", p.target().pos().pos().asLong());
             e.putByte("face", (byte) p.target().face().get3DDataValue());
-            e.put("stack", GenericStack.writeTag(registries, p.stack()));
-            list.add(e);
+            GenericStack.writeTag(e.child("stack"), p.stack());
         }
-        tag.put("resonating_send_list", list);
     }
 
     @Override
-    public void readFromNBT(CompoundTag tag, HolderLookup.Provider registries) {
-        super.readFromNBT(tag, registries);
+    public void readFromNBT(ValueInput tag) {
+        super.readFromNBT(tag);
 
-        this.upgrades.readFromNBT(tag, "upgrades", registries);
+        this.upgrades.readFromNBT(tag, "upgrades");
         readDefaultsFromNBT(tag);
 
         resonatingSendList.clear();
-        if (!tag.contains("resonating_send_list", Tag.TAG_LIST)) {
-            return;
-        }
+        for (var e : tag.childrenListOrEmpty("resonating_send_list")) {
+            var dimKeyOpt = e.read("dim", ResourceKey.codec(Registries.DIMENSION));
+            var posLong = e.getLongOr("pos", 0L);
+            var face = Direction.from3DDataValue(e.getByteOr("face", (byte) 0));
 
-        var list = tag.getList("resonating_send_list", Tag.TAG_COMPOUND);
-        for (int i = 0; i < list.size(); i++) {
-            var e = list.getCompound(i);
-
-            var dimStr = e.getString("dim");
-            var posLong = e.getLong("pos");
-            var face = Direction.from3DDataValue(e.getByte("face"));
-
-            var stack = GenericStack.readTag(registries, e.getCompound("stack"));
+            var stack = e.child("stack").map(GenericStack::readTag).orElse(null);
             if (stack == null || stack.amount() <= 0) {
                 continue;
             }
 
             try {
-                var rl = ResourceLocation.parse(dimStr);
-                var dimKey = ResourceKey.create(Registries.DIMENSION, rl);
-                var gp = GlobalPos.of(dimKey, BlockPos.of(posLong));
+                var gp = GlobalPos.of(dimKeyOpt.orElseThrow(), BlockPos.of(posLong));
                 resonatingSendList.add(new PendingSend(new EncodedResonatingPattern.Target(gp, face), stack));
             } catch (Exception ex) {
                 AE2CrystalScience.LOGGER.warn("Failed to read pending resonating send entry from NBT: {}", e, ex);
@@ -258,58 +251,48 @@ public class ResonatingPatternProviderLogic extends PatternProviderLogic impleme
         saveChanges();
     }
 
-    private void writeDefaultsToNBT(CompoundTag tag) {
-        var defaults = new CompoundTag();
+    private void writeDefaultsToNBT(ValueOutput tag) {
+        var defaults = tag.child(TAG_DEFAULTS);
         defaults.putInt(TAG_SELECTED_INPUT, defaultSelectedInput);
 
-        var targets = new ListTag();
+        var targets = defaults.childrenList(TAG_TARGETS);
         for (int i = 0; i < defaultInputTargets.size(); i++) {
             var target = defaultInputTargets.get(i);
             if (target.isEmpty()) {
                 continue;
             }
 
-            var e = new CompoundTag();
+            var e = targets.addChild();
             e.putInt(TAG_SLOT, i);
-            e.putString(TAG_DIMENSION, target.get().pos().dimension().location().toString());
+            e.store(TAG_DIMENSION, ResourceKey.codec(Registries.DIMENSION), target.get().pos().dimension());
             e.putLong(TAG_POS, target.get().pos().pos().asLong());
             e.putByte(TAG_FACE, (byte) target.get().face().get3DDataValue());
-            targets.add(e);
         }
-
-        defaults.put(TAG_TARGETS, targets);
-        tag.put(TAG_DEFAULTS, defaults);
     }
 
-    private void readDefaultsFromNBT(CompoundTag tag) {
+    private void readDefaultsFromNBT(ValueInput tag) {
         this.defaultInputTargets = ResonatingProviderDefaults.emptyTargets();
         this.defaultSelectedInput = 0;
 
-        if (!tag.contains(TAG_DEFAULTS, Tag.TAG_COMPOUND)) {
+        var defaultsOpt = tag.child(TAG_DEFAULTS);
+        if (defaultsOpt.isEmpty()) {
             return;
         }
 
-        var defaults = tag.getCompound(TAG_DEFAULTS);
-        this.defaultSelectedInput = ResonatingProviderDefaults.clampSelected(defaults.getInt(TAG_SELECTED_INPUT));
-
-        if (!defaults.contains(TAG_TARGETS, Tag.TAG_LIST)) {
-            return;
-        }
+        var defaults = defaultsOpt.get();
+        this.defaultSelectedInput = ResonatingProviderDefaults.clampSelected(defaults.getIntOr(TAG_SELECTED_INPUT, 0));
 
         var targets = new ArrayList<>(this.defaultInputTargets);
-        var list = defaults.getList(TAG_TARGETS, Tag.TAG_COMPOUND);
-        for (int i = 0; i < list.size(); i++) {
-            var e = list.getCompound(i);
-            int slot = e.getInt(TAG_SLOT);
+        for (var e : defaults.childrenListOrEmpty(TAG_TARGETS)) {
+            int slot = e.getIntOr(TAG_SLOT, -1);
             if (slot < 0 || slot >= ResonatingProviderDefaults.DEFAULT_INPUT_SLOTS) {
                 continue;
             }
 
             try {
-                var rl = ResourceLocation.parse(e.getString(TAG_DIMENSION));
-                var dimKey = ResourceKey.create(Registries.DIMENSION, rl);
-                var gp = GlobalPos.of(dimKey, BlockPos.of(e.getLong(TAG_POS)));
-                var face = Direction.from3DDataValue(e.getByte(TAG_FACE));
+                var dimKeyOpt = e.read(TAG_DIMENSION, ResourceKey.codec(Registries.DIMENSION));
+                var gp = GlobalPos.of(dimKeyOpt.orElseThrow(), BlockPos.of(e.getLongOr(TAG_POS, 0L)));
+                var face = Direction.from3DDataValue(e.getByteOr(TAG_FACE, (byte) 0));
                 targets.set(slot, Optional.of(new EncodedResonatingPattern.Target(gp, face)));
             } catch (Exception ex) {
                 AE2CrystalScience.LOGGER.warn("Failed to read resonating provider default target from NBT: {}", e, ex);

@@ -8,7 +8,7 @@ import io.github.lounode.ae2cs.common.menu.QuantumInterfaceMenu;
 import appeng.api.config.FuzzyMode;
 import appeng.api.config.Settings;
 import appeng.api.stacks.GenericStack;
-import appeng.client.gui.Icon;
+import appeng.util.Icon;
 import appeng.client.gui.implementations.UpgradeableScreen;
 import appeng.client.gui.style.ScreenStyle;
 import appeng.client.gui.widgets.IconButton;
@@ -19,7 +19,7 @@ import appeng.core.localization.ButtonToolTips;
 import appeng.menu.SlotSemantics;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -85,7 +85,7 @@ public class QuantumInterfaceScreen extends UpgradeableScreen<QuantumInterfaceMe
     }
 
     @Override
-    protected void renderSlotContents(GuiGraphics graphics, ItemStack stack, Slot slot, String countString) {
+    protected void renderSlotContents(GuiGraphicsExtractor graphics, ItemStack stack, Slot slot, String countString) {
         if (EnhancedSlotRenderer.renderWrappedStack(graphics, font, slot, stack)) {
             return;
         }
@@ -93,12 +93,12 @@ public class QuantumInterfaceScreen extends UpgradeableScreen<QuantumInterfaceMe
     }
 
     @Override
-    public void drawFG(GuiGraphics graphics, int offsetX, int offsetY, int mouseX, int mouseY) {
+    public void drawFG(GuiGraphicsExtractor graphics, int offsetX, int offsetY, int mouseX, int mouseY) {
         super.drawFG(graphics, offsetX, offsetY, mouseX, mouseY);
         if (menu.pageSize > 1) {
             Component pageText = Component.translatable("gui.ae2cs.page_indicator",
                     menu.pageIndex + 1, menu.pageSize);
-            graphics.drawString(font, pageText, 8, 17, 4210752, false);
+            graphics.text(font, pageText, 8, 17, 4210752, false);
         }
     }
 

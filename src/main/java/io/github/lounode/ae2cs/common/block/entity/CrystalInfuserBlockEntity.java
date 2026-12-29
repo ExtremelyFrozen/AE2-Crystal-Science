@@ -25,14 +25,19 @@ import appeng.core.definitions.AEItems;
 import appeng.recipes.handlers.ChargerRecipe;
 import appeng.util.inv.AppEngInternalInventory;
 
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -71,7 +76,7 @@ public class CrystalInfuserBlockEntity extends AENetworkedSelfPoweredBlockEntity
     private ActiveRecipe activeRecipe;
 
     @Nullable
-    private ResourceLocation activeRecipeId;
+    private Identifier activeRecipeId;
 
     private int activeRecipeEnergyCost;
     private int recipeProgress;
@@ -225,7 +230,7 @@ public class CrystalInfuserBlockEntity extends AENetworkedSelfPoweredBlockEntity
 
     @Nullable
     private ActiveRecipe findNativeRecipe(ItemStack inputStack) {
-        return level.getRecipeManager().getRecipeFor(
+        return level.getServer().getRecipeManager().getRecipeFor(
                 AECSRecipeTypes.CRYSTAL_INFUSER.get(), new SingleRecipeInput(inputStack), level)
                 .map(this::toActiveRecipe)
                 .orElse(null);
@@ -233,9 +238,9 @@ public class CrystalInfuserBlockEntity extends AENetworkedSelfPoweredBlockEntity
 
     @Nullable
     private ActiveRecipe findChargerRecipe(ItemStack inputStack) {
-        if (inputStack.isEmpty()) return null;
-        for (RecipeHolder<ChargerRecipe> holder : ChargerRecipes.getRecipes(level)) {
-            if (holder.value().getIngredient().test(inputStack)) {
+        if (inputStack.isEmpty() || !(level instanceof ServerLevel serverLevel)) return null;
+        for (RecipeHolder<ChargerRecipe> holder : ChargerRecipes.getRecipes(serverLevel)) {
+            if (holder.value().ingredient().test(inputStack)) {
                 return toActiveRecipe(holder);
             }
         }
@@ -245,13 +250,13 @@ public class CrystalInfuserBlockEntity extends AENetworkedSelfPoweredBlockEntity
     @Nullable
     private ActiveRecipe toActiveRecipe(RecipeHolder<?> holder) {
         if (holder.value() instanceof CrystalInfuserRecipe recipe) {
-            return new ActiveRecipe(holder.id(), recipe.input().ingredient(), recipe.input().count(),
+            return new ActiveRecipe(holder.id().identifier(), recipe.input().ingredient(), recipe.input().count(),
                     recipe.results(), recipe.fluidOutput(), recipe.energyCost(), true);
         }
         if (holder.value() instanceof ChargerRecipe recipe) {
-            ItemStack result = recipe.getResultItem().copy();
+            ItemStack result = recipe.result().create();
             if (result.isEmpty()) return null;
-            return new ActiveRecipe(holder.id(), recipe.getIngredient(), 1,
+            return new ActiveRecipe(holder.id().identifier(), recipe.ingredient(), 1,
                     List.of(result), FluidStack.EMPTY, CHARGER_RECIPE_ENERGY_COST, false);
         }
         return null;
@@ -293,10 +298,10 @@ public class CrystalInfuserBlockEntity extends AENetworkedSelfPoweredBlockEntity
     }
 
     @Override
-    public void saveAdditional(CompoundTag data, HolderLookup.Provider registries) {
-        super.saveAdditional(data, registries);
-        upgrades.writeToNBT(data, "upgrades", registries);
-        fluidTanks.writeToNbt(data, registries);
+    public void saveAdditional(ValueOutput data) {
+        super.saveAdditional(data);
+        upgrades.writeToNBT(data, "upgrades");
+        fluidTanks.writeToNbt(data);
         data.putInt("recipe_progress", recipeProgress);
         if (activeRecipe != null) {
             data.putString("active_recipe_id", activeRecipe.id().toString());
@@ -304,14 +309,12 @@ public class CrystalInfuserBlockEntity extends AENetworkedSelfPoweredBlockEntity
     }
 
     @Override
-    public void loadTag(CompoundTag data, HolderLookup.Provider registries) {
-        super.loadTag(data, registries);
-        upgrades.readFromNBT(data, "upgrades", registries);
-        fluidTanks.readFromNbt(data, registries);
-        recipeProgress = data.getInt("recipe_progress");
-        if (data.contains("active_recipe_id")) {
-            activeRecipeId = ResourceLocation.parse(data.getString("active_recipe_id"));
-        }
+    public void loadTag(ValueInput data) {
+        super.loadTag(data);
+        upgrades.readFromNBT(data, "upgrades");
+        fluidTanks.readFromNbt(data);
+        recipeProgress = data.getIntOr("recipe_progress", 0);
+        data.getString("active_recipe_id").ifPresent(id -> activeRecipeId = Identifier.parse(id));
     }
 
     @Override
@@ -319,7 +322,7 @@ public class CrystalInfuserBlockEntity extends AENetworkedSelfPoweredBlockEntity
         super.onLoad();
         onUpgradesChanged();
         if (activeRecipeId != null && level != null) {
-            level.getRecipeManager().byKey(activeRecipeId)
+            level.getServer().getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, activeRecipeId))
                     .map(this::toActiveRecipe)
                     .ifPresent(recipe -> activeRecipe = recipe);
         }
@@ -346,6 +349,6 @@ public class CrystalInfuserBlockEntity extends AENetworkedSelfPoweredBlockEntity
         return new ItemStack(getItemFromBlockEntity());
     }
 
-    private record ActiveRecipe(ResourceLocation id, Ingredient input, int inputCount, List<ItemStack> results,
+    private record ActiveRecipe(Identifier id, Ingredient input, int inputCount, List<ItemStack> results,
                                 FluidStack fluidOutput, int energyCost, boolean consumesWater) {}
 }

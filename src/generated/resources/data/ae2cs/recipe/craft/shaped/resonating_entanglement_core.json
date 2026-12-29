@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "a": {
-      "item": "ae2:quantum_ring"
-    },
-    "b": {
-      "item": "ae2cs:resonating_crystal_block"
-    },
-    "c": {
-      "item": "ae2:quantum_entangled_singularity"
-    }
+    "a": "ae2:quantum_ring",
+    "b": "ae2cs:resonating_crystal_block",
+    "c": "ae2:quantum_entangled_singularity"
   },
   "pattern": [
     "aba",
@@ -18,7 +12,6 @@
     "aba"
   ],
   "result": {
-    "count": 1,
     "id": "ae2cs:resonating_entanglement_core"
   }
 }

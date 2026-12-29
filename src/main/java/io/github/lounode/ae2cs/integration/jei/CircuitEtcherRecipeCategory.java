@@ -8,8 +8,8 @@ import io.github.lounode.ae2cs.common.recipe.circuit_etcher.CircuitEtcherRecipe;
 
 import appeng.menu.interfaces.IProgressProvider;
 
-import net.minecraft.Util;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.util.Util;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -23,7 +23,8 @@ import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IJeiHelpers;
 import mezz.jei.api.recipe.IFocusGroup;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeHolderType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -31,9 +32,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Arrays;
 import java.util.List;
 
+import net.minecraft.world.item.ItemStack;
 public class CircuitEtcherRecipeCategory implements IRecipeCategory<RecipeHolder<CircuitEtcherRecipe>> {
 
-    public static RecipeType<RecipeHolder<CircuitEtcherRecipe>> RECIPE_TYPE = RecipeType.createRecipeHolderType(AE2CrystalScience.makeId("circuit_etcher"));
+    public static IRecipeType<RecipeHolder<CircuitEtcherRecipe>> RECIPE_TYPE = IRecipeHolderType.create(AE2CrystalScience.makeId("circuit_etcher"));
 
     private static final Rect2i energyTooltipArea = new Rect2i(125, 23, 6, 18);
 
@@ -88,7 +90,7 @@ public class CircuitEtcherRecipeCategory implements IRecipeCategory<RecipeHolder
     }
 
     @Override
-    public @NotNull RecipeType<RecipeHolder<CircuitEtcherRecipe>> getRecipeType() {
+    public @NotNull IRecipeType<RecipeHolder<CircuitEtcherRecipe>> getRecipeType() {
         return RECIPE_TYPE;
     }
 
@@ -104,11 +106,11 @@ public class CircuitEtcherRecipeCategory implements IRecipeCategory<RecipeHolder
 
     @Override
     public void draw(@NotNull RecipeHolder<CircuitEtcherRecipe> recipe, @NotNull IRecipeSlotsView recipeSlotsView,
-                     @NotNull GuiGraphics guiGraphics, double mouseX, double mouseY) {
+                     @NotNull GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
         IRecipeCategory.super.draw(recipe, recipeSlotsView, guiGraphics, mouseX, mouseY);
         background.draw(guiGraphics);
-        energyRateBar.renderWidget(guiGraphics, (int) mouseX, (int) mouseY, 0.0f);
-        workingProgressBar.renderWidget(guiGraphics, (int) mouseX, (int) mouseY, 0.0f);
+        energyRateBar.extractWidgetRenderState(guiGraphics, (int) mouseX, (int) mouseY, 0.0f);
+        workingProgressBar.extractWidgetRenderState(guiGraphics, (int) mouseX, (int) mouseY, 0.0f);
     }
 
     @Override
@@ -140,7 +142,12 @@ public class CircuitEtcherRecipeCategory implements IRecipeCategory<RecipeHolder
         for (int i = 0; i < 3; i++) {
             IRecipeSlotBuilder slotBuilder = builder.addInputSlot(xIn, y0 + i * dy);
             if (ingredients.size() > i) {
-                slotBuilder.addItemStacks(Arrays.asList(ingredients.get(i).getItems()));
+                var sized = ingredients.get(i);
+                var count = sized.count();
+                var stacks = sized.ingredient().getValues().stream()
+                        .map(holder -> new ItemStack(holder.value(), count))
+                        .toList();
+                slotBuilder.addItemStacks(stacks);
             }
         }
 

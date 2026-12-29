@@ -4,23 +4,23 @@
   "inputs": [
     {
       "count": 8,
-      "item": "ae2:speed_card"
+      "ingredient": "ae2:speed_card"
     },
     {
       "count": 16,
-      "item": "ae2:crafting_accelerator"
+      "ingredient": "ae2:crafting_accelerator"
     },
     {
       "count": 2,
-      "item": "ae2cs:meteor_crystal_block"
+      "ingredient": "ae2cs:meteor_crystal_block"
     },
     {
       "count": 2,
-      "item": "ae2cs:resonating_processor"
+      "ingredient": "ae2cs:resonating_processor"
     },
     {
       "count": 8,
-      "item": "ae2:charged_certus_quartz_crystal"
+      "ingredient": "ae2:charged_certus_quartz_crystal"
     }
   ],
   "result": {

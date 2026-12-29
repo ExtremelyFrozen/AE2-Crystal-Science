@@ -8,6 +8,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeBookCategories;
+import net.minecraft.world.item.crafting.RecipeBookCategory;
+import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
@@ -45,7 +48,7 @@ public class CrystalGrowthRecipe implements Recipe<SingleRecipeInput> {
     private final int priority;
 
     public CrystalGrowthRecipe(Ingredient ingredient, ItemStack result, int ticks, List<Stage> stages, int priority) {
-        if (ingredient == null || ingredient.isEmpty()) {
+        if (ingredient == null) {
             throw new IllegalArgumentException("Crystal growth ingredient cannot be empty");
         }
         if (result == null || result.isEmpty() || result.getCount() <= 0) {
@@ -96,27 +99,44 @@ public class CrystalGrowthRecipe implements Recipe<SingleRecipeInput> {
     }
 
     @Override
-    public @NotNull ItemStack assemble(@NotNull SingleRecipeInput input, HolderLookup.@NotNull Provider registries) {
+    public @NotNull ItemStack assemble(@NotNull SingleRecipeInput input) {
         return result.copy();
     }
 
-    @Override
     public boolean canCraftInDimensions(int width, int height) {
         return width * height >= 1;
     }
 
-    @Override
     public @NotNull ItemStack getResultItem(HolderLookup.@NotNull Provider registries) {
         return result.copy();
     }
 
     @Override
-    public @NotNull RecipeSerializer<?> getSerializer() {
+    public @NotNull RecipeSerializer<CrystalGrowthRecipe> getSerializer() {
         return AECSRecipeSerializers.CRYSTAL_GROWTH.get();
     }
 
     @Override
-    public @NotNull RecipeType<?> getType() {
+    public @NotNull RecipeType<CrystalGrowthRecipe> getType() {
         return AECSRecipeTypes.CRYSTAL_GROWTH.get();
+    }
+    @Override
+    public boolean showNotification() {
+        return false;
+    }
+
+    @Override
+    public String group() {
+        return "";
+    }
+
+    @Override
+    public @NotNull PlacementInfo placementInfo() {
+        return PlacementInfo.NOT_PLACEABLE;
+    }
+
+    @Override
+    public RecipeBookCategory recipeBookCategory() {
+        return RecipeBookCategories.CRAFTING_MISC;
     }
 }

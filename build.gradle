@@ -88,3 +88,7 @@ tasks.named('test', Test).configure {
 lombok {
     version = "1.18.38"
 }
+
+processResources {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}

@@ -3,7 +3,7 @@ package io.github.lounode.ae2cs.common.recipe.mother_rock_growth;
 import io.github.lounode.ae2cs.common.init.AECSRecipeTypes;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
@@ -22,13 +22,13 @@ public final class MotherRockGrowthRules {
         return findRecipe(level, BuiltInRegistries.BLOCK.getKey(block));
     }
 
-    public static @Nullable RecipeHolder<MotherRockGrowthRecipe> findRecipe(@Nullable Level level, @Nullable ResourceLocation blockId) {
+    public static @Nullable RecipeHolder<MotherRockGrowthRecipe> findRecipe(@Nullable Level level, @Nullable Identifier blockId) {
         if (level == null || blockId == null) {
             return null;
         }
         RecipeHolder<MotherRockGrowthRecipe> best = null;
-        for (RecipeHolder<MotherRockGrowthRecipe> holder : level.getRecipeManager()
-                .getAllRecipesFor(AECSRecipeTypes.MOTHER_ROCK_GROWTH.get())) {
+        for (RecipeHolder<MotherRockGrowthRecipe> holder : level.getServer().getRecipeManager().recipeMap()
+                .byType(AECSRecipeTypes.MOTHER_ROCK_GROWTH.get())) {
             if (!holder.value().containsBlock(blockId)) {
                 continue;
             }
@@ -53,9 +53,9 @@ public final class MotherRockGrowthRules {
         if (level == null || block == null || block == net.minecraft.world.level.block.Blocks.AIR) {
             return false;
         }
-        ResourceLocation blockId = BuiltInRegistries.BLOCK.getKey(block);
-        for (RecipeHolder<MotherRockGrowthRecipe> holder : level.getRecipeManager()
-                .getAllRecipesFor(AECSRecipeTypes.MOTHER_ROCK_GROWTH.get())) {
+        Identifier blockId = BuiltInRegistries.BLOCK.getKey(block);
+        for (RecipeHolder<MotherRockGrowthRecipe> holder : level.getServer().getRecipeManager().recipeMap()
+                .byType(AECSRecipeTypes.MOTHER_ROCK_GROWTH.get())) {
             for (MotherRockGrowthRecipe.Budding entry : holder.value().budding()) {
                 if (entry.decay() != null && entry.decay().result().equals(blockId)) {
                     return true;
@@ -65,11 +65,11 @@ public final class MotherRockGrowthRules {
         return false;
     }
 
-    public static @Nullable Block block(ResourceLocation id) {
+    public static @Nullable Block block(Identifier id) {
         return BuiltInRegistries.BLOCK.getOptional(id).orElse(null);
     }
 
-    public static ItemStack itemStack(@Nullable ResourceLocation id) {
+    public static ItemStack itemStack(@Nullable Identifier id) {
         if (id == null) {
             return ItemStack.EMPTY;
         }

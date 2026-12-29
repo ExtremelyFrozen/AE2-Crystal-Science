@@ -7,6 +7,9 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeBookCategories;
+import net.minecraft.world.item.crafting.RecipeBookCategory;
+import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
@@ -30,7 +33,7 @@ public class CrystalInfuserRecipe implements Recipe<SingleRecipeInput> {
     }
 
     public CrystalInfuserRecipe(SizedIngredient input, List<ItemStack> results, FluidStack fluidOutput, int energyCost) {
-        if (input.ingredient().isEmpty() || input.count() <= 0) {
+        if (input == null || input.count() <= 0) {
             throw new IllegalArgumentException("Crystal infuser input cannot be empty");
         }
         if (results.isEmpty() || results.size() > 4 || results.stream().anyMatch(ItemStack::isEmpty)) {
@@ -67,28 +70,44 @@ public class CrystalInfuserRecipe implements Recipe<SingleRecipeInput> {
     }
 
     @Override
-    public @NotNull ItemStack assemble(@NotNull SingleRecipeInput input,
-                                       HolderLookup.@NotNull Provider registries) {
+    public @NotNull ItemStack assemble(@NotNull SingleRecipeInput input) {
         return results.getFirst().copy();
     }
 
-    @Override
     public boolean canCraftInDimensions(int width, int height) {
         return width * height >= 1;
     }
 
-    @Override
     public @NotNull ItemStack getResultItem(HolderLookup.@NotNull Provider registries) {
         return results.getFirst().copy();
     }
 
     @Override
-    public @NotNull RecipeSerializer<?> getSerializer() {
+    public @NotNull RecipeSerializer<CrystalInfuserRecipe> getSerializer() {
         return AECSRecipeSerializers.CRYSTAL_INFUSER.get();
     }
 
     @Override
-    public @NotNull RecipeType<?> getType() {
+    public @NotNull RecipeType<CrystalInfuserRecipe> getType() {
         return AECSRecipeTypes.CRYSTAL_INFUSER.get();
+    }
+    @Override
+    public boolean showNotification() {
+        return false;
+    }
+
+    @Override
+    public String group() {
+        return "";
+    }
+
+    @Override
+    public @NotNull PlacementInfo placementInfo() {
+        return PlacementInfo.NOT_PLACEABLE;
+    }
+
+    @Override
+    public RecipeBookCategory recipeBookCategory() {
+        return RecipeBookCategories.CRAFTING_MISC;
     }
 }

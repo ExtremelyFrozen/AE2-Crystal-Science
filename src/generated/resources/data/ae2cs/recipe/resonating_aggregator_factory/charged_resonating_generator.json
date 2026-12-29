@@ -4,27 +4,27 @@
   "inputs": [
     {
       "count": 64,
-      "item": "ae2:vibration_chamber"
+      "ingredient": "ae2:vibration_chamber"
     },
     {
       "count": 8,
-      "item": "ae2cs:resonating_entanglement_core"
+      "ingredient": "ae2cs:resonating_entanglement_core"
     },
     {
       "count": 16,
-      "item": "ae2cs:resonating_processor"
+      "ingredient": "ae2cs:resonating_processor"
     },
     {
       "count": 16,
-      "item": "ae2cs:crystal_vibration_chamber"
+      "ingredient": "ae2cs:crystal_vibration_chamber"
     },
     {
       "count": 64,
-      "item": "ae2cs:charged_certus_quartz_block"
+      "ingredient": "ae2cs:charged_certus_quartz_block"
     },
     {
       "count": 64,
-      "item": "ae2cs:purified_resonating_crystal"
+      "ingredient": "ae2cs:purified_resonating_crystal"
     }
   ],
   "result": {

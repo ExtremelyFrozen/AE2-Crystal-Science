@@ -8,10 +8,11 @@ import appeng.blockentity.grid.AENetworkedBlockEntity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 import java.util.EnumSet;
 import java.util.Set;
@@ -59,15 +60,15 @@ public class ChargedResonatingGeneratorBlockEntity extends AENetworkedBlockEntit
     }
 
     @Override
-    protected void saveVisualState(CompoundTag data) {
+    protected void saveVisualState(ValueOutput data) {
         super.saveVisualState(data);
         data.putBoolean("suppressed", this.suppressed);
     }
 
     @Override
-    protected void loadVisualState(CompoundTag data) {
+    protected void loadVisualState(ValueInput data) {
         super.loadVisualState(data);
-        this.suppressed = data.getBoolean("suppressed");
+        this.suppressed = data.getBooleanOr("suppressed", false);
     }
 
     @Override

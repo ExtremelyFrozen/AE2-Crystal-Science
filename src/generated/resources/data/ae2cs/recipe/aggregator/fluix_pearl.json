@@ -3,11 +3,11 @@
   "energy_cost": 16000,
   "input_a": {
     "count": 1,
-    "item": "minecraft:ender_pearl"
+    "ingredient": "minecraft:ender_pearl"
   },
   "input_b": {
     "count": 4,
-    "tag": "c:dusts/fluix"
+    "ingredient": "#c:dusts/fluix"
   },
   "result": {
     "count": 1,

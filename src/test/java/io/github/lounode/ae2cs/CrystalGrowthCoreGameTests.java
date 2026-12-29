@@ -5,31 +5,34 @@ import io.github.lounode.ae2cs.common.init.AECSItems;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestHelper;
+import net.neoforged.testframework.gametest.GameTest;
+import net.neoforged.testframework.gametest.EmptyTemplate;
+import net.neoforged.testframework.gametest.ExtendedGameTestHelper;
+import net.neoforged.testframework.annotation.TestHolder;
+
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+
 
 import com.mojang.authlib.GameProfile;
 
 import java.util.UUID;
 
-@GameTestHolder("ae2cs")
-@PrefixGameTestTemplate(false)
 public class CrystalGrowthCoreGameTests {
 
     /**
      * 走真实的服务端右键流程：对着母岩长按右键后，母岩应当被持续催生，
      * 且朝向玩家的一面长出晶芽后（视线被晶芽挡住）催生不应中断。
      */
-    @GameTest(template = "empty", timeoutTicks = 2000)
-    public static void holdingCoreAcceleratesBuddingBlock(GameTestHelper helper) {
+    @TestHolder(value = "holdingCoreAcceleratesBuddingBlock", enabledByDefault = false)
+    @GameTest(required = true, timeoutTicks = 2000)
+    @EmptyTemplate(value = "9x9x9", floor = true)
+    public static void holdingCoreAcceleratesBuddingBlock(ExtendedGameTestHelper helper) {
         BlockPos rock = new BlockPos(1, 3, 1);
         helper.setBlock(rock, Blocks.BUDDING_AMETHYST);
         BlockPos absolute = helper.absolutePos(rock);

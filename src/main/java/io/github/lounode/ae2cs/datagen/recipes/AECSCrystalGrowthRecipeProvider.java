@@ -8,6 +8,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.world.level.ItemLike;
 
 import org.jetbrains.annotations.NotNull;
@@ -16,17 +17,15 @@ import java.util.concurrent.CompletableFuture;
 
 public class AECSCrystalGrowthRecipeProvider extends AECSRecipeProvider {
 
-    public AECSCrystalGrowthRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-        super(output, registries);
+    public AECSCrystalGrowthRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
+        super(registries, output);
     }
 
-    @Override
-    public @NotNull String getName() {
-        return "AECS Crystal Growth Recipes";
-    }
+    
 
     @Override
-    protected void buildRecipes(@NotNull RecipeOutput recipeOutput, HolderLookup.@NotNull Provider registries) {
+    protected void buildRecipes() {
+        var recipeOutput = this.output;
         growth(recipeOutput, AECSItems.CERTUS_QUARTZ_SEED.get(), AECSItems.PURE_CERTUS_QUARTZ_CRYSTAL.get());
         growth(recipeOutput, AECSItems.FLUIX_CRYSTAL_SEED.get(), AECSItems.PURE_FLUIX_CRYSTAL.get());
         growth(recipeOutput, AECSItems.NETHER_QUARTZ_SEED.get(), AECSItems.PURE_NETHER_QUARTZ_CRYSTAL.get());
@@ -51,5 +50,21 @@ public class AECSCrystalGrowthRecipeProvider extends AECSRecipeProvider {
         String seedPath = BuiltInRegistries.ITEM.getKey(seed.asItem()).getPath();
         CrystalGrowthRecipeBuilder.growing(seed, result)
                 .save(output, "crystal_growth/" + seedPath);
+    }
+
+    public static class Runner extends RecipeProvider.Runner {
+        public Runner(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+            super(output, lookupProvider);
+        }
+
+        @Override
+        protected RecipeProvider createRecipeProvider(HolderLookup.Provider provider, RecipeOutput output) {
+            return new AECSCrystalGrowthRecipeProvider(provider, output);
+        }
+
+        @Override
+        public String getName() {
+            return "AECS Crystal Growth Recipes";
+        }
     }
 }

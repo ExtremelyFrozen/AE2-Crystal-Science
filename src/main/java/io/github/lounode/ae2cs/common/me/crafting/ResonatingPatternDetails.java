@@ -15,8 +15,6 @@ import appeng.api.stacks.KeyCounter;
 import appeng.core.definitions.AEItems;
 import appeng.crafting.pattern.EncodedProcessingPattern;
 
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
@@ -234,18 +232,5 @@ public class ResonatingPatternDetails implements IPatternDetails {
         public AEKey getRemainingKey(AEKey template) {
             return null;
         }
-    }
-
-    private static ListTag encodeStackList(GenericStack[] stacks, HolderLookup.Provider registries) {
-        ListTag tag = new ListTag();
-        boolean foundStack = false;
-        for (var stack : stacks) {
-            tag.add(GenericStack.writeTag(registries, stack));
-            if (stack != null && stack.amount() > 0) {
-                foundStack = true;
-            }
-        }
-        Preconditions.checkArgument(foundStack, "List passed to pattern must contain at least one stack.");
-        return tag;
     }
 }

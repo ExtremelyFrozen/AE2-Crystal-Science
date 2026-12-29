@@ -3,11 +3,14 @@ package io.github.lounode.ae2cs.common.recipe.mother_rock_growth;
 import io.github.lounode.ae2cs.common.init.AECSRecipeSerializers;
 import io.github.lounode.ae2cs.common.init.AECSRecipeTypes;
 
+import net.minecraft.resources.Identifier;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeBookCategories;
+import net.minecraft.world.item.crafting.RecipeBookCategory;
+import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
@@ -26,7 +29,7 @@ import java.util.Set;
  */
 public class MotherRockGrowthRecipe implements Recipe<SingleRecipeInput> {
 
-    public record Decay(ResourceLocation result, double chance) {
+    public record Decay(Identifier result, double chance) {
 
         public Decay {
             Objects.requireNonNull(result, "decay result");
@@ -36,7 +39,7 @@ public class MotherRockGrowthRecipe implements Recipe<SingleRecipeInput> {
         }
     }
 
-    public record Budding(ResourceLocation block, @Nullable Decay decay) {
+    public record Budding(Identifier block, @Nullable Decay decay) {
 
         public Budding {
             Objects.requireNonNull(block, "budding block");
@@ -47,8 +50,8 @@ public class MotherRockGrowthRecipe implements Recipe<SingleRecipeInput> {
         }
     }
 
-    public record Stages(ResourceLocation small, ResourceLocation medium, ResourceLocation large,
-                         ResourceLocation cluster) {
+    public record Stages(Identifier small, Identifier medium, Identifier large,
+                         Identifier cluster) {
 
         public Stages {
             Objects.requireNonNull(small, "small stage");
@@ -57,7 +60,7 @@ public class MotherRockGrowthRecipe implements Recipe<SingleRecipeInput> {
             Objects.requireNonNull(cluster, "cluster stage");
         }
 
-        public @Nullable ResourceLocation get(int stage) {
+        public @Nullable Identifier get(int stage) {
             return switch (stage) {
                 case 0 -> small;
                 case 1 -> medium;
@@ -68,15 +71,15 @@ public class MotherRockGrowthRecipe implements Recipe<SingleRecipeInput> {
         }
     }
 
-    public record Products(@Nullable ResourceLocation dust, @Nullable ResourceLocation crystal) {
+    public record Products(@Nullable Identifier dust, @Nullable Identifier crystal) {
 
         public static final Products NONE = new Products(null, null);
 
-        public Optional<ResourceLocation> dustOptional() {
+        public Optional<Identifier> dustOptional() {
             return Optional.ofNullable(dust);
         }
 
-        public Optional<ResourceLocation> crystalOptional() {
+        public Optional<Identifier> crystalOptional() {
             return Optional.ofNullable(crystal);
         }
 
@@ -97,7 +100,7 @@ public class MotherRockGrowthRecipe implements Recipe<SingleRecipeInput> {
         if (stages == null) {
             throw new IllegalArgumentException("Mother rock growth recipe requires stages");
         }
-        Set<ResourceLocation> seenBlocks = new HashSet<>();
+        Set<Identifier> seenBlocks = new HashSet<>();
         for (Budding entry : budding) {
             if (entry == null) {
                 throw new IllegalArgumentException("Mother rock growth budding entry cannot be null");
@@ -128,7 +131,7 @@ public class MotherRockGrowthRecipe implements Recipe<SingleRecipeInput> {
         return priority;
     }
 
-    public boolean containsBlock(ResourceLocation blockId) {
+    public boolean containsBlock(Identifier blockId) {
         for (Budding entry : budding) {
             if (entry.block().equals(blockId)) {
                 return true;
@@ -137,7 +140,7 @@ public class MotherRockGrowthRecipe implements Recipe<SingleRecipeInput> {
         return false;
     }
 
-    public @Nullable Decay decayFor(ResourceLocation blockId) {
+    public @Nullable Decay decayFor(Identifier blockId) {
         for (Budding entry : budding) {
             if (entry.block().equals(blockId)) {
                 return entry.decay();
@@ -152,27 +155,44 @@ public class MotherRockGrowthRecipe implements Recipe<SingleRecipeInput> {
     }
 
     @Override
-    public @NotNull ItemStack assemble(@NotNull SingleRecipeInput input, HolderLookup.@NotNull Provider registries) {
+    public @NotNull ItemStack assemble(@NotNull SingleRecipeInput input) {
         return MotherRockGrowthRules.itemStack(stages.cluster());
     }
 
-    @Override
     public boolean canCraftInDimensions(int width, int height) {
         return true;
     }
 
-    @Override
     public @NotNull ItemStack getResultItem(HolderLookup.@NotNull Provider registries) {
         return MotherRockGrowthRules.itemStack(stages.cluster());
     }
 
     @Override
-    public @NotNull RecipeSerializer<?> getSerializer() {
+    public @NotNull RecipeSerializer<MotherRockGrowthRecipe> getSerializer() {
         return AECSRecipeSerializers.MOTHER_ROCK_GROWTH.get();
     }
 
     @Override
-    public @NotNull RecipeType<?> getType() {
+    public @NotNull RecipeType<MotherRockGrowthRecipe> getType() {
         return AECSRecipeTypes.MOTHER_ROCK_GROWTH.get();
+    }
+    @Override
+    public boolean showNotification() {
+        return false;
+    }
+
+    @Override
+    public String group() {
+        return "";
+    }
+
+    @Override
+    public @NotNull PlacementInfo placementInfo() {
+        return PlacementInfo.NOT_PLACEABLE;
+    }
+
+    @Override
+    public RecipeBookCategory recipeBookCategory() {
+        return RecipeBookCategories.CRAFTING_MISC;
     }
 }

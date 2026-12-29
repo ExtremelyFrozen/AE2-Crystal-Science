@@ -17,7 +17,11 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 
 import de.mari_023.ae2wtlib.api.terminal.ItemWT;
 import de.mari_023.ae2wtlib.api.terminal.WTMenuHost;
@@ -82,18 +86,18 @@ public class WirelessResonantTerminalMenuHost
         }
 
         HolderLookup.Provider registries = getPlayer().level().registryAccess();
-        CompoundTag data = new CompoundTag();
-        this.logic.writeToNBT(data, registries);
+        var data = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
+        this.logic.writeToNBT(data);
         data.putBoolean(TAG_PULL_RECIPE_INPUTS_TO_REAL_GRID, this.pullRecipeInputsToRealGrid);
         data.putBoolean(TAG_PULLED_ANVIL_MODE, this.pulledAnvilMode);
         data.putBoolean(TAG_ENCODE_RESONATING_PATTERN, this.encodeResonatingPattern);
         data.putString(TAG_PROCESSING_INGREDIENT_TRANSFER_MODE, this.processingIngredientTransferMode.name());
-        this.pulledCraftingInputInv.writeToNBT(data, TAG_PULLED_CRAFTING_INPUTS, registries);
-        this.pulledProcessingInputInv.writeToNBT(data, TAG_PULLED_PROCESSING_INPUTS, registries);
-        this.pulledSmithingInputInv.writeToNBT(data, TAG_PULLED_SMITHING_INPUTS, registries);
-        this.pulledStonecuttingInputInv.writeToNBT(data, TAG_PULLED_STONECUTTING_INPUTS, registries);
-        this.pulledAnvilInputInv.writeToNBT(data, TAG_PULLED_ANVIL_INPUTS, registries);
-        stack.set(AECSDataComponents.WIRELESS_RESONANT_TERMINAL_DATA, data);
+        this.pulledCraftingInputInv.writeToNBT(data, TAG_PULLED_CRAFTING_INPUTS);
+        this.pulledProcessingInputInv.writeToNBT(data, TAG_PULLED_PROCESSING_INPUTS);
+        this.pulledSmithingInputInv.writeToNBT(data, TAG_PULLED_SMITHING_INPUTS);
+        this.pulledStonecuttingInputInv.writeToNBT(data, TAG_PULLED_STONECUTTING_INPUTS);
+        this.pulledAnvilInputInv.writeToNBT(data, TAG_PULLED_ANVIL_INPUTS);
+        stack.set(AECSDataComponents.WIRELESS_RESONANT_TERMINAL_DATA, data.buildResult());
     }
 
     @Override
@@ -195,38 +199,36 @@ public class WirelessResonantTerminalMenuHost
     }
 
     private void readFromItem() {
-        CompoundTag data = getItemStack().get(AECSDataComponents.WIRELESS_RESONANT_TERMINAL_DATA);
-        if (data == null) {
+        CompoundTag raw = getItemStack().get(AECSDataComponents.WIRELESS_RESONANT_TERMINAL_DATA);
+        if (raw == null) {
             return;
         }
 
         HolderLookup.Provider registries = getPlayer().level().registryAccess();
-        this.logic.readFromNBT(data, registries);
-        this.pullRecipeInputsToRealGrid = data.getBoolean(TAG_PULL_RECIPE_INPUTS_TO_REAL_GRID);
-        this.pulledAnvilMode = this.pullRecipeInputsToRealGrid && data.getBoolean(TAG_PULLED_ANVIL_MODE);
-        this.encodeResonatingPattern = data.getBoolean(TAG_ENCODE_RESONATING_PATTERN);
+        ValueInput data = TagValueInput.create(ProblemReporter.DISCARDING, registries, raw);
+        this.logic.readFromNBT(data);
+        this.pullRecipeInputsToRealGrid = data.getBooleanOr(TAG_PULL_RECIPE_INPUTS_TO_REAL_GRID, false);
+        this.pulledAnvilMode = this.pullRecipeInputsToRealGrid && data.getBooleanOr(TAG_PULLED_ANVIL_MODE, false);
+        this.encodeResonatingPattern = data.getBooleanOr(TAG_ENCODE_RESONATING_PATTERN, false);
         this.processingIngredientTransferMode = readProcessingIngredientTransferMode(data);
         this.pulledCraftingInputInv.clear();
         this.pulledProcessingInputInv.clear();
         this.pulledSmithingInputInv.clear();
         this.pulledStonecuttingInputInv.clear();
         this.pulledAnvilInputInv.clear();
-        this.pulledCraftingInputInv.readFromNBT(data, TAG_PULLED_CRAFTING_INPUTS, registries);
-        this.pulledProcessingInputInv.readFromNBT(data, TAG_PULLED_PROCESSING_INPUTS, registries);
-        this.pulledSmithingInputInv.readFromNBT(data, TAG_PULLED_SMITHING_INPUTS, registries);
-        this.pulledStonecuttingInputInv.readFromNBT(data, TAG_PULLED_STONECUTTING_INPUTS, registries);
-        this.pulledAnvilInputInv.readFromNBT(data, TAG_PULLED_ANVIL_INPUTS, registries);
+        this.pulledCraftingInputInv.readFromNBT(data, TAG_PULLED_CRAFTING_INPUTS);
+        this.pulledProcessingInputInv.readFromNBT(data, TAG_PULLED_PROCESSING_INPUTS);
+        this.pulledSmithingInputInv.readFromNBT(data, TAG_PULLED_SMITHING_INPUTS);
+        this.pulledStonecuttingInputInv.readFromNBT(data, TAG_PULLED_STONECUTTING_INPUTS);
+        this.pulledAnvilInputInv.readFromNBT(data, TAG_PULLED_ANVIL_INPUTS);
     }
 
     private static ResonantTemplateCodingTermMenu.ProcessingIngredientTransferMode readProcessingIngredientTransferMode(
-                                                                                                                        CompoundTag data) {
-        if (!data.contains(TAG_PROCESSING_INGREDIENT_TRANSFER_MODE)) {
-            return ResonantTemplateCodingTermMenu.ProcessingIngredientTransferMode.MERGE;
-        }
-
+                                                                                                                        ValueInput data) {
         try {
             return ResonantTemplateCodingTermMenu.ProcessingIngredientTransferMode.valueOf(
-                    data.getString(TAG_PROCESSING_INGREDIENT_TRANSFER_MODE));
+                    data.getStringOr(TAG_PROCESSING_INGREDIENT_TRANSFER_MODE,
+                            ResonantTemplateCodingTermMenu.ProcessingIngredientTransferMode.MERGE.name()));
         } catch (IllegalArgumentException ignored) {
             return ResonantTemplateCodingTermMenu.ProcessingIngredientTransferMode.MERGE;
         }

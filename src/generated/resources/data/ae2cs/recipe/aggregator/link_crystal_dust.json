@@ -3,15 +3,15 @@
   "energy_cost": 16000,
   "input_a": {
     "count": 8,
-    "tag": "c:dusts/quartz"
+    "ingredient": "#c:dusts/quartz"
   },
   "input_b": {
     "count": 16,
-    "item": "minecraft:chain"
+    "ingredient": "minecraft:iron_chain"
   },
   "input_c": {
     "count": 8,
-    "tag": "c:dusts/ender_pearl"
+    "ingredient": "#c:dusts/ender_pearl"
   },
   "result": {
     "count": 8,

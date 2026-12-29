@@ -3,7 +3,7 @@
   "energy_cost": 8000,
   "input": {
     "count": 1,
-    "item": "minecraft:flint"
+    "ingredient": "minecraft:flint"
   },
   "result": {
     "count": 1,

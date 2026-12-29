@@ -21,11 +21,11 @@ import appeng.util.ConfigInventory;
 import appeng.util.ConfigManager;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 
 import java.util.HashSet;
@@ -115,17 +115,17 @@ public class EnderInterfaceLogic extends InterfaceLogic {
     }
 
     @Override
-    public void writeToNBT(CompoundTag tag, HolderLookup.Provider registries) {
-        super.writeToNBT(tag, registries);
-        absorbConfigInventory.writeToChildTag(tag, "absorb_config", registries);
+    public void writeToNBT(ValueOutput tag) {
+        super.writeToNBT(tag);
+        absorbConfigInventory.writeToChildTag(tag, "absorb_config");
         tag.putInt("range", range);
     }
 
     @Override
-    public void readFromNBT(CompoundTag tag, HolderLookup.Provider registries) {
-        super.readFromNBT(tag, registries);
-        absorbConfigInventory.readFromChildTag(tag, "absorb_config", registries);
-        if (tag.contains("range")) range = tag.getInt("range");
+    public void readFromNBT(ValueInput tag) {
+        super.readFromNBT(tag);
+        absorbConfigInventory.readFromChildTag(tag, "absorb_config");
+        range = tag.getIntOr("range", range);
         this.onConfigChanged();
         onAbsorbConfigChange();
     }

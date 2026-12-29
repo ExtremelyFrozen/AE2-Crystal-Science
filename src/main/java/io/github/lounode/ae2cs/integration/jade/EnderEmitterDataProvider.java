@@ -9,18 +9,17 @@ import io.github.lounode.ae2cs.common.block.entity.EnderEmitterBlockEntity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
-import snownee.jade.api.IServerDataProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
 
-public final class EnderEmitterDataProvider implements IBlockComponentProvider, IServerDataProvider<BlockAccessor> {
+public final class EnderEmitterDataProvider implements IBlockComponentProvider {
 
     public static final EnderEmitterDataProvider INSTANCE = new EnderEmitterDataProvider();
 
@@ -32,12 +31,11 @@ public final class EnderEmitterDataProvider implements IBlockComponentProvider, 
     private static final String LINKED_TOTAL_CHANNELS = "linked_total_channels";
     private static final String LINK_DISTANCE = "link_distance";
     private static final String MAX_LINK_DISTANCE = "max_link_distance";
-    private static final ResourceLocation UID = AE2CrystalScience.makeId("ender_emitter");
+    private static final Identifier UID = AE2CrystalScience.makeId("ender_emitter");
 
     private EnderEmitterDataProvider() {}
 
-    @Override
-    public void appendServerData(CompoundTag data, BlockAccessor accessor) {
+        public void appendServerData(CompoundTag data, BlockAccessor accessor) {
         EnderEmitterBlockEntity emitter = resolveEmitter(accessor);
         if (emitter == null) {
             return;
@@ -68,20 +66,21 @@ public final class EnderEmitterDataProvider implements IBlockComponentProvider, 
     @Override
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
         CompoundTag data = accessor.getServerData();
-        if (!data.contains(LINKED_USED_CHANNELS, Tag.TAG_INT) || !data.contains(LINKED_TOTAL_CHANNELS, Tag.TAG_INT)) {
+        if (data == null || data.getInt(LINKED_USED_CHANNELS).isEmpty() || data.getInt(LINKED_TOTAL_CHANNELS).isEmpty()) {
             return;
         }
 
-        if (data.getBoolean(CONNECTED_TO_BAND)) {
-            tooltip.add(Component.translatable("jade.ae2cs.ender_emitter.band", data.getString(BAND_NAME)));
+        if (data.getBooleanOr(CONNECTED_TO_BAND, false)) {
+            tooltip.add(Component.translatable("jade.ae2cs.ender_emitter.band",
+                    data.getString(BAND_NAME).orElse("")));
             tooltip.add(Component.translatable("jade.ae2cs.ender_emitter.band_channels",
-                    data.getLong(BAND_USED_CHANNELS), data.getLong(BAND_TOTAL_CHANNELS)));
+                    data.getLong(BAND_USED_CHANNELS).orElse(0L), data.getLong(BAND_TOTAL_CHANNELS).orElse(0L)));
         }
 
         tooltip.add(Component.translatable("jade.ae2cs.ender_emitter.linked_channels",
-                data.getInt(LINKED_USED_CHANNELS), data.getInt(LINKED_TOTAL_CHANNELS)));
+                data.getInt(LINKED_USED_CHANNELS).orElse(0), data.getInt(LINKED_TOTAL_CHANNELS).orElse(0)));
         tooltip.add(Component.translatable("jade.ae2cs.ender_emitter.range",
-                data.getInt(LINK_DISTANCE), data.getInt(MAX_LINK_DISTANCE)));
+                data.getInt(LINK_DISTANCE).orElse(0), data.getInt(MAX_LINK_DISTANCE).orElse(0)));
     }
 
     private static EnderEmitterBlockEntity resolveEmitter(BlockAccessor accessor) {
@@ -105,7 +104,7 @@ public final class EnderEmitterDataProvider implements IBlockComponentProvider, 
     }
 
     @Override
-    public ResourceLocation getUid() {
+    public Identifier getUid() {
         return UID;
     }
 }

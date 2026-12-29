@@ -3,15 +3,15 @@
   "energy_cost": 320000,
   "input_a": {
     "count": 32,
-    "item": "ae2:matter_ball"
+    "ingredient": "ae2:matter_ball"
   },
   "input_b": {
     "count": 1,
-    "item": "ae2:fluix_pearl"
+    "ingredient": "ae2:fluix_pearl"
   },
   "input_c": {
     "count": 1,
-    "tag": "c:dusts/resonating"
+    "ingredient": "#c:dusts/resonating"
   },
   "result": {
     "count": 1,

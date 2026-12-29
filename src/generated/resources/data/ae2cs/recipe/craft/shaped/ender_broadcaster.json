@@ -2,18 +2,10 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "a": {
-      "item": "ae2:matter_ball"
-    },
-    "b": {
-      "item": "ae2:me_p2p_tunnel"
-    },
-    "c": {
-      "item": "ae2cs:resonating_entanglement_core"
-    },
-    "d": {
-      "item": "ae2cs:resonating_processor"
-    }
+    "a": "ae2:matter_ball",
+    "b": "ae2:me_p2p_tunnel",
+    "c": "ae2cs:resonating_entanglement_core",
+    "d": "ae2cs:resonating_processor"
   },
   "pattern": [
     "aba",
@@ -21,7 +13,6 @@
     "ada"
   ],
   "result": {
-    "count": 1,
     "id": "ae2cs:ender_broadcaster"
   }
 }

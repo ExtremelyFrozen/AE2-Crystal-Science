@@ -7,8 +7,9 @@ import appeng.client.gui.AEBaseScreen;
 import appeng.client.gui.style.Blitter;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -61,7 +62,7 @@ public class AECSBackgroundToggleButton<E extends Enum<E>> extends AECSIconButto
     protected Consumer<E> onValueChanged = e -> {};
 
     public AECSBackgroundToggleButton(@NotNull Class<E> enumClass, @NotNull E initial) {
-        super(btn -> { /* onPress 由本类覆写 */ });
+        super(null);
 
         this.enumClass = Objects.requireNonNull(enumClass);
         this.values = Objects.requireNonNull(enumClass.getEnumConstants());
@@ -73,7 +74,7 @@ public class AECSBackgroundToggleButton<E extends Enum<E>> extends AECSIconButto
     }
 
     @Override
-    public void onPress() {
+    public void onPress(@NotNull InputWithModifiers input) {
         cycleNext();
     }
 
@@ -160,7 +161,7 @@ public class AECSBackgroundToggleButton<E extends Enum<E>> extends AECSIconButto
     }
 
     @Override
-    public void renderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partial) {
+    public void extractContents(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial) {
         if (!this.visible) {
             return;
         }
@@ -181,18 +182,17 @@ public class AECSBackgroundToggleButton<E extends Enum<E>> extends AECSIconButto
             if (!isDisableBackground()) {
                 bgSet.normal().getBlitter()
                         .dest(getX(), getY())
-                        .zOffset(10)
                         .blit(guiGraphics);
             }
 
             if (item != null) {
-                guiGraphics.renderItem(new net.minecraft.world.item.ItemStack(item), getX(), getY(), 0, 20);
+                guiGraphics.item(new ItemStack(item), getX(), getY());
             } else if (icon != null) {
                 Blitter blitter = icon.getBlitter();
                 if (!this.active) {
                     blitter.opacity(0.5f);
                 }
-                blitter.dest(getX(), getY()).zOffset(20).blit(guiGraphics);
+                blitter.dest(getX(), getY()).blit(guiGraphics);
             }
         } else {
             if (!isDisableBackground()) {
@@ -200,16 +200,14 @@ public class AECSBackgroundToggleButton<E extends Enum<E>> extends AECSIconButto
 
                 bgIcon.getBlitter()
                         .dest(getX() - 1, getY() + yOffset, 18, 20)
-                        .zOffset(2)
                         .blit(guiGraphics);
             }
 
             if (item != null) {
-                guiGraphics.renderItem(new ItemStack(item), getX(), getY() + 1 + yOffset, 0, 3);
+                guiGraphics.item(new ItemStack(item), getX(), getY() + 1 + yOffset);
             } else if (icon != null) {
                 icon.getBlitter()
                         .dest(getX(), getY() + 1 + yOffset)
-                        .zOffset(3)
                         .blit(guiGraphics);
             }
         }

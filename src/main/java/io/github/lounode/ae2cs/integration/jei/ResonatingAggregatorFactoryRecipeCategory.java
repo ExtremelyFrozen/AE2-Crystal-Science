@@ -8,8 +8,8 @@ import io.github.lounode.ae2cs.common.recipe.crystal_aggregator.ResonatingAggreg
 
 import appeng.menu.interfaces.IProgressProvider;
 
-import net.minecraft.Util;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.util.Util;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -21,15 +21,16 @@ import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IJeiHelpers;
 import mezz.jei.api.recipe.IFocusGroup;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeHolderType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 
 import java.util.Arrays;
 
+import net.minecraft.world.item.ItemStack;
 public class ResonatingAggregatorFactoryRecipeCategory implements IRecipeCategory<RecipeHolder<ResonatingAggregatorFactoryRecipe>> {
 
-    public static final RecipeType<RecipeHolder<ResonatingAggregatorFactoryRecipe>> RECIPE_TYPE = RecipeType
-            .createRecipeHolderType(AE2CrystalScience.makeId("resonating_aggregator_factory"));
+    public static final IRecipeType<RecipeHolder<ResonatingAggregatorFactoryRecipe>> RECIPE_TYPE = IRecipeHolderType.create(AE2CrystalScience.makeId("resonating_aggregator_factory"));
 
     private static final Rect2i ENERGY_TOOLTIP_AREA = new Rect2i(132, 22, 6, 18);
     private static final int ANIM_DURATION_MS = 3_000;
@@ -78,7 +79,7 @@ public class ResonatingAggregatorFactoryRecipeCategory implements IRecipeCategor
     }
 
     @Override
-    public RecipeType<RecipeHolder<ResonatingAggregatorFactoryRecipe>> getRecipeType() {
+    public IRecipeType<RecipeHolder<ResonatingAggregatorFactoryRecipe>> getRecipeType() {
         return RECIPE_TYPE;
     }
 
@@ -103,10 +104,10 @@ public class ResonatingAggregatorFactoryRecipeCategory implements IRecipeCategor
     }
 
     @Override
-    public void draw(RecipeHolder<ResonatingAggregatorFactoryRecipe> recipe, IRecipeSlotsView slots, GuiGraphics graphics, double mouseX, double mouseY) {
+    public void draw(RecipeHolder<ResonatingAggregatorFactoryRecipe> recipe, IRecipeSlotsView slots, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
         background.draw(graphics);
-        energyRateBar.renderWidget(graphics, (int) mouseX, (int) mouseY, 0.0f);
-        workingProgressBar.renderWidget(graphics, (int) mouseX, (int) mouseY, 0.0f);
+        energyRateBar.extractWidgetRenderState(graphics, (int) mouseX, (int) mouseY, 0.0f);
+        workingProgressBar.extractWidgetRenderState(graphics, (int) mouseX, (int) mouseY, 0.0f);
     }
 
     @Override
@@ -120,16 +121,20 @@ public class ResonatingAggregatorFactoryRecipeCategory implements IRecipeCategor
     public void setRecipe(IRecipeLayoutBuilder builder, RecipeHolder<ResonatingAggregatorFactoryRecipe> holder, IFocusGroup focuses) {
         var recipe = holder.value();
         for (int i = 0; i < recipe.required().size(); i++) {
+            var sized = recipe.required().get(i);
             builder.addInputSlot(27 + i % 3 * 18, 5 + i / 3 * 18)
-                    .addItemStacks(Arrays.asList(recipe.required().get(i).getItems()));
+                    .addItemStacks(sized.ingredient().getValues().stream()
+                            .map(h -> new ItemStack(h.value(), sized.count()))
+                            .toList());
         }
         builder.addOutputSlot(113, 5).addItemStack(recipe.result().copy());
 
         if (recipe.fluidInput() != null) {
             var input = builder.addInputSlot(2, 2).setFluidRenderer(16_000, true, 16, 58)
                     .setOverlay(fluidCellOverlay, -1, -1);
-            for (var fluid : recipe.fluidInput().getFluids()) {
-                input.addFluidStack(fluid.getFluid(), fluid.getAmount());
+            var fluidInput = recipe.fluidInput();
+            for (var fluid : fluidInput.ingredient().fluids()) {
+                input.addFluidStack(fluid.value(), fluidInput.amount());
             }
         }
         var fluidOutput = recipe.fluidOutput();

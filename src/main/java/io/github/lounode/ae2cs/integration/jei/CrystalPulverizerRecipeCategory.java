@@ -8,8 +8,8 @@ import io.github.lounode.ae2cs.common.recipe.crystal_pulverizer.CrystalPulverize
 
 import appeng.menu.interfaces.IProgressProvider;
 
-import net.minecraft.Util;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.util.Util;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -22,16 +22,18 @@ import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IJeiHelpers;
 import mezz.jei.api.recipe.IFocusGroup;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeHolderType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
 
+import net.minecraft.world.item.ItemStack;
 public class CrystalPulverizerRecipeCategory implements IRecipeCategory<RecipeHolder<CrystalPulverizerRecipe>> {
 
-    public static RecipeType<RecipeHolder<CrystalPulverizerRecipe>> RECIPE_TYPE = RecipeType.createRecipeHolderType(AE2CrystalScience.makeId("crystal_pulverizer"));
+    public static IRecipeType<RecipeHolder<CrystalPulverizerRecipe>> RECIPE_TYPE = IRecipeHolderType.create(AE2CrystalScience.makeId("crystal_pulverizer"));
 
     private static final Rect2i energyTooltipArea = new Rect2i(128, 21, 6, 18);
 
@@ -90,7 +92,7 @@ public class CrystalPulverizerRecipeCategory implements IRecipeCategory<RecipeHo
     }
 
     @Override
-    public @NotNull RecipeType<RecipeHolder<CrystalPulverizerRecipe>> getRecipeType() {
+    public @NotNull IRecipeType<RecipeHolder<CrystalPulverizerRecipe>> getRecipeType() {
         return RECIPE_TYPE;
     }
 
@@ -106,11 +108,11 @@ public class CrystalPulverizerRecipeCategory implements IRecipeCategory<RecipeHo
 
     @Override
     public void draw(@NotNull RecipeHolder<CrystalPulverizerRecipe> recipe, @NotNull IRecipeSlotsView recipeSlotsView,
-                     @NotNull GuiGraphics guiGraphics, double mouseX, double mouseY) {
+                     @NotNull GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
         IRecipeCategory.super.draw(recipe, recipeSlotsView, guiGraphics, mouseX, mouseY);
         background.draw(guiGraphics);
-        energyRateBar.renderWidget(guiGraphics, (int) mouseX, (int) mouseY, 0.0f);
-        workingProgressBar.renderWidget(guiGraphics, (int) mouseX, (int) mouseY, 0.0f);
+        energyRateBar.extractWidgetRenderState(guiGraphics, (int) mouseX, (int) mouseY, 0.0f);
+        workingProgressBar.extractWidgetRenderState(guiGraphics, (int) mouseX, (int) mouseY, 0.0f);
     }
 
     @Override
@@ -136,13 +138,17 @@ public class CrystalPulverizerRecipeCategory implements IRecipeCategory<RecipeHo
     public void setRecipe(@NotNull IRecipeLayoutBuilder builder, @NotNull RecipeHolder<CrystalPulverizerRecipe> recipe, @NotNull IFocusGroup focuses) {
         int xIn = 39;
         int yIn = 22;
-        builder.addInputSlot(xIn, yIn).addItemStacks(Arrays.asList(recipe.value().input().getItems()));
+        var sizedInput = recipe.value().input();
+        builder.addInputSlot(xIn, yIn).addItemStacks(sizedInput.ingredient().getValues().stream()
+                .map(holder -> new ItemStack(holder.value(), sizedInput.count()))
+                .toList());
         if (recipe.value().fluidInput() != null) {
-            FluidStack[] fluids = recipe.value().fluidInput().getFluids();
-            if (fluids.length > 0) {
+            var fluidInput = recipe.value().fluidInput();
+            var fluids = fluidInput.ingredient().fluids();
+            if (!fluids.isEmpty()) {
                 builder.addInputSlot(2, 2).setFluidRenderer(16_000, true, 16, 58)
                         .setOverlay(fluidCellOverlay, -1, -1)
-                        .addFluidStack(fluids[0].getFluid(), fluids[0].getAmount());
+                        .addFluidStack(fluids.get(0).value(), fluidInput.amount());
             }
         }
 

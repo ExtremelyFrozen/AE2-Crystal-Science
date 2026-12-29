@@ -1,6 +1,6 @@
 package io.github.lounode.ae2cs.common.block;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.HashSet;
 import java.util.List;
@@ -12,9 +12,9 @@ import java.util.Optional;
  */
 public final class CrystalGrowthSequence {
 
-    private final List<ResourceLocation> stageIds;
+    private final List<Identifier> stageIds;
 
-    public CrystalGrowthSequence(List<ResourceLocation> stageIds) {
+    public CrystalGrowthSequence(List<Identifier> stageIds) {
         Objects.requireNonNull(stageIds, "stageIds");
         if (stageIds.isEmpty()) {
             throw new IllegalArgumentException("A crystal growth sequence must contain at least one stage");
@@ -28,11 +28,11 @@ public final class CrystalGrowthSequence {
         this.stageIds = List.copyOf(stageIds);
     }
 
-    public ResourceLocation firstStageId() {
+    public Identifier firstStageId() {
         return stageIds.getFirst();
     }
 
-    public Optional<ResourceLocation> nextStageId(ResourceLocation currentStageId) {
+    public Optional<Identifier> nextStageId(Identifier currentStageId) {
         int currentIndex = stageIds.indexOf(currentStageId);
         if (currentIndex < 0 || currentIndex == stageIds.size() - 1) {
             return Optional.empty();
@@ -40,7 +40,7 @@ public final class CrystalGrowthSequence {
         return Optional.of(stageIds.get(currentIndex + 1));
     }
 
-    public List<ResourceLocation> stageIds() {
+    public List<Identifier> stageIds() {
         return stageIds;
     }
 }

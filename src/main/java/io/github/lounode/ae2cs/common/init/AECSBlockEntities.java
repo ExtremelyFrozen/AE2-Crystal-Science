@@ -308,7 +308,7 @@ public class AECSBlockEntities {
             @SuppressWarnings("unchecked")
             Block[] vanillaBlocks = Arrays.stream(blocks).toArray(Block[]::new);
 
-            BlockEntityType<T> type = BlockEntityType.Builder.of(supplier, vanillaBlocks).build(null);
+            BlockEntityType<T> type = new BlockEntityType<>(supplier, vanillaBlocks);
             // 让上面的 supplier 拿得到 type
             typeRef.set(type);
 

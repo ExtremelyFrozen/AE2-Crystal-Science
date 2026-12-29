@@ -9,16 +9,15 @@ import io.github.lounode.ae2cs.common.block.entity.EnderEmitterBlockEntity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
-import snownee.jade.api.IServerDataProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
 
-public final class EnderChannelDataProvider implements IBlockComponentProvider, IServerDataProvider<BlockAccessor> {
+public final class EnderChannelDataProvider implements IBlockComponentProvider {
 
     public static final EnderChannelDataProvider INSTANCE = new EnderChannelDataProvider();
 
@@ -30,12 +29,11 @@ public final class EnderChannelDataProvider implements IBlockComponentProvider, 
     private static final int MODE_BROADCASTER_SENDER = 1;
     private static final int MODE_BROADCASTER_RECEIVER = 2;
     private static final int MODE_BROADCASTER_NONE = 3;
-    private static final ResourceLocation UID = AE2CrystalScience.makeId("ender_channels");
+    private static final Identifier UID = AE2CrystalScience.makeId("ender_channels");
 
     private EnderChannelDataProvider() {}
 
-    @Override
-    public void appendServerData(CompoundTag data, BlockAccessor accessor) {
+        public void appendServerData(CompoundTag data, BlockAccessor accessor) {
         BlockEntity blockEntity = accessor.getBlockEntity();
         if (blockEntity instanceof EnderEmitterBlockEntity emitter) {
             data.putLong(USED_CHANNELS, emitter.getUsedLinkChannels());
@@ -91,13 +89,13 @@ public final class EnderChannelDataProvider implements IBlockComponentProvider, 
     @Override
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
         CompoundTag data = accessor.getServerData();
-        if (data == null || !data.contains(USED_CHANNELS, Tag.TAG_LONG) || !data.contains(TOTAL_CHANNELS, Tag.TAG_LONG)) {
+        if (data == null || data.getLong(USED_CHANNELS).isEmpty() || data.getLong(TOTAL_CHANNELS).isEmpty()) {
             return;
         }
 
-        long used = data.getLong(USED_CHANNELS);
-        long total = data.getLong(TOTAL_CHANNELS);
-        int mode = data.getInt(MODE);
+        long used = data.getLong(USED_CHANNELS).orElse(0L);
+        long total = data.getLong(TOTAL_CHANNELS).orElse(0L);
+        int mode = data.getInt(MODE).orElse(0);
 
         if (mode != MODE_EMITTER) {
             tooltip.add(switch (mode) {
@@ -118,7 +116,7 @@ public final class EnderChannelDataProvider implements IBlockComponentProvider, 
     }
 
     @Override
-    public ResourceLocation getUid() {
+    public Identifier getUid() {
         return UID;
     }
 }

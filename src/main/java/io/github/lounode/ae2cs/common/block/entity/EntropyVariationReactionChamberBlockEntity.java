@@ -1,5 +1,9 @@
 package io.github.lounode.ae2cs.common.block.entity;
 
+
+
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.registries.Registries;
 import io.github.lounode.ae2cs.AE2CrystalScience.Mods;
 import io.github.lounode.ae2cs.api.cap.ProvideCaps;
 import io.github.lounode.ae2cs.api.settings.AECSSettings;
@@ -39,8 +43,10 @@ import appeng.util.ConfigInventory;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -103,7 +109,7 @@ public class EntropyVariationReactionChamberBlockEntity extends AENetworkedSelfP
      * 当前执行配方的id，在重新加载时保证机器运行进展不会因为配方检查被刷新掉
      */
     @Nullable
-    private ResourceLocation activeRecipeId;
+    private Identifier activeRecipeId;
 
     /**
      * 该配方需要的总能量
@@ -396,28 +402,27 @@ public class EntropyVariationReactionChamberBlockEntity extends AENetworkedSelfP
     }
 
     @Override
-    public void saveAdditional(CompoundTag data, HolderLookup.Provider registries) {
-        super.saveAdditional(data, registries);
-        this.configManager.writeToNBT(data, registries);
-        upgrades.writeToNBT(data, "upgrades", registries);
+    public void saveAdditional(ValueOutput data) {
+        super.saveAdditional(data);
+        this.configManager.writeToNBT(data);
+        upgrades.writeToNBT(data, "upgrades");
         data.putInt("recipe_progress", recipeProgress);
-        fluidTanks.writeToNbt(data, registries);
+        fluidTanks.writeToNbt(data);
         if (activeRecipe != null) {
-            data.putString("active_recipe_id", activeRecipe.id().toString());
+            data.store("active_recipe_id", ResourceKey.codec(Registries.RECIPE), activeRecipe.id());
         }
     }
 
     @Override
-    public void loadTag(CompoundTag data, HolderLookup.Provider registries) {
-        super.loadTag(data, registries);
-        this.configManager.readFromNBT(data, registries);
-        upgrades.readFromNBT(data, "upgrades", registries);
-        recipeProgress = data.getInt("recipe_progress");
-        fluidTanks.readFromNbt(data, registries);
-        if (data.contains("active_recipe_id")) {
-            activeRecipeId = ResourceLocation.parse(data.getString("active_recipe_id"));
-        }
+    public void loadTag(ValueInput data) {
+        super.loadTag(data);
+        this.configManager.readFromNBT(data);
+        upgrades.readFromNBT(data, "upgrades");
+        recipeProgress = data.getIntOr("recipe_progress", 0);
+        fluidTanks.readFromNbt(data);
+        activeRecipeId = data.read("active_recipe_id", ResourceKey.codec(Registries.RECIPE)).map(ResourceKey::identifier).orElse(null);
     }
+
 
     @Override
     public void onLoad() {
@@ -428,7 +433,7 @@ public class EntropyVariationReactionChamberBlockEntity extends AENetworkedSelfP
             migrateLegacyFluids(getOutputInv(), fluidTanks.output());
         }
         if (activeRecipeId != null && level != null) {
-            Optional<RecipeHolder<?>> opt = level.getRecipeManager().byKey(activeRecipeId);
+            Optional<RecipeHolder<?>> opt = level.getServer().getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, activeRecipeId));
             opt.ifPresent(recipeHolder -> activeRecipe = (RecipeHolder<EntropyRecipe>) recipeHolder);
         }
         if (level != null && !level.isClientSide()) {
@@ -462,7 +467,7 @@ public class EntropyVariationReactionChamberBlockEntity extends AENetworkedSelfP
     @Nullable
     private static RecipeHolder<EntropyRecipe> findRecipe(Level level, EntropyMode mode, BlockState blockState,
                                                           FluidState fluidState) {
-        for (var holder : level.getRecipeManager().byType(AERecipeTypes.ENTROPY)) {
+        for (var holder : level.getServer().getRecipeManager().recipeMap().byType(AERecipeTypes.ENTROPY)) {
             var recipe = holder.value();
             if (recipe.matches(mode, blockState, fluidState)) {
                 if (!getRecipeOutput(recipe).isEmpty())
@@ -514,8 +519,9 @@ public class EntropyVariationReactionChamberBlockEntity extends AENetworkedSelfP
             }
         });
         output.drops().forEach(outputDrop -> {
-            if (!outputDrop.isEmpty()) {
-                outputList.add(new GenericStack(AEItemKey.of(outputDrop), outputDrop.getCount()));
+            ItemStack outputStack = outputDrop.create();
+            if (!outputStack.isEmpty()) {
+                outputList.add(new GenericStack(AEItemKey.of(outputStack), outputStack.getCount()));
             }
         });
         return outputList;

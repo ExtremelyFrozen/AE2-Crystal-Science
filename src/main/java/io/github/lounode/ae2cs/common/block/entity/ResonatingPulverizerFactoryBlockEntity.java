@@ -1,5 +1,13 @@
 package io.github.lounode.ae2cs.common.block.entity;
 
+
+
+
+
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import io.github.lounode.ae2cs.api.cap.ProvideCaps;
 import io.github.lounode.ae2cs.api.submenu.CustomReturnableSubMenuHost;
 import io.github.lounode.ae2cs.common.init.AECSBlockEntities;
@@ -27,7 +35,7 @@ import appeng.util.inv.AppEngInternalInventory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
@@ -85,7 +93,7 @@ public class ResonatingPulverizerFactoryBlockEntity extends AENetworkedSelfPower
      * 当前执行配方的id，在重新加载时保证机器运行进展不会因为配方检查被刷新掉
      */
     @Nullable
-    private ResourceLocation activeRecipeId;
+    private Identifier activeRecipeId;
 
     /**
      * 该配方需要的总能量
@@ -291,7 +299,7 @@ public class ResonatingPulverizerFactoryBlockEntity extends AENetworkedSelfPower
         // 并行数放大单周期的处理量：目标能量与每 tick 推进量都按并行数放大，
         // 而单位能量对应的进度不变，因此单份加工时间不变，只是一个周期完成后会一次性产出多份。
         ItemStack sample = findMatchingInput(recipe);
-        ItemStack result = sample.isEmpty() ? ItemStack.EMPTY : recipe.assemble(new SingleRecipeInput(sample), level.registryAccess());
+        ItemStack result = sample.isEmpty() ? ItemStack.EMPTY : recipe.assemble(new SingleRecipeInput(sample));
         if (result.isEmpty()) return;
         int parallel = availableBatch(recipe, result);
         if (parallel == 0) return;
@@ -371,7 +379,7 @@ public class ResonatingPulverizerFactoryBlockEntity extends AENetworkedSelfPower
 
         var level = getLevel();
 
-        Optional<RecipeHolder<CrystalPulverizerRecipe>> opt = level.getRecipeManager()
+        Optional<RecipeHolder<CrystalPulverizerRecipe>> opt = level.getServer().getRecipeManager().recipeMap()
                 .byType(AECSRecipeTypes.CRYSTAL_PULVERIZER.get()).stream()
                 .filter(holder -> hasMatchingInput(holder.value()) && holder.value().matchesFluid(fluidTanks.input().getFluid()))
                 .findFirst();
@@ -469,27 +477,25 @@ public class ResonatingPulverizerFactoryBlockEntity extends AENetworkedSelfPower
     }
 
     @Override
-    public void saveAdditional(CompoundTag data, HolderLookup.Provider registries) {
-        super.saveAdditional(data, registries);
-        upgrades.writeToNBT(data, "upgrades", registries);
-        fluidTanks.writeToNbt(data, registries);
+    public void saveAdditional(ValueOutput data) {
+        super.saveAdditional(data);
+        upgrades.writeToNBT(data, "upgrades");
+        fluidTanks.writeToNbt(data);
         data.putDouble("recipe_progress", recipeProgress);
         data.putBoolean("average_input_enabled", averageInputEnabled);
         if (activeRecipe != null) {
-            data.putString("active_recipe_id", activeRecipe.id().toString());
+            data.putString("active_recipe_id", activeRecipe.id().identifier().toString());
         }
     }
 
     @Override
-    public void loadTag(CompoundTag data, HolderLookup.Provider registries) {
-        super.loadTag(data, registries);
-        upgrades.readFromNBT(data, "upgrades", registries);
-        fluidTanks.readFromNbt(data, registries);
-        recipeProgress = data.getDouble("recipe_progress");
-        averageInputEnabled = data.getBoolean("average_input_enabled");
-        if (data.contains("active_recipe_id")) {
-            activeRecipeId = ResourceLocation.parse(data.getString("active_recipe_id"));
-        }
+    public void loadTag(ValueInput data) {
+        super.loadTag(data);
+        upgrades.readFromNBT(data, "upgrades");
+        fluidTanks.readFromNbt(data);
+        recipeProgress = data.getDoubleOr("recipe_progress", 0);
+        averageInputEnabled = data.getBooleanOr("average_input_enabled", false);
+        activeRecipeId = data.getString("active_recipe_id").map(Identifier::parse).orElse(null);
     }
 
     @Override
@@ -497,7 +503,7 @@ public class ResonatingPulverizerFactoryBlockEntity extends AENetworkedSelfPower
         super.onLoad();
         onUpgradesChanged();
         if (activeRecipeId != null && level != null) {
-            Optional<RecipeHolder<?>> opt = level.getRecipeManager().byKey(activeRecipeId);
+            Optional<RecipeHolder<?>> opt = level.getServer().getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, activeRecipeId));
             opt.ifPresent(recipeHolder -> activeRecipe = (RecipeHolder<CrystalPulverizerRecipe>) recipeHolder);
         }
         updateActiveRecipe();

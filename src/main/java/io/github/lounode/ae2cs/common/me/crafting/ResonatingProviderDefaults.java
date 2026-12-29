@@ -59,7 +59,7 @@ public final class ResonatingProviderDefaults {
             var target = i < targets.size() ? targets.get(i).orElse(null) : null;
             buf.writeBoolean(target != null);
             if (target != null) {
-                buf.writeResourceLocation(target.pos().dimension().location());
+                buf.writeIdentifier(target.pos().dimension().identifier());
                 buf.writeBlockPos(target.pos().pos());
                 buf.writeEnum(target.face());
             }
@@ -75,7 +75,7 @@ public final class ResonatingProviderDefaults {
                 continue;
             }
 
-            ResourceKey<Level> dimension = ResourceKey.create(Registries.DIMENSION, buf.readResourceLocation());
+            ResourceKey<Level> dimension = ResourceKey.create(Registries.DIMENSION, buf.readIdentifier());
             targets.add(Optional.of(new EncodedResonatingPattern.Target(
                     GlobalPos.of(dimension, buf.readBlockPos()), buf.readEnum(Direction.class))));
         }

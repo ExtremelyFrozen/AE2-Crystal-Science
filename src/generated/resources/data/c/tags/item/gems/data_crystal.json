@@ -1,9 +1,5 @@
 {
   "values": [
-    {
-      "id": "data_energistics:data_crystal",
-      "required": false
-    },
     "#ae2cs:pure_crystal/data_crystal"
   ]
 }

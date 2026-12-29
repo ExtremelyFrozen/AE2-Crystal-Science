@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "a": {
-      "item": "ae2cs:simple_circuit_print"
-    },
-    "b": {
-      "tag": "ae2:inscriber_presses"
-    }
+    "a": "ae2cs:simple_circuit_print",
+    "b": "#ae2:inscriber_presses"
   },
   "pattern": [
     " a ",
@@ -15,7 +11,6 @@
     " a "
   ],
   "result": {
-    "count": 1,
     "id": "ae2cs:blank_print_press"
   }
 }

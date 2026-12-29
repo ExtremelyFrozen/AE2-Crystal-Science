@@ -3,7 +3,6 @@ package io.github.lounode.ae2cs.common.recipe;
 import io.github.lounode.ae2cs.common.init.AECSItems;
 import io.github.lounode.ae2cs.common.init.AECSRecipeSerializers;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
@@ -22,8 +21,15 @@ import org.jetbrains.annotations.Nullable;
 
 public class WirelessUniversalTerminalCombineRecipe extends CustomRecipe {
 
+    private final CraftingBookCategory category;
+
     public WirelessUniversalTerminalCombineRecipe(CraftingBookCategory category) {
-        super(category);
+        this.category = category;
+    }
+
+    @Override
+    public @NotNull CraftingBookCategory category() {
+        return category;
     }
 
     @Override
@@ -32,7 +38,7 @@ public class WirelessUniversalTerminalCombineRecipe extends CustomRecipe {
     }
 
     @Override
-    public @NotNull ItemStack assemble(CraftingInput input, HolderLookup.@NotNull Provider registries) {
+    public @NotNull ItemStack assemble(@NotNull CraftingInput input) {
         Inputs inputs = findInputs(input);
         if (inputs == null) {
             return ItemStack.EMPTY;
@@ -91,29 +97,17 @@ public class WirelessUniversalTerminalCombineRecipe extends CustomRecipe {
         return new Inputs(resonant, resonantDefinition, other, otherDefinition);
     }
 
-    @Override
-    public boolean canCraftInDimensions(int width, int height) {
-        return width * height >= 2;
-    }
-
-    @Override
-    public @NotNull ItemStack getResultItem(HolderLookup.@NotNull Provider registries) {
-        return new ItemStack(AE2wtlibAPI.getWUT());
-    }
-
-    @Override
     public @NotNull NonNullList<Ingredient> getIngredients() {
         NonNullList<Ingredient> ingredients = NonNullList.create();
         ingredients.add(Ingredient.of(AECSItems.WIRELESS_RESONANT_TERMINAL.get()));
         ingredients.add(Ingredient.of(WTDefinition.wirelessTerminals().stream()
                 .filter(definition -> definition.item() != AECSItems.WIRELESS_RESONANT_TERMINAL.get())
-                .map(definition -> new ItemStack((ItemLike) definition.item()))
-                .toArray(ItemStack[]::new)));
+                .map(definition -> (ItemLike) definition.item())));
         return ingredients;
     }
 
     @Override
-    public @NotNull RecipeSerializer<?> getSerializer() {
+    public @NotNull RecipeSerializer<WirelessUniversalTerminalCombineRecipe> getSerializer() {
         return AECSRecipeSerializers.WIRELESS_UNIVERSAL_TERMINAL_COMBINE.get();
     }
 

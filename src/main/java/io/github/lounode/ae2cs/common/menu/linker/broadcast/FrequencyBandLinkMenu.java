@@ -1,5 +1,9 @@
 package io.github.lounode.ae2cs.common.menu.linker.broadcast;
 
+
+
+import appeng.menu.guisync.ClientActionKey;
+import io.github.lounode.ae2cs.util.ServerUtil;
 import io.github.lounode.ae2cs.api.linker.broadcast.BroadcastFrequencyBand;
 import io.github.lounode.ae2cs.api.linker.broadcast.FrequencyBandManager;
 import io.github.lounode.ae2cs.api.linker.broadcast.networking.FrequencyBandLinkInfo;
@@ -24,7 +28,7 @@ import net.minecraft.world.inventory.MenuType;
  */
 public class FrequencyBandLinkMenu extends AEBaseMenu implements CustomReturnableSubMenu {
 
-    private static final String LINK_TO_BAND = "link_to_band";
+    private static final ClientActionKey<FrequencyBandLinkInfo> LINK_TO_BAND = new ClientActionKey<>("link_to_band");
 
     private final EnderBroadcasterBlockEntity host;
 
@@ -38,7 +42,7 @@ public class FrequencyBandLinkMenu extends AEBaseMenu implements CustomReturnabl
         super(AECSMenus.FREQUENCY_BAND_LINK_MENU.get(), id, playerInventory, host);
         this.host = host;
 
-        registerClientAction(LINK_TO_BAND, FrequencyBandLinkInfo.class, this::linkToBand);
+        registerClientAction(LINK_TO_BAND, FrequencyBandLinkInfo.STREAM_CODEC, this::linkToBand);
     }
 
     // 动作机制-客户端
@@ -66,22 +70,22 @@ public class FrequencyBandLinkMenu extends AEBaseMenu implements CustomReturnabl
                 if (hostGrid == null) return;
 
                 if (hostGrid.getPathingService().getControllerState() != ControllerState.CONTROLLER_ONLINE) {
-                    getPlayer().displayClientMessage(Component.translatable("ae2cs.msg.band_link.sender.grid_must_has_control"), true);
+                    ServerUtil.sendMessage(getPlayer(), Component.translatable("ae2cs.msg.band_link.sender.grid_must_has_control"), true);
                     return;
                 }
                 if (bandGrid != null && bandGrid != hostGrid) {
-                    getPlayer().displayClientMessage(Component.translatable("ae2cs.msg.band_link.sender.grid_conflict"), true);
+                    ServerUtil.sendMessage(getPlayer(), Component.translatable("ae2cs.msg.band_link.sender.grid_conflict"), true);
                     return;
                 }
             } else {
                 if (hostGrid != null && hostGrid.getPathingService().getControllerState() == ControllerState.CONTROLLER_ONLINE && hostGrid != bandGrid) {
-                    getPlayer().displayClientMessage(Component.translatable("ae2cs.msg.band_link.receiver.grid_conflict"), true);
+                    ServerUtil.sendMessage(getPlayer(), Component.translatable("ae2cs.msg.band_link.receiver.grid_conflict"), true);
                     return;
                 }
             }
             getHost().connectToBand(this.selectedBand, asSender);
         } else {
-            getPlayer().displayClientMessage(Component.translatable("ae2cs.msg.band_link.password_error"), true);
+            ServerUtil.sendMessage(getPlayer(), Component.translatable("ae2cs.msg.band_link.password_error"), true);
             return;
         }
     }

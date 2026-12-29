@@ -4,19 +4,19 @@
   "inputs": [
     {
       "count": 32,
-      "item": "ae2cs:purified_certus_quartz_crystal"
+      "ingredient": "ae2cs:purified_certus_quartz_crystal"
     },
     {
       "count": 32,
-      "item": "ae2cs:certus_quartz_seed"
+      "ingredient": "ae2cs:certus_quartz_seed"
     },
     {
       "count": 64,
-      "item": "minecraft:deepslate"
+      "ingredient": "minecraft:deepslate"
     },
     {
       "count": 8,
-      "item": "ae2cs:resonating_entanglement_core"
+      "ingredient": "ae2cs:resonating_entanglement_core"
     }
   ],
   "result": {

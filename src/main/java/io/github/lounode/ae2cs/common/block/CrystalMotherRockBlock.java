@@ -2,11 +2,11 @@ package io.github.lounode.ae2cs.common.block;
 
 import io.github.lounode.ae2cs.AE2CrystalScience;
 
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.AmethystClusterBlock;
@@ -50,7 +50,7 @@ public class CrystalMotherRockBlock extends Block {
         Direction direction = Util.getRandom(DIRECTIONS, random);
         BlockPos targetPos = pos.relative(direction);
         BlockState targetState = level.getBlockState(targetPos);
-        Optional<ResourceLocation> nextStageId = selectNextStageId(targetState, direction);
+        Optional<Identifier> nextStageId = selectNextStageId(targetState, direction);
         if (nextStageId.isEmpty()) {
             return;
         }
@@ -72,13 +72,13 @@ public class CrystalMotherRockBlock extends Block {
         level.setBlockAndUpdate(targetPos, nextState);
     }
 
-    Optional<ResourceLocation> selectNextStageId(BlockState targetState, Direction direction) {
+    Optional<Identifier> selectNextStageId(BlockState targetState, Direction direction) {
         if (canClusterGrowAtState(targetState)) {
             return Optional.of(growthSequence.firstStageId());
         }
 
-        ResourceLocation currentStageId = BuiltInRegistries.BLOCK.getKey(targetState.getBlock());
-        Optional<ResourceLocation> nextStageId = growthSequence.nextStageId(currentStageId);
+        Identifier currentStageId = BuiltInRegistries.BLOCK.getKey(targetState.getBlock());
+        Optional<Identifier> nextStageId = growthSequence.nextStageId(currentStageId);
         if (nextStageId.isEmpty() || !targetState.hasProperty(AmethystClusterBlock.FACING) || targetState.getValue(AmethystClusterBlock.FACING) != direction) {
             return Optional.empty();
         }
@@ -104,7 +104,7 @@ public class CrystalMotherRockBlock extends Block {
         if (canClusterGrowAtState(targetState)) {
             nextStageIndex = 0;
         } else {
-            ResourceLocation currentStageId = BuiltInRegistries.BLOCK.getKey(targetState.getBlock());
+            Identifier currentStageId = BuiltInRegistries.BLOCK.getKey(targetState.getBlock());
             int currentStageIndex = growthSequence.stageIds().indexOf(currentStageId);
             if (currentStageIndex < 0 || currentStageIndex >= maximumStage || !targetState.hasProperty(AmethystClusterBlock.FACING) || targetState.getValue(AmethystClusterBlock.FACING) != Direction.UP) {
                 return false;
@@ -115,7 +115,7 @@ public class CrystalMotherRockBlock extends Block {
             return false;
         }
 
-        ResourceLocation nextStageId = growthSequence.stageIds().get(nextStageIndex);
+        Identifier nextStageId = growthSequence.stageIds().get(nextStageIndex);
         Optional<Block> nextStage = resolveStage(nextStageId);
         if (nextStage.isEmpty()) {
             return false;
@@ -144,7 +144,7 @@ public class CrystalMotherRockBlock extends Block {
         return PushReaction.DESTROY;
     }
 
-    private Optional<Block> resolveStage(ResourceLocation stageId) {
+    private Optional<Block> resolveStage(Identifier stageId) {
         Optional<Block> block = BuiltInRegistries.BLOCK.getOptional(stageId);
         if (block.isPresent()) {
             return block;
@@ -155,7 +155,7 @@ public class CrystalMotherRockBlock extends Block {
         return Optional.empty();
     }
 
-    private void logInvalidStage(ResourceLocation stageId, String reason) {
+    private void logInvalidStage(Identifier stageId, String reason) {
         if (missingStageLogged.compareAndSet(false, true)) {
             AE2CrystalScience.LOGGER.error("Crystal growth stage {} {}. The mother rock will remain inert.", stageId,
                     reason);

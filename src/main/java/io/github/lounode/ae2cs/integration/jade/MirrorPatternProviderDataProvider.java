@@ -11,15 +11,14 @@ import appeng.api.parts.IPartHost;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
-import snownee.jade.api.IServerDataProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
 
-public final class MirrorPatternProviderDataProvider implements IBlockComponentProvider, IServerDataProvider<BlockAccessor> {
+public final class MirrorPatternProviderDataProvider implements IBlockComponentProvider {
 
     public static final MirrorPatternProviderDataProvider INSTANCE = new MirrorPatternProviderDataProvider();
     private static final String TARGET_X = "target_x";
@@ -28,12 +27,11 @@ public final class MirrorPatternProviderDataProvider implements IBlockComponentP
     private static final String TARGET_SIDE = "target_side";
     private static final String HAS_TARGET = "has_target";
     private static final String HAS_TARGET_SIDE = "has_target_side";
-    private static final ResourceLocation UID = AE2CrystalScience.makeId("mirror_pattern_provider");
+    private static final Identifier UID = AE2CrystalScience.makeId("mirror_pattern_provider");
 
     private MirrorPatternProviderDataProvider() {}
 
-    @Override
-    public void appendServerData(CompoundTag data, BlockAccessor accessor) {
+        public void appendServerData(CompoundTag data, BlockAccessor accessor) {
         MirrorPatternProviderHost host = resolveHost(accessor);
         if (host == null) {
             return;
@@ -58,19 +56,19 @@ public final class MirrorPatternProviderDataProvider implements IBlockComponentP
     @Override
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
         CompoundTag data = accessor.getServerData();
-        if (data == null || !data.contains(HAS_TARGET, Tag.TAG_BYTE)) {
+        if (data == null || data.getInt(HAS_TARGET).isEmpty()) {
             return;
         }
 
-        if (!data.getBoolean(HAS_TARGET)) {
+        if (!data.getBooleanOr(HAS_TARGET, false)) {
             tooltip.add(Component.translatable("jade.ae2cs.mirror_pattern_provider.target.unbound"));
             return;
         }
 
         tooltip.add(Component.translatable("jade.ae2cs.mirror_pattern_provider.target.pos",
-                data.getInt(TARGET_X), data.getInt(TARGET_Y), data.getInt(TARGET_Z)));
+                data.getInt(TARGET_X).orElse(0), data.getInt(TARGET_Y).orElse(0), data.getInt(TARGET_Z).orElse(0)));
         tooltip.add(Component.translatable("jade.ae2cs.mirror_pattern_provider.target.side",
-                data.getBoolean(HAS_TARGET_SIDE) ? Component.literal(data.getString(TARGET_SIDE)) : Component.translatable("jade.ae2cs.mirror_pattern_provider.target.side.block")));
+                data.getBooleanOr(HAS_TARGET_SIDE, false) ? Component.literal(data.getString(TARGET_SIDE).orElse("")) : Component.translatable("jade.ae2cs.mirror_pattern_provider.target.side.block")));
     }
 
     private static MirrorPatternProviderHost resolveHost(BlockAccessor accessor) {
@@ -91,7 +89,7 @@ public final class MirrorPatternProviderDataProvider implements IBlockComponentP
     }
 
     @Override
-    public ResourceLocation getUid() {
+    public Identifier getUid() {
         return UID;
     }
 }

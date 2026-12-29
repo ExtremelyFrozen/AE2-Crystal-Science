@@ -8,8 +8,10 @@ import io.github.lounode.ae2cs.common.block.entity.EnderEmitterBlockEntity;
 import io.github.lounode.ae2cs.common.init.AECSMenus;
 
 import appeng.menu.AEBaseMenu;
+import appeng.menu.guisync.ClientActionKey;
 import appeng.menu.guisync.GuiSync;
 
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
@@ -18,7 +20,7 @@ import java.util.List;
 
 public class EnderEmitterFrequencyBandMenu extends AEBaseMenu implements CustomReturnableSubMenu {
 
-    private static final String TRY_CONNECT_BAND = "try_connect_band";
+    private static final ClientActionKey<String> TRY_CONNECT_BAND = new ClientActionKey<>("try_connect_band");
 
     private final EnderEmitterBlockEntity host;
 
@@ -29,7 +31,7 @@ public class EnderEmitterFrequencyBandMenu extends AEBaseMenu implements CustomR
         super(AECSMenus.ENDER_EMITTER_FREQUENCY_BAND_MENU.get(), id, ip, host);
         this.host = host;
 
-        registerClientAction(TRY_CONNECT_BAND, String.class, this::tryConnectBand);
+        registerClientAction(TRY_CONNECT_BAND, ByteBufCodecs.STRING_UTF8, this::tryConnectBand);
     }
 
     @Override

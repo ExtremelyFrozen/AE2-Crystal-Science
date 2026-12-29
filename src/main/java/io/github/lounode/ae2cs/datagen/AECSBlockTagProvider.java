@@ -8,22 +8,22 @@ import io.github.lounode.ae2cs.common.init.CrystalFamilyBlocks;
 import appeng.api.ids.AETags;
 
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
-import net.pedroksl.advanced_ae.datagen.AAEConventionTags;
 
-import org.checkerframework.checker.nullness.qual.Nullable;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.CompletableFuture;
 
 public class AECSBlockTagProvider extends BlockTagsProvider {
 
-    public AECSBlockTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, @Nullable ExistingFileHelper existingFileHelper) {
-        super(output, lookupProvider, AECSConstants.MODID, existingFileHelper);
+    public AECSBlockTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+        super(output, lookupProvider, AECSConstants.MODID);
     }
 
     @Override
@@ -147,7 +147,7 @@ public class AECSBlockTagProvider extends BlockTagsProvider {
                 .add(AECSBlocks.SILICON_BLOCK.get());
 
         // 联动区域
-        tag(AAEConventionTags.QUANTUM_ALLOY_STORAGE_BLOCK_BLOCK)
+        tag(TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "storage_blocks/quantum_alloy")))
                 .add(AECSBlocks.PURE_QUANTUM_CRYSTAL_BLOCK.get());
 
         // 镐挖掘

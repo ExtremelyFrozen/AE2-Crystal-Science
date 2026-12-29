@@ -4,19 +4,19 @@
   "inputs": [
     {
       "count": 2,
-      "item": "ae2cs:resonating_crystal_block"
+      "ingredient": "ae2cs:resonating_crystal_block"
     },
     {
       "count": 1,
-      "item": "ae2:formation_core"
+      "ingredient": "ae2:formation_core"
     },
     {
       "count": 1,
-      "item": "ae2:annihilation_core"
+      "ingredient": "ae2:annihilation_core"
     },
     {
       "count": 1,
-      "item": "ae2:quantum_entangled_singularity"
+      "ingredient": "ae2:quantum_entangled_singularity"
     }
   ],
   "result": {

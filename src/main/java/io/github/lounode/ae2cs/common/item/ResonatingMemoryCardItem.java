@@ -1,5 +1,7 @@
 package io.github.lounode.ae2cs.common.item;
 
+
+import io.github.lounode.ae2cs.util.ServerUtil;
 import io.github.lounode.ae2cs.common.init.AECSDataComponents;
 
 import appeng.api.implementations.items.MemoryCardMessages;
@@ -12,7 +14,6 @@ import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -80,14 +81,14 @@ public class ResonatingMemoryCardItem extends MemoryCardItem implements IScrollC
             if (!level.isClientSide()) {
                 clearCurrentSlot(context.getPlayer(), context.getHand());
             }
-            return InteractionResult.sidedSuccess(level.isClientSide());
+            return InteractionResult.SUCCESS;
         }
         return super.useOn(context);
     }
 
     @Override
-    public @NotNull InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        if (InteractionUtil.isInAlternateUseMode(player) && !level.isClientSide) {
+    public @NotNull InteractionResult use(Level level, Player player, InteractionHand hand) {
+        if (InteractionUtil.isInAlternateUseMode(player) && !level.isClientSide()) {
             clearCurrentSlot(player, hand);
         }
         return super.use(level, player, hand);
@@ -100,16 +101,16 @@ public class ResonatingMemoryCardItem extends MemoryCardItem implements IScrollC
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> lines, TooltipFlag advancedTooltips) {
-        super.appendHoverText(stack, context, lines, advancedTooltips);
-        lines.add(Component.translatable("ae2cs.item.resonating_memory_card.slot", getSelectedSlot(stack) + 1, SLOT_COUNT)
+    public void appendHoverText(net.minecraft.world.item.ItemStack stack, net.minecraft.world.item.Item.TooltipContext context, net.minecraft.world.item.component.TooltipDisplay tooltipDisplay, java.util.function.Consumer<Component> tooltipOutput, net.minecraft.world.item.TooltipFlag advancedTooltips) {
+        super.appendHoverText(stack, context, tooltipDisplay, tooltipOutput, advancedTooltips);
+        tooltipOutput.accept(Component.translatable("ae2cs.item.resonating_memory_card.slot", getSelectedSlot(stack) + 1, SLOT_COUNT)
                 .withStyle(ChatFormatting.GRAY));
         Component selectedConfig = hasSelectedData(stack) ? getSelectedSlotName(stack) : Component.translatable("ae2cs.item.resonating_memory_card.empty");
-        lines.add(Component.translatable("ae2cs.item.resonating_memory_card.target", selectedConfig)
+        tooltipOutput.accept(Component.translatable("ae2cs.item.resonating_memory_card.target", selectedConfig)
                 .withStyle(ChatFormatting.GRAY));
-        lines.add(Component.translatable("ae2cs.item.resonating_memory_card.stored", getStoredSlotCount(stack), SLOT_COUNT)
+        tooltipOutput.accept(Component.translatable("ae2cs.item.resonating_memory_card.stored", getStoredSlotCount(stack), SLOT_COUNT)
                 .withStyle(ChatFormatting.GRAY));
-        lines.add(Component.translatable("ae2cs.item.resonating_memory_card.usage")
+        tooltipOutput.accept(Component.translatable("ae2cs.item.resonating_memory_card.usage")
                 .withStyle(ChatFormatting.DARK_GRAY));
     }
 
@@ -118,7 +119,7 @@ public class ResonatingMemoryCardItem extends MemoryCardItem implements IScrollC
         int current = getSelectedSlot(stack);
         int target = Math.floorMod(current + (next ? 1 : -1), SLOT_COUNT);
         store(stack, storage(stack).withSelectedSlot(target));
-        player.displayClientMessage(Component.translatable("ae2cs.msg.resonating_memory_card.slot", target + 1, SLOT_COUNT, getSelectedSlotName(stack))
+        ServerUtil.sendMessage(player, Component.translatable("ae2cs.msg.resonating_memory_card.slot", target + 1, SLOT_COUNT, getSelectedSlotName(stack))
                 .withStyle(ChatFormatting.GRAY), true);
     }
 

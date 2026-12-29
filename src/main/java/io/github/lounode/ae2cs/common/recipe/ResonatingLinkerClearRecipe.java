@@ -4,7 +4,6 @@ import io.github.lounode.ae2cs.common.init.AECSItems;
 import io.github.lounode.ae2cs.common.init.AECSRecipeSerializers;
 import io.github.lounode.ae2cs.common.item.ResonatingLinkerItem;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
@@ -16,8 +15,15 @@ import org.jetbrains.annotations.NotNull;
 
 public class ResonatingLinkerClearRecipe extends CustomRecipe {
 
+    private final CraftingBookCategory category;
+
     public ResonatingLinkerClearRecipe(CraftingBookCategory category) {
-        super(category);
+        this.category = category;
+    }
+
+    @Override
+    public @NotNull CraftingBookCategory category() {
+        return category;
     }
 
     @Override
@@ -40,17 +46,12 @@ public class ResonatingLinkerClearRecipe extends CustomRecipe {
     }
 
     @Override
-    public @NotNull ItemStack assemble(CraftingInput input, HolderLookup.@NotNull Provider registries) {
+    public @NotNull ItemStack assemble(@NotNull CraftingInput input) {
         return AECSItems.RESONATING_LINKER.toStack();
     }
 
     @Override
-    public boolean canCraftInDimensions(int width, int height) {
-        return width * height >= 1;
-    }
-
-    @Override
-    public @NotNull RecipeSerializer<?> getSerializer() {
+    public @NotNull RecipeSerializer<ResonatingLinkerClearRecipe> getSerializer() {
         return AECSRecipeSerializers.RESONATING_LINKER_CLEAR.get();
     }
 }

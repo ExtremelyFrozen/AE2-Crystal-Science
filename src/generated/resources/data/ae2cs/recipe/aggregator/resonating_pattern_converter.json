@@ -3,15 +3,15 @@
   "energy_cost": 16000,
   "input_a": {
     "count": 1,
-    "item": "ae2:blank_pattern"
+    "ingredient": "ae2:blank_pattern"
   },
   "input_b": {
     "count": 1,
-    "item": "ae2cs:resonating_processor"
+    "ingredient": "ae2cs:resonating_processor"
   },
   "input_c": {
     "count": 1,
-    "item": "ae2:singularity"
+    "ingredient": "ae2:singularity"
   },
   "result": {
     "count": 1,

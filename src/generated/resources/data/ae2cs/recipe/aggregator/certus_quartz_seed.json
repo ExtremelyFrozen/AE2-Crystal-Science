@@ -3,11 +3,11 @@
   "energy_cost": 51200,
   "input_a": {
     "count": 8,
-    "item": "ae2:certus_quartz_dust"
+    "ingredient": "ae2:certus_quartz_dust"
   },
   "input_b": {
     "count": 32,
-    "item": "minecraft:sand"
+    "ingredient": "minecraft:sand"
   },
   "result": {
     "count": 32,

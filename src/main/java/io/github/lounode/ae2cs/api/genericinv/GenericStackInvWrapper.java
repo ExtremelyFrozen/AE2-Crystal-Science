@@ -1,6 +1,8 @@
 package io.github.lounode.ae2cs.api.genericinv;
 
 import appeng.api.behaviors.GenericInternalInventory;
+
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import appeng.api.config.Actionable;
 import appeng.api.stacks.AEKey;
 import appeng.api.stacks.AEKeyType;
@@ -119,6 +121,11 @@ public class GenericStackInvWrapper implements GenericInternalInventory {
     @Override
     public void onChange() {
         delegate.onChange();
+    }
+
+    @Override
+    public void updateSnapshots(TransactionContext transaction) {
+        delegate.updateSnapshots(transaction);
     }
 
     @Override

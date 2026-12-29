@@ -4,6 +4,7 @@ import io.github.lounode.ae2cs.common.block.entity.CrystalGrowthChamberBlockEnti
 import io.github.lounode.ae2cs.common.init.AECSMenus;
 
 import appeng.menu.SlotSemantics;
+import appeng.menu.guisync.ClientActionKey;
 import appeng.menu.guisync.GuiSync;
 import appeng.menu.implementations.UpgradeableMenu;
 import appeng.menu.slot.AppEngSlot;
@@ -15,7 +16,7 @@ import org.jetbrains.annotations.NotNull;
 
 public class CrystalGrowthAcceleratorMenu extends UpgradeableMenu<CrystalGrowthChamberBlockEntity> {
 
-    private static final String CYCLE_GROWTH_STAGE_ACTION = "cycle_growth_stage";
+    private static final ClientActionKey<Void> CYCLE_GROWTH_STAGE_ACTION = new ClientActionKey<>("cycle_growth_stage");
 
     @GuiSync(10)
     public int growthStage;

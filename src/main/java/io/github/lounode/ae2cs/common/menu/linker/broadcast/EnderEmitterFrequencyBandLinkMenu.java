@@ -1,5 +1,7 @@
 package io.github.lounode.ae2cs.common.menu.linker.broadcast;
 
+
+import io.github.lounode.ae2cs.util.ServerUtil;
 import io.github.lounode.ae2cs.api.linker.broadcast.BroadcastFrequencyBand;
 import io.github.lounode.ae2cs.api.linker.broadcast.FrequencyBandManager;
 import io.github.lounode.ae2cs.api.submenu.CustomReturnableSubMenu;
@@ -8,17 +10,19 @@ import io.github.lounode.ae2cs.common.init.AECSMenus;
 
 import appeng.menu.AEBaseMenu;
 import appeng.menu.MenuOpener;
+import appeng.menu.guisync.ClientActionKey;
 import appeng.menu.guisync.GuiSync;
 import appeng.menu.locator.MenuHostLocator;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
 
 public class EnderEmitterFrequencyBandLinkMenu extends AEBaseMenu implements CustomReturnableSubMenu {
 
-    private static final String LINK_TO_BAND = "link_to_band";
+    private static final ClientActionKey<String> LINK_TO_BAND = new ClientActionKey<>("link_to_band");
 
     private final EnderEmitterBlockEntity host;
 
@@ -32,7 +36,7 @@ public class EnderEmitterFrequencyBandLinkMenu extends AEBaseMenu implements Cus
         super(AECSMenus.ENDER_EMITTER_FREQUENCY_BAND_LINK_MENU.get(), id, playerInventory, host);
         this.host = host;
 
-        registerClientAction(LINK_TO_BAND, String.class, this::linkToBand);
+        registerClientAction(LINK_TO_BAND, ByteBufCodecs.STRING_UTF8, this::linkToBand);
     }
 
     public void sendLinkToBand(String password) {
@@ -46,7 +50,7 @@ public class EnderEmitterFrequencyBandLinkMenu extends AEBaseMenu implements Cus
 
         boolean permissionValid = band.canAccess(getPlayer().getUUID()) || band.validPassword(password);
         if (!permissionValid) {
-            getPlayer().displayClientMessage(Component.translatable("ae2cs.msg.band_link.password_error"), true);
+            ServerUtil.sendMessage(getPlayer(), Component.translatable("ae2cs.msg.band_link.password_error"), true);
             return;
         }
 

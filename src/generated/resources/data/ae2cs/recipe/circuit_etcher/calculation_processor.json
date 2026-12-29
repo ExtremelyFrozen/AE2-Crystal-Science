@@ -3,15 +3,15 @@
   "energy_cost": 57600,
   "input_a": {
     "count": 9,
-    "tag": "c:storage_blocks/certus_quartz"
+    "ingredient": "#c:storage_blocks/certus_quartz"
   },
   "input_b": {
     "count": 4,
-    "tag": "c:storage_blocks/redstone"
+    "ingredient": "#c:storage_blocks/redstone"
   },
   "input_c": {
     "count": 4,
-    "tag": "c:storage_blocks/silicon"
+    "ingredient": "#c:storage_blocks/silicon"
   },
   "result": {
     "count": 36,

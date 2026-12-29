@@ -18,15 +18,22 @@ import appeng.util.inv.AppEngInternalInventory;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestHelper;
+import net.neoforged.testframework.gametest.GameTest;
+import net.neoforged.testframework.gametest.EmptyTemplate;
+import net.neoforged.testframework.gametest.ExtendedGameTestHelper;
+import net.neoforged.testframework.annotation.TestHolder;
+
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+
 
 import com.mojang.authlib.GameProfile;
 
@@ -34,32 +41,34 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-@GameTestHolder("ae2cs")
-@PrefixGameTestTemplate(false)
 public class ResonatingFactoryUpgradeGameTests {
 
-    @GameTest(template = "empty")
-    public static void aggregator(GameTestHelper helper) {
+    @TestHolder(value = "aggregator", enabledByDefault = false)
+    @GameTest(required = true)
+    @EmptyTemplate(value = "9x9x9", floor = true)
+    public static void aggregator(ExtendedGameTestHelper helper) {
         verifyFactory(helper, new ResonatingAggregatorFactoryBlockEntity(BlockPos.ZERO,
                 AECSBlocks.RESONATING_AGGREGATOR_FACTORY_BLOCK.get().defaultBlockState()));
     }
 
-    @GameTest(template = "empty")
-    public static void aggregatorFactoryReturnsInputFluidToBuckets(GameTestHelper helper) {
+    @TestHolder(value = "aggregatorFactoryReturnsInputFluidToBuckets", enabledByDefault = false)
+    @GameTest(required = true)
+    @EmptyTemplate(value = "9x9x9", floor = true)
+    public static void aggregatorFactoryReturnsInputFluidToBuckets(ExtendedGameTestHelper helper) {
         var pos = new BlockPos(1, 1, 1);
         helper.setBlock(pos, AECSBlocks.RESONATING_AGGREGATOR_FACTORY_BLOCK.get());
-        var host = (ResonatingAggregatorFactoryBlockEntity) helper.getBlockEntity(pos);
+        var host = helper.getBlockEntity(pos, ResonatingAggregatorFactoryBlockEntity.class);
         var player = FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "fluid_tank_test"));
         var menu = new ResonatingAggregatorFactoryMenu(1, player.getInventory(), host);
         var input = host.getFluidTanks().input();
 
         menu.setCarried(new ItemStack(Items.LAVA_BUCKET));
-        menu.receiveClientAction("fill_fluid_input", "null");
+        menu.receiveClientAction("fill_fluid_input", new byte[0]);
         helper.assertTrue(input.getFluidAmount() == 1000 && menu.getCarried().is(Items.BUCKET),
                 "A filled bucket deposits lava into the input tank");
 
         menu.setCarried(new ItemStack(Items.BUCKET, 2));
-        menu.receiveClientAction("fill_fluid_input", "null");
+        menu.receiveClientAction("fill_fluid_input", new byte[0]);
         helper.assertTrue(input.isEmpty(), "An empty bucket takes lava back out of the input tank");
         helper.assertTrue(ItemStack.matches(menu.getCarried(), new ItemStack(Items.BUCKET)),
                 "The remaining empty bucket stays on the cursor");
@@ -68,14 +77,18 @@ public class ResonatingFactoryUpgradeGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
-    public static void pulverizer(GameTestHelper helper) {
+    @TestHolder(value = "pulverizer", enabledByDefault = false)
+    @GameTest(required = true)
+    @EmptyTemplate(value = "9x9x9", floor = true)
+    public static void pulverizer(ExtendedGameTestHelper helper) {
         verifyFactory(helper, new ResonatingPulverizerFactoryBlockEntity(BlockPos.ZERO,
                 AECSBlocks.RESONATING_PULVERIZER_FACTORY_BLOCK.get().defaultBlockState()));
     }
 
-    @GameTest(template = "empty")
-    public static void growth(GameTestHelper helper) {
+    @TestHolder(value = "growth", enabledByDefault = false)
+    @GameTest(required = true)
+    @EmptyTemplate(value = "9x9x9", floor = true)
+    public static void growth(ExtendedGameTestHelper helper) {
         var host = new ResonatingGrowthFactoryBlockEntity(BlockPos.ZERO,
                 AECSBlocks.RESONATING_GROWTH_FACTORY_BLOCK.get().defaultBlockState());
         host.setLevel(helper.getLevel());
@@ -91,7 +104,7 @@ public class ResonatingFactoryUpgradeGameTests {
         var menu = new ResonatingGrowthFactoryMenu(1, player.getInventory(), host);
         var cardSlot = menu.getSlots(SlotSemantics.UPGRADE).getFirst();
         menu.setCarried(card.copy());
-        menu.clicked(cardSlot.index, 0, net.minecraft.world.inventory.ClickType.PICKUP, player);
+        menu.clicked(cardSlot.index, 0, ContainerInput.PICKUP, player);
         helper.assertTrue(upgrades.getInstalledUpgrades(AECSItems.RESONATING_STACKING_CARD) == 1,
                 "Clicking the top slot installs the first stacking card");
         helper.assertTrue(input.insertItem(0, rock, false).getCount() == 33, "One stacking card allows 32 rocks");
@@ -107,17 +120,19 @@ public class ResonatingFactoryUpgradeGameTests {
         }
         helper.assertTrue(input.insertItem(0, rock, false).getCount() == 32, "Two stacking cards allow 64 rocks");
         menu.setCarried(card.copy());
-        menu.clicked(menu.getSlots(SlotSemantics.UPGRADE).get(2).index, 0, net.minecraft.world.inventory.ClickType.PICKUP, player);
+        menu.clicked(menu.getSlots(SlotSemantics.UPGRADE).get(2).index, 0, ContainerInput.PICKUP, player);
         helper.assertTrue(ItemStack.matches(menu.getCarried(), card), "A third stacking card stays on the cursor");
         helper.assertTrue(upgrades.extractItem(0, 1, false).isEmpty(), "A full stack protects a card in the top slot");
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
-    public static void growthFactoryProducesSelectedStageInPairedOutput(GameTestHelper helper) {
+    @TestHolder(value = "growthFactoryProducesSelectedStageInPairedOutput", enabledByDefault = false)
+    @GameTest(required = true)
+    @EmptyTemplate(value = "9x9x9", floor = true)
+    public static void growthFactoryProducesSelectedStageInPairedOutput(ExtendedGameTestHelper helper) {
         var pos = new BlockPos(1, 1, 1);
         helper.setBlock(pos, AECSBlocks.RESONATING_GROWTH_FACTORY_BLOCK.get());
-        var host = (ResonatingGrowthFactoryBlockEntity) helper.getBlockEntity(pos);
+        var host = helper.getBlockEntity(pos, ResonatingGrowthFactoryBlockEntity.class);
         host.getInputInv().insertItem(9, new ItemStack(Items.BUDDING_AMETHYST), false);
         for (int stage = 0; stage < 3; stage++) host.cycleTargetStage();
         for (int slot = 0; slot < 4; slot++) {
@@ -134,11 +149,13 @@ public class ResonatingFactoryUpgradeGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
-    public static void growthFactoryProducesDustAndCrystalDirectly(GameTestHelper helper) {
+    @TestHolder(value = "growthFactoryProducesDustAndCrystalDirectly", enabledByDefault = false)
+    @GameTest(required = true)
+    @EmptyTemplate(value = "9x9x9", floor = true)
+    public static void growthFactoryProducesDustAndCrystalDirectly(ExtendedGameTestHelper helper) {
         var pos = new BlockPos(1, 1, 1);
         helper.setBlock(pos, AECSBlocks.RESONATING_GROWTH_FACTORY_BLOCK.get());
-        var host = (ResonatingGrowthFactoryBlockEntity) helper.getBlockEntity(pos);
+        var host = helper.getBlockEntity(pos, ResonatingGrowthFactoryBlockEntity.class);
         host.getInputInv().insertItem(0, AEBlocks.FLAWLESS_BUDDING_QUARTZ.stack(), false);
         host.getInputInv().insertItem(1, new ItemStack(Items.BUDDING_AMETHYST), false);
         for (int slot = 0; slot < 4; slot++) {
@@ -153,11 +170,11 @@ public class ResonatingFactoryUpgradeGameTests {
                 "Amethyst has no dust mapping and consumes no energy in dust mode");
         host.getOutputInv().clear();
         host.cycleTargetStage();
-        var saved = new CompoundTag();
         var registries = helper.getLevel().registryAccess();
-        host.saveAdditional(saved, registries);
+        var savedOut = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
+        host.saveAdditional(savedOut);
         host.cycleTargetStage();
-        host.loadTag(saved, registries);
+        host.loadTag(TagValueInput.create(ProblemReporter.DISCARDING, registries, savedOut.buildResult()));
         host.injectAEPower(300, appeng.api.config.Actionable.MODULATE);
         host.serverTick();
         helper.assertTrue(ItemStack.matches(host.getOutputInv().getStackInSlot(0), AEItems.CERTUS_QUARTZ_CRYSTAL.stack(6)),
@@ -167,23 +184,25 @@ public class ResonatingFactoryUpgradeGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
-    public static void growthFactoryReturnsSavedDecayToMotherRockSlots(GameTestHelper helper) {
+    @TestHolder(value = "growthFactoryReturnsSavedDecayToMotherRockSlots", enabledByDefault = false)
+    @GameTest(required = true)
+    @EmptyTemplate(value = "9x9x9", floor = true)
+    public static void growthFactoryReturnsSavedDecayToMotherRockSlots(ExtendedGameTestHelper helper) {
         var pos = new BlockPos(1, 1, 1);
         helper.setBlock(pos, AECSBlocks.RESONATING_GROWTH_FACTORY_BLOCK.get());
-        var host = (ResonatingGrowthFactoryBlockEntity) helper.getBlockEntity(pos);
+        var host = helper.getBlockEntity(pos, ResonatingGrowthFactoryBlockEntity.class);
         var quartz = AEBlocks.QUARTZ_BLOCK.stack();
         var damaged = AEBlocks.DAMAGED_BUDDING_QUARTZ.stack();
         host.getInputInv().setItemDirect(0, damaged);
-        var saved = new CompoundTag();
         var registries = helper.getLevel().registryAccess();
-        host.saveAdditional(saved, registries);
-        saved.remove("pending_decay");
+        var savedOut = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
+        host.saveAdditional(savedOut);
+        savedOut.discard("pending_decay");
         var oldDecay = new io.github.lounode.ae2cs.common.inventory.ResonatingStackingInventory(24, () -> 64, () -> {});
         oldDecay.setItemDirect(0, quartz.copy());
         oldDecay.setItemDirect(9, quartz.copy());
-        oldDecay.writeToNBT(saved, "decay_output", registries);
-        host.loadTag(saved, registries);
+        oldDecay.writeToNBT(savedOut, "decay_output");
+        host.loadTag(TagValueInput.create(ProblemReporter.DISCARDING, registries, savedOut.buildResult()));
         host.serverTick();
         helper.assertTrue(host.getOutputInv().isEmpty(), "Decay never enters the crystal output");
         helper.assertTrue(ItemStack.matches(host.getInputInv().getStackInSlot(0), damaged), "Remaining mother rock is retained");
@@ -192,14 +211,18 @@ public class ResonatingFactoryUpgradeGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
-    public static void circuitEtcher(GameTestHelper helper) {
+    @TestHolder(value = "circuitEtcher", enabledByDefault = false)
+    @GameTest(required = true)
+    @EmptyTemplate(value = "9x9x9", floor = true)
+    public static void circuitEtcher(ExtendedGameTestHelper helper) {
         verifyFactory(helper, new ResonatingCircuitEtcherFactoryBlockEntity(BlockPos.ZERO,
                 AECSBlocks.RESONATING_CIRCUIT_ETCHER_FACTORY_BLOCK.get().defaultBlockState()));
     }
 
-    @GameTest(template = "empty")
-    public static void ordinaryEtcherRetainsItsUpgradeRules(GameTestHelper helper) {
+    @TestHolder(value = "ordinaryEtcherRetainsItsUpgradeRules", enabledByDefault = false)
+    @GameTest(required = true)
+    @EmptyTemplate(value = "9x9x9", floor = true)
+    public static void ordinaryEtcherRetainsItsUpgradeRules(ExtendedGameTestHelper helper) {
         var host = new CircuitEtcherBlockEntity(BlockPos.ZERO, AECSBlocks.CIRCUIT_ETCHER_BLOCK.get().defaultBlockState());
         host.setLevel(helper.getLevel());
         var upgrades = host.getUpgrades();
@@ -214,11 +237,13 @@ public class ResonatingFactoryUpgradeGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
-    public static void growthFactorySideConfiguration(GameTestHelper helper) {
+    @TestHolder(value = "growthFactorySideConfiguration", enabledByDefault = false)
+    @GameTest(required = true)
+    @EmptyTemplate(value = "9x9x9", floor = true)
+    public static void growthFactorySideConfiguration(ExtendedGameTestHelper helper) {
         var pos = new BlockPos(1, 1, 1);
         helper.setBlock(pos, AECSBlocks.RESONATING_GROWTH_FACTORY_BLOCK.get());
-        var host = (ResonatingGrowthFactoryBlockEntity) helper.getBlockEntity(pos);
+        var host = helper.getBlockEntity(pos, ResonatingGrowthFactoryBlockEntity.class);
         var config = host.getMachineComponents().getService(SideConfigComponent.class);
         var inventory = FakePlayerFactory.getMinecraft(helper.getLevel()).getInventory();
         var menu = new SideConfigMenu(AECSMenus.SIDE_CONFIG_MENU.get(), 1, inventory, host);
@@ -227,33 +252,38 @@ public class ResonatingFactoryUpgradeGameTests {
                 "Side configuration opens for growth factory and retains its return menu");
         helper.assertTrue(host.getMainMenuIcon().is(AECSBlocks.RESONATING_GROWTH_FACTORY_BLOCK.asItem()),
                 "Side configuration uses the factory's return icon");
-        var handler = helper.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, helper.absolutePos(pos), Direction.NORTH);
-        helper.assertTrue(handler != null && handler.getSlots() == 48, "Factory exposes its real inventory to sided automation");
+        var handler = helper.getCapability(Capabilities.Item.BLOCK, helper.absolutePos(pos), Direction.NORTH);
+        helper.assertTrue(handler != null && handler.size() == 48, "Factory exposes its real inventory to sided automation");
         config.set(Direction.NORTH, SidePolicy.NONE);
-        helper.assertTrue(helper.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, helper.absolutePos(pos), Direction.NORTH) == null,
+        helper.assertTrue(helper.getCapability(Capabilities.Item.BLOCK, helper.absolutePos(pos), Direction.NORTH) == null,
                 "Disabling a side disables its inventory capability");
         config.setAutoImport(true);
         config.setAutoExport(true);
-        var saved = new CompoundTag();
-        host.saveAdditional(saved, helper.getLevel().registryAccess());
+        var registries = helper.getLevel().registryAccess();
+        var savedOut = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
+        host.saveAdditional(savedOut);
         var restored = new ResonatingGrowthFactoryBlockEntity(BlockPos.ZERO, host.getBlockState());
         restored.setLevel(helper.getLevel());
-        restored.loadTag(saved, helper.getLevel().registryAccess());
+        restored.loadTag(TagValueInput.create(ProblemReporter.DISCARDING, registries, savedOut.buildResult()));
         var restoredConfig = restored.getMachineComponents().getService(SideConfigComponent.class);
         helper.assertTrue(restoredConfig.get(Direction.NORTH) == SidePolicy.NONE && restoredConfig.isAutoImport() && restoredConfig.isAutoExport(),
                 "Growth factory preserves side policies and automatic-transfer settings when reloaded");
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
-    public static void pulverizerAverageMixedInput(GameTestHelper helper) {
+    @TestHolder(value = "pulverizerAverageMixedInput", enabledByDefault = false)
+    @GameTest(required = true)
+    @EmptyTemplate(value = "9x9x9", floor = true)
+    public static void pulverizerAverageMixedInput(ExtendedGameTestHelper helper) {
         verifyAverageInput(helper, 0, new ItemStack(Items.COBBLESTONE, 64), new ItemStack(Items.DIRT, 64));
         verifyAverageInput(helper, 0, new ItemStack(Items.ENDER_PEARL, 16), new ItemStack(Items.IRON_SWORD));
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
-    public static void pulverizerAverageStackingInput(GameTestHelper helper) {
+    @TestHolder(value = "pulverizerAverageStackingInput", enabledByDefault = false)
+    @GameTest(required = true)
+    @EmptyTemplate(value = "9x9x9", floor = true)
+    public static void pulverizerAverageStackingInput(ExtendedGameTestHelper helper) {
         ItemStack[] stacks = new ItemStack[9];
         for (int i = 0; i < stacks.length; i++) {
             stacks[i] = new ItemStack(i % 2 == 0 ? Items.COBBLESTONE : Items.DIRT, 1024);
@@ -263,7 +293,7 @@ public class ResonatingFactoryUpgradeGameTests {
         helper.succeed();
     }
 
-    private static void verifyAverageInput(GameTestHelper helper, int stackingCards, ItemStack... stacks) {
+    private static void verifyAverageInput(ExtendedGameTestHelper helper, int stackingCards, ItemStack... stacks) {
         var host = new ResonatingPulverizerFactoryBlockEntity(BlockPos.ZERO,
                 AECSBlocks.RESONATING_PULVERIZER_FACTORY_BLOCK.get().defaultBlockState());
         host.setLevel(helper.getLevel());
@@ -301,7 +331,7 @@ public class ResonatingFactoryUpgradeGameTests {
         }
     }
 
-    private static void verifyFactory(GameTestHelper helper, AENetworkedComponentBlockEntity host) {
+    private static void verifyFactory(ExtendedGameTestHelper helper, AENetworkedComponentBlockEntity host) {
         host.setLevel(helper.getLevel());
         var upgrades = ((IUpgradeableObject) host).getUpgrades();
         var inventory = inventories(host).getFirst();
@@ -345,11 +375,12 @@ public class ResonatingFactoryUpgradeGameTests {
                     "Etcher retains nine inputs and three outputs");
         }
 
-        CompoundTag saved = new CompoundTag();
-        host.saveAdditional(saved, helper.getLevel().registryAccess());
+        var registries = helper.getLevel().registryAccess();
+        var savedOut = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
+        host.saveAdditional(savedOut);
         var restored = (AENetworkedComponentBlockEntity) host.getType().create(BlockPos.ZERO, host.getBlockState());
         restored.setLevel(helper.getLevel());
-        restored.loadTag(saved, helper.getLevel().registryAccess());
+        restored.loadTag(TagValueInput.create(ProblemReporter.DISCARDING, registries, savedOut.buildResult()));
         for (var inv : inventories(restored)) {
             helper.assertTrue(inv.getStackInSlot(0).getCount() == 1024, "Save and reload preserve oversized stacks");
         }

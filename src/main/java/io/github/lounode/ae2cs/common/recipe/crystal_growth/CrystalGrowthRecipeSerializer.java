@@ -3,6 +3,7 @@ package io.github.lounode.ae2cs.common.recipe.crystal_growth;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 
@@ -12,11 +13,13 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.List;
+import java.util.List;public final class CrystalGrowthRecipeSerializer {
 
-public class CrystalGrowthRecipeSerializer implements RecipeSerializer<CrystalGrowthRecipe> {
+    private static final Codec<ItemStack> ITEM_STACK_CODEC = ItemStackTemplate.CODEC.xmap(
+            ItemStackTemplate::create,
+            ItemStackTemplate::fromNonEmptyStack);
 
-    private static final Codec<ItemStack> RESULT_CODEC = ItemStack.CODEC.validate(stack -> {
+    private static final Codec<ItemStack> RESULT_CODEC = ITEM_STACK_CODEC.validate(stack -> {
         if (stack.isEmpty() || stack.getCount() <= 0) {
             return DataResult.error(() -> "Crystal growth result must be non-empty");
         }
@@ -25,7 +28,7 @@ public class CrystalGrowthRecipeSerializer implements RecipeSerializer<CrystalGr
 
     private static final Codec<CrystalGrowthRecipe.Stage> STAGE_CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.intRange(1, 99).fieldOf("percent").forGetter(CrystalGrowthRecipe.Stage::percent),
-            ItemStack.CODEC.fieldOf("item").forGetter(CrystalGrowthRecipe.Stage::item))
+            ITEM_STACK_CODEC.fieldOf("item").forGetter(CrystalGrowthRecipe.Stage::item))
             .apply(instance, CrystalGrowthRecipe.Stage::new));
 
     private static final Codec<List<CrystalGrowthRecipe.Stage>> STAGES_CODEC = STAGE_CODEC.listOf().validate(stages -> {
@@ -43,7 +46,7 @@ public class CrystalGrowthRecipeSerializer implements RecipeSerializer<CrystalGr
     });
 
     public static final MapCodec<CrystalGrowthRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter(CrystalGrowthRecipe::ingredient),
+            Ingredient.CODEC.fieldOf("ingredient").forGetter(CrystalGrowthRecipe::ingredient),
             RESULT_CODEC.fieldOf("result").forGetter(CrystalGrowthRecipe::result),
             Codec.intRange(1, Integer.MAX_VALUE).optionalFieldOf("ticks", CrystalGrowthRecipe.DEFAULT_TICKS)
                     .forGetter(CrystalGrowthRecipe::ticks),
@@ -75,14 +78,4 @@ public class CrystalGrowthRecipeSerializer implements RecipeSerializer<CrystalGr
                 int priority = buf.readVarInt();
                 return new CrystalGrowthRecipe(ingredient, result, ticks, stages, priority);
             });
-
-    @Override
-    public @NotNull MapCodec<CrystalGrowthRecipe> codec() {
-        return CODEC;
-    }
-
-    @Override
-    public @NotNull StreamCodec<RegistryFriendlyByteBuf, CrystalGrowthRecipe> streamCodec() {
-        return STREAM_CODEC;
-    }
 }

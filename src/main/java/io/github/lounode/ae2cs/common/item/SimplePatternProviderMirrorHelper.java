@@ -1,5 +1,7 @@
 package io.github.lounode.ae2cs.common.item;
 
+
+import io.github.lounode.ae2cs.util.ServerUtil;
 import io.github.lounode.ae2cs.common.init.AECSDataComponents;
 import io.github.lounode.ae2cs.common.me.logic.MirroredPatternProviderTarget;
 
@@ -24,7 +26,7 @@ public final class SimplePatternProviderMirrorHelper {
 
         if (PatternProviderBindingHelper.resolveClickedMirrorProvider(context) != null) {
             if (!context.getLevel().isClientSide()) {
-                player.displayClientMessage(Component.translatable("ae2cs.msg.mirror_pattern_provider.invalid_target").withStyle(ChatFormatting.RED), true);
+                ServerUtil.sendMessage(player, Component.translatable("ae2cs.msg.mirror_pattern_provider.invalid_target").withStyle(ChatFormatting.RED), true);
             }
             return InteractionResult.CONSUME;
         }
@@ -36,10 +38,10 @@ public final class SimplePatternProviderMirrorHelper {
 
         if (!context.getLevel().isClientSide()) {
             stack.set(AECSDataComponents.MIRROR_PATTERN_PROVIDER_TARGET.get(), target);
-            player.displayClientMessage(Component.translatable("ae2cs.msg.mirror_pattern_provider.bound",
+            ServerUtil.sendMessage(player, Component.translatable("ae2cs.msg.mirror_pattern_provider.bound",
                     context.getClickedPos().getX(), context.getClickedPos().getY(), context.getClickedPos().getZ()).withStyle(ChatFormatting.GRAY), true);
         }
-        return InteractionResult.sidedSuccess(context.getLevel().isClientSide());
+        return context.getLevel().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
     }
 
     public static @NotNull InteractionResult tryClear(ItemStack stack, Player player) {
@@ -49,9 +51,9 @@ public final class SimplePatternProviderMirrorHelper {
 
         if (!player.level().isClientSide()) {
             stack.remove(AECSDataComponents.MIRROR_PATTERN_PROVIDER_TARGET.get());
-            player.displayClientMessage(Component.translatable("ae2cs.msg.mirror_pattern_provider.cleared").withStyle(ChatFormatting.GRAY), true);
+            ServerUtil.sendMessage(player, Component.translatable("ae2cs.msg.mirror_pattern_provider.cleared").withStyle(ChatFormatting.GRAY), true);
         }
-        return InteractionResult.sidedSuccess(player.level().isClientSide());
+        return player.level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
     }
 
     public static @Nullable MirroredPatternProviderTarget getTarget(ItemStack stack) {

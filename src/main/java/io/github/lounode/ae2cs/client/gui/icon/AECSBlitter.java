@@ -4,13 +4,13 @@ import io.github.lounode.ae2cs.AE2CrystalScience;
 
 import appeng.client.gui.style.Blitter;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public final class AECSBlitter {
 
     private AECSBlitter() {}
 
-    public static final ResourceLocation STATES_TEXTURE = AE2CrystalScience.makeId("textures/gui/states.png");
+    public static final Identifier STATES_TEXTURE = AE2CrystalScience.makeId("textures/gui/states.png");
 
     public static final Blitter energyBarBase = Blitter.texture(STATES_TEXTURE)
             .src(244, 192, 6, 18);

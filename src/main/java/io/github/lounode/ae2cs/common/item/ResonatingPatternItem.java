@@ -1,5 +1,7 @@
 package io.github.lounode.ae2cs.common.item;
 
+
+import io.github.lounode.ae2cs.util.ServerUtil;
 import io.github.lounode.ae2cs.common.init.AECSDataComponents;
 import io.github.lounode.ae2cs.common.me.crafting.EncodedResonatingPattern;
 import io.github.lounode.ae2cs.common.me.crafting.EncodedResonatingPattern.Target;
@@ -14,7 +16,6 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
@@ -59,14 +60,14 @@ public class ResonatingPatternItem extends EncodedPatternItem<ResonatingPatternD
 
         int n = encoded.sparseInputs().size();
         if (n <= 0) {
-            player.displayClientMessage(Component.translatable("ae2cs.msg.resonating_pattern.no_inputs")
+            ServerUtil.sendMessage(player, Component.translatable("ae2cs.msg.resonating_pattern.no_inputs")
                     .withStyle(ChatFormatting.RED), true);
             return InteractionResult.CONSUME;
         }
 
         int validCount = countNonEmptyInputs(encoded);
         if (validCount <= 0) {
-            player.displayClientMessage(Component.translatable("ae2cs.msg.resonating_pattern.no_valid_inputs")
+            ServerUtil.sendMessage(player, Component.translatable("ae2cs.msg.resonating_pattern.no_valid_inputs")
                     .withStyle(ChatFormatting.RED), true);
             return InteractionResult.CONSUME;
         }
@@ -74,7 +75,7 @@ public class ResonatingPatternItem extends EncodedPatternItem<ResonatingPatternD
         // 修正selected -> 指向一个非空输入槽（若当前指向空槽会自动跳到下一个非空并写回组件）
         int selected = resolveSelectedNonEmpty(stack, encoded);
         if (selected < 0) {
-            player.displayClientMessage(Component.translatable("ae2cs.msg.resonating_pattern.no_valid_inputs")
+            ServerUtil.sendMessage(player, Component.translatable("ae2cs.msg.resonating_pattern.no_valid_inputs")
                     .withStyle(ChatFormatting.RED), true);
             return InteractionResult.CONSUME;
         }
@@ -98,7 +99,7 @@ public class ResonatingPatternItem extends EncodedPatternItem<ResonatingPatternD
         var updated = encoded.withTarget(selected, nextTarget);
         stack.set(AECSDataComponents.ENCODED_RESONATING_PATTERN.get(), updated);
 
-        player.displayClientMessage(
+        ServerUtil.sendMessage(player, 
                 nextTarget == null ? Component.translatable("ae2cs.msg.resonating_pattern.unmarked",
                         ord, validCount, selectedInfo)
                         .withStyle(ChatFormatting.GRAY) :
@@ -118,7 +119,7 @@ public class ResonatingPatternItem extends EncodedPatternItem<ResonatingPatternD
      * - 仅在无编码时允许拆解
      */
     @Override
-    public @NotNull InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public @NotNull InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
 
         var encoded = stack.get(AECSDataComponents.ENCODED_RESONATING_PATTERN.get());
@@ -128,7 +129,7 @@ public class ResonatingPatternItem extends EncodedPatternItem<ResonatingPatternD
         }
 
         // 有编码的情况下，我们不允许拆解，防止误操作
-        return InteractionResultHolder.pass(stack);
+        return InteractionResult.PASS;
     }
 
     /**
@@ -148,28 +149,28 @@ public class ResonatingPatternItem extends EncodedPatternItem<ResonatingPatternD
                                                    EncodedResonatingPattern encoded, boolean next) {
         int n = encoded.sparseInputs().size();
         if (n <= 0) {
-            player.displayClientMessage(Component.translatable("ae2cs.msg.resonating_pattern.no_inputs")
+            ServerUtil.sendMessage(player, Component.translatable("ae2cs.msg.resonating_pattern.no_inputs")
                     .withStyle(ChatFormatting.RED), true);
             return;
         }
 
         int validCount = countNonEmptyInputs(encoded);
         if (validCount <= 0) {
-            player.displayClientMessage(Component.translatable("ae2cs.msg.resonating_pattern.no_valid_inputs")
+            ServerUtil.sendMessage(player, Component.translatable("ae2cs.msg.resonating_pattern.no_valid_inputs")
                     .withStyle(ChatFormatting.RED), true);
             return;
         }
 
         int cur = resolveSelectedNonEmpty(stack, encoded);
         if (cur < 0) {
-            player.displayClientMessage(Component.translatable("ae2cs.msg.resonating_pattern.no_valid_inputs")
+            ServerUtil.sendMessage(player, Component.translatable("ae2cs.msg.resonating_pattern.no_valid_inputs")
                     .withStyle(ChatFormatting.RED), true);
             return;
         }
 
         int nextIdx = next ? findNextNonEmptyInput(encoded, cur) : findPrevNonEmptyInput(encoded, cur);
         if (nextIdx < 0) {
-            player.displayClientMessage(Component.translatable("ae2cs.msg.resonating_pattern.no_valid_inputs")
+            ServerUtil.sendMessage(player, Component.translatable("ae2cs.msg.resonating_pattern.no_valid_inputs")
                     .withStyle(ChatFormatting.RED), true);
             return;
         }
@@ -182,9 +183,9 @@ public class ResonatingPatternItem extends EncodedPatternItem<ResonatingPatternD
 
         if (markInfo.isPresent()) {
             var t = markInfo.get();
-            var dimId = Component.translatable(t.pos().dimension().location().toLanguageKey("dimension"));
+            var dimId = Component.translatable(t.pos().dimension().identifier().toLanguageKey("dimension"));
             var pos = t.pos().pos();
-            player.displayClientMessage(
+            ServerUtil.sendMessage(player, 
                     Component.translatable("ae2cs.msg.resonating_pattern.selected_input_marked",
                             ord, validCount, selectedInfo,
                             dimId,
@@ -193,7 +194,7 @@ public class ResonatingPatternItem extends EncodedPatternItem<ResonatingPatternD
                             .withStyle(ChatFormatting.GRAY),
                     true);
         } else {
-            player.displayClientMessage(
+            ServerUtil.sendMessage(player, 
                     Component.translatable("ae2cs.msg.resonating_pattern.selected_input_unmarked",
                             ord, validCount, selectedInfo)
                             .withStyle(ChatFormatting.GRAY),

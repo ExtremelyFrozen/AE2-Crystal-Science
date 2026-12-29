@@ -8,53 +8,44 @@ import appeng.helpers.externalstorage.GenericStackInv;
 
 import net.minecraft.world.item.ItemStack;
 
-import com.fish_dan_.data_energistics.api.upgrade.production.MultiplicationCardOutputs;
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import org.jspecify.annotations.NullMarked;
-
 import java.util.List;
 
-/** Optional server-side production wrapper. Native method signatures do not depend on DE classes. */
-@NullMarked
+/**
+ * Stub of the optional Data Energistics production wrapper.
+ * Data Energistics has no 26.1.2 build, so all multiplication-card effects degrade to vanilla behavior.
+ */
 public final class CrystalScienceProduction {
 
     private CrystalScienceProduction() {}
 
     public static ItemStack boost(ItemStack output, IUpgradeInventory upgrades) {
-        return MultiplicationCardOutputs.boost(output, upgrades);
+        return output;
     }
 
     public static double boostPower(double power, IUpgradeInventory upgrades) {
-        return MultiplicationCardOutputs.boostPower(power, upgrades);
+        return power;
     }
 
     public static List<GenericStack> boost(List<GenericStack> outputs, IUpgradeInventory upgrades) {
-        if (!MultiplicationCardOutputs.isInstalled(upgrades)) {
-            return outputs;
-        }
-        var boosted = new ObjectArrayList<GenericStack>(outputs.size());
-        for (var output : outputs) {
-            boosted.add(new GenericStack(output.what(), MultiplicationCardOutputs.boostAmount(output.amount(), upgrades)));
-        }
-        return boosted;
+        return outputs;
     }
 
     public static ItemStack insert(InternalInventory inventory, ItemStack output, boolean simulate,
                                    IUpgradeInventory upgrades) {
-        return MultiplicationCardOutputs.isInstalled(upgrades) ? CrystalScienceItemOutput.insert(inventory, output, simulate, upgrades) : inventory.addItems(output, simulate);
+        return inventory.addItems(output, simulate);
     }
 
     public static ItemStack insert(InternalInventory inventory, int slot, ItemStack output, boolean simulate,
                                    IUpgradeInventory upgrades) {
-        return MultiplicationCardOutputs.isInstalled(upgrades) ? MultiplicationCardOutputs.insert(inventory, slot, output, simulate, upgrades) : inventory.insertItem(slot, output, simulate);
+        return inventory.insertItem(slot, output, simulate);
     }
 
     public static boolean canInsertAll(GenericStackInv inventory, List<GenericStack> outputs,
                                        IActionSource source, IUpgradeInventory upgrades) {
-        return !MultiplicationCardOutputs.isInstalled(upgrades) || CrystalScienceOutputBatch.canInsertAll(inventory, outputs, source);
+        return true;
     }
 
     public static void restore(InternalInventory inventory, int slot, ItemStack remainder) {
-        MultiplicationCardOutputs.restore(inventory, slot, remainder, false);
+        // No-op without Data Energistics.
     }
 }

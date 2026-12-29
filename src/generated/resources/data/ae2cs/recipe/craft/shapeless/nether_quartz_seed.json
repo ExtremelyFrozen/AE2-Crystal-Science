@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "tag": "c:dusts/quartz"
-    },
-    {
-      "item": "minecraft:sand"
-    }
+    "#c:dusts/quartz",
+    "minecraft:sand"
   ],
   "result": {
     "count": 2,

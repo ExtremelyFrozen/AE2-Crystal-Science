@@ -51,6 +51,6 @@ public class CrystalInfuserBlock extends AEBaseEntityBlock<CrystalInfuserBlockEn
         if (!level.isClientSide() && !player.isShiftKeyDown() && level.getBlockEntity(pos) instanceof CrystalInfuserBlockEntity blockEntity) {
             MenuOpener.open(AECSMenus.CRYSTAL_INFUSER_MENU.get(), player, MenuLocators.forBlockEntity(blockEntity));
         }
-        return InteractionResult.SUCCESS_NO_ITEM_USED;
+        return InteractionResult.SUCCESS;
     }
 }

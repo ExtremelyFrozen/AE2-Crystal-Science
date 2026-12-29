@@ -12,6 +12,7 @@ import appeng.api.upgrades.IUpgradeableObject;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -124,7 +125,7 @@ public class ResonatingFactoryUpgradeItem extends Item {
         List<ItemStack> leftovers = new ArrayList<>();
         BlockEntity newBe = level.getBlockEntity(pos);
         if (newBe != null) {
-            newBe.loadWithComponents(data, level.registryAccess());
+            newBe.loadWithComponents(TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), data));
         }
         InternalInventory newInput = null;
         InternalInventory newOutput = null;
@@ -168,10 +169,9 @@ public class ResonatingFactoryUpgradeItem extends Item {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context,
-                                @NotNull List<Component> tooltipComponents, @NotNull TooltipFlag tooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+    public void appendHoverText(net.minecraft.world.item.ItemStack stack, net.minecraft.world.item.Item.TooltipContext context, net.minecraft.world.item.component.TooltipDisplay tooltipDisplay, java.util.function.Consumer<Component> tooltipOutput, net.minecraft.world.item.TooltipFlag tooltipFlag) {
+        super.appendHoverText(stack, context, tooltipDisplay, tooltipOutput, tooltipFlag);
 
-        tooltipComponents.add(Component.translatable("ae2cs.item.resonating_factory_upgrade.tooltip").withStyle(ChatFormatting.GRAY));
+        tooltipOutput.accept(Component.translatable("ae2cs.item.resonating_factory_upgrade.tooltip").withStyle(ChatFormatting.GRAY));
     }
 }

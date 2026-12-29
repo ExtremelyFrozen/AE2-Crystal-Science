@@ -1,5 +1,7 @@
 package io.github.lounode.ae2cs.common.block.entity;
 
+
+import io.github.lounode.ae2cs.util.ServerUtil;
 import io.github.lounode.ae2cs.common.init.AECSBlockEntities;
 import io.github.lounode.ae2cs.common.init.AECSBlocks;
 import io.github.lounode.ae2cs.common.me.logic.MirrorPatternProviderHost;
@@ -63,7 +65,7 @@ public class MirrorPatternProviderBlockEntity extends PatternProviderBlockEntity
         }
 
         if (!player.level().isClientSide()) {
-            player.displayClientMessage(Component.translatable("ae2cs.msg.mirror_pattern_provider.target_missing"), true);
+            ServerUtil.sendMessage(player, Component.translatable("ae2cs.msg.mirror_pattern_provider.target_missing"), true);
         }
     }
 

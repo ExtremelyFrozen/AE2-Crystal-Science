@@ -2,11 +2,12 @@ package io.github.lounode.ae2cs.common.item.tools.meteor;
 
 import io.github.lounode.ae2cs.common.item.tools.AECSToolType;
 
-import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.Item;
 
-public class MeteorSwordItem extends SwordItem {
+public class MeteorSwordItem extends Item {
 
     public MeteorSwordItem(Properties properties) {
-        super(AECSToolType.METEOR.getToolTier(), properties.attributes(createAttributes(AECSToolType.METEOR.getToolTier(), 3, -2.4F)));
+        super(properties.sword(AECSToolType.METEOR.getToolMaterial(), 3, -2.4F)
+                .repairable(AECSToolType.METEOR.getRepairIngredient()));
     }
 }

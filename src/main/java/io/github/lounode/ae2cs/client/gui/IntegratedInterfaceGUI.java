@@ -5,7 +5,6 @@ import io.github.lounode.ae2cs.client.gui.icon.IButtonIcon;
 import io.github.lounode.ae2cs.client.gui.widgets.AECSIconButton;
 import io.github.lounode.ae2cs.common.menu.IntegratedInterfaceMenu;
 
-import appeng.api.client.AEKeyRendering;
 import appeng.api.config.FuzzyMode;
 import appeng.api.config.LockCraftingMode;
 import appeng.api.config.Settings;
@@ -13,9 +12,9 @@ import appeng.api.config.YesNo;
 import appeng.api.stacks.AmountFormat;
 import appeng.client.Point;
 import appeng.client.gui.ICompositeWidget;
-import appeng.client.gui.Icon;
 import appeng.client.gui.Tooltip;
 import appeng.client.gui.implementations.UpgradeableScreen;
+import appeng.client.gui.style.Blitter;
 import appeng.client.gui.style.ScreenStyle;
 import appeng.client.gui.widgets.IconButton;
 import appeng.client.gui.widgets.ServerSettingToggleButton;
@@ -28,17 +27,18 @@ import appeng.core.localization.InGameTooltip;
 import appeng.core.network.ServerboundPacket;
 import appeng.core.network.serverbound.ConfigButtonPacket;
 import appeng.menu.SlotSemantics;
+import appeng.util.Icon;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import org.jetbrains.annotations.NotNull;
@@ -117,25 +117,7 @@ public class IntegratedInterfaceGUI extends UpgradeableScreen<IntegratedInterfac
     private void selectNextPatternProviderMode() {
         final boolean backwards = isHandlingRightClick();
         ServerboundPacket message = new ConfigButtonPacket(Settings.PATTERN_ACCESS_TERMINAL, backwards);
-        PacketDistributor.sendToServer(message);
-    }
-
-    @Override
-    protected void renderSlotContents(GuiGraphics graphics, ItemStack stack, Slot slot, String countString) {
-        if (EnhancedSlotRenderer.renderWrappedStack(graphics, font, slot, stack)) {
-            return;
-        }
-        super.renderSlotContents(graphics, stack, slot, countString);
-    }
-
-    @Override
-    public void drawFG(GuiGraphics graphics, int offsetX, int offsetY, int mouseX, int mouseY) {
-        super.drawFG(graphics, offsetX, offsetY, mouseX, mouseY);
-        if (menu.pageSize > 1) {
-            Component pageText = Component.translatable("gui.ae2cs.page_indicator",
-                    menu.pageIndex + 1, menu.pageSize);
-            graphics.drawString(font, pageText, 8, 17, 4210752, false);
-        }
+        PacketDistributor.sendToAllPlayers(message);
     }
 
     @Override
@@ -154,11 +136,15 @@ public class IntegratedInterfaceGUI extends UpgradeableScreen<IntegratedInterfac
 
         int activeStart = menu.pageIndex * 9;
         int activeEnd = activeStart + 9;
+        for (int i = 0; i < amountButtons.size(); i++) {
+            var button = amountButtons.get(i);
+            button.visible = i >= activeStart && i < activeEnd;
+        }
         var configSlots = menu.getSlots(SlotSemantics.CONFIG);
         for (int i = 0; i < amountButtons.size(); i++) {
             var button = amountButtons.get(i);
             var item = configSlots.get(i).getItem();
-            button.visible = i >= activeStart && i < activeEnd && !item.isEmpty();
+            button.visible = !item.isEmpty();
         }
     }
 
@@ -198,7 +184,7 @@ public class IntegratedInterfaceGUI extends UpgradeableScreen<IntegratedInterfac
         }
 
         @Override
-        public void drawForegroundLayer(GuiGraphics guiGraphics, Rect2i bounds, Point mouse) {
+        public void drawForegroundLayer(GuiGraphicsExtractor guiGraphics, Rect2i bounds, Point mouse) {
             var menu = screen.getMenu();
 
             Icon icon;
@@ -206,15 +192,15 @@ public class IntegratedInterfaceGUI extends UpgradeableScreen<IntegratedInterfac
             if (menu.getCraftingLockedReason() == LockCraftingMode.NONE) {
                 icon = Icon.UNLOCKED;
                 lockStatusText = GuiText.CraftingLockIsUnlocked.text()
-                        .setStyle(Style.EMPTY.withColor(Mth.color(125 / 255f, 169 / 255f, 210 / 255f)));
+                        .setStyle(Style.EMPTY.withColor(ARGB.color(125, 169, 210)));
             } else {
                 icon = Icon.LOCKED;
                 lockStatusText = GuiText.CraftingLockIsLocked.text()
-                        .setStyle(Style.EMPTY.withColor(Mth.color(193 / 255f, 66 / 255f, 75 / 255f)));
+                        .setStyle(Style.EMPTY.withColor(ARGB.color(193, 66, 75)));
             }
 
-            icon.getBlitter().dest(x, y).blit(guiGraphics);
-            guiGraphics.drawString(Minecraft.getInstance().font, lockStatusText, x + 15, y + 5, -1, false);
+            Blitter.icon(icon).dest(x, y).blit(guiGraphics);
+            guiGraphics.text(Minecraft.getInstance().font, lockStatusText, x + 15, y + 5, -1, false);
         }
 
         @Nullable
@@ -231,7 +217,7 @@ public class IntegratedInterfaceGUI extends UpgradeableScreen<IntegratedInterfac
                     Component stackName;
                     Component stackAmount;
                     if (stack != null) {
-                        stackName = AEKeyRendering.getDisplayName(stack.what());
+                        stackName = stack.what().getDisplayName();
                         stackAmount = Component.literal(stack.what().formatAmount(stack.amount(), AmountFormat.FULL));
                     } else {
                         stackName = Component.literal("ERROR");

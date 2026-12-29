@@ -49,6 +49,6 @@ public class ResonatingGrowthFactoryBlock extends AEBaseEntityBlock<ResonatingGr
         if (!level.isClientSide() && !player.isShiftKeyDown() && level.getBlockEntity(pos) instanceof ResonatingGrowthFactoryBlockEntity host) {
             MenuOpener.open(AECSMenus.RESONATING_GROWTH_FACTORY_MENU.get(), player, MenuLocators.forBlockEntity(host));
         }
-        return InteractionResult.SUCCESS_NO_ITEM_USED;
+        return InteractionResult.SUCCESS;
     }
 }

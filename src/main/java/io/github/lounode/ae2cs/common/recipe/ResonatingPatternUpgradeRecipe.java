@@ -7,7 +7,6 @@ import io.github.lounode.ae2cs.common.me.crafting.ResonatingPatternDetails;
 import appeng.api.ids.AEComponents;
 import appeng.core.definitions.AEItems;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
@@ -19,8 +18,15 @@ import org.jetbrains.annotations.NotNull;
 
 public class ResonatingPatternUpgradeRecipe extends CustomRecipe {
 
+    private final CraftingBookCategory category;
+
     public ResonatingPatternUpgradeRecipe(CraftingBookCategory category) {
-        super(category);
+        this.category = category;
+    }
+
+    @Override
+    public @NotNull CraftingBookCategory category() {
+        return category;
     }
 
     @Override
@@ -47,7 +53,7 @@ public class ResonatingPatternUpgradeRecipe extends CustomRecipe {
     }
 
     @Override
-    public @NotNull ItemStack assemble(CraftingInput input, HolderLookup.@NotNull Provider registries) {
+    public @NotNull ItemStack assemble(@NotNull CraftingInput input) {
         ItemStack processingPattern = ItemStack.EMPTY;
 
         for (int i = 0; i < input.size(); i++) {
@@ -65,12 +71,7 @@ public class ResonatingPatternUpgradeRecipe extends CustomRecipe {
     }
 
     @Override
-    public boolean canCraftInDimensions(int width, int height) {
-        return width * height >= 2;
-    }
-
-    @Override
-    public @NotNull RecipeSerializer<?> getSerializer() {
+    public @NotNull RecipeSerializer<ResonatingPatternUpgradeRecipe> getSerializer() {
         return AECSRecipeSerializers.RESONATING_PATTERN_UPGRADE.get();
     }
 

@@ -2,12 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "ae2cs:integrated_interface"
-    }
+    "ae2cs:integrated_interface"
   ],
   "result": {
-    "count": 1,
     "id": "ae2cs:integrated_interface_part"
   }
 }

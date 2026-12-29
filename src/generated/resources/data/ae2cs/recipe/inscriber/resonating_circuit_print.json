@@ -1,16 +1,11 @@
 {
   "type": "ae2:inscriber",
   "ingredients": {
-    "middle": {
-      "tag": "c:gems/resonating"
-    },
-    "top": {
-      "item": "ae2cs:resonating_print_press"
-    }
+    "middle": "#c:gems/resonating",
+    "top": "ae2cs:resonating_print_press"
   },
   "mode": "inscribe",
   "result": {
-    "count": 1,
     "id": "ae2cs:resonating_circuit_print"
   }
 }

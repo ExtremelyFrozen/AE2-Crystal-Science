@@ -2,10 +2,8 @@ package io.github.lounode.ae2cs.common.inventory;
 
 import appeng.util.inv.AppEngInternalInventory;
 
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
@@ -71,28 +69,28 @@ public class ResonatingStackingInventory extends AppEngInternalInventory {
     }
 
     @Override
-    public void writeToNBT(CompoundTag data, String name, HolderLookup.Provider registries) {
-        ListTag items = new ListTag();
+    public void writeToNBT(ValueOutput output, String name) {
+        var items = output.childrenList(name);
         for (int slot = 0; slot < size(); slot++) {
             ItemStack stack = getStackInSlot(slot);
             if (stack.isEmpty()) continue;
-            CompoundTag item = new CompoundTag();
+            var item = items.addChild();
             item.putInt("Slot", slot);
             item.putInt("ae2cs_count", stack.getCount());
-            items.add(stack.copyWithCount(1).save(registries, item));
+            item.store("item", ItemStack.CODEC, stack.copyWithCount(1));
         }
-        data.put(name, items);
     }
 
     @Override
-    public void readFromNBT(CompoundTag data, String name, HolderLookup.Provider registries) {
+    public void readFromNBT(ValueInput input, String name) {
         clear();
-        for (Tag entry : data.getList(name, Tag.TAG_COMPOUND)) {
-            CompoundTag item = (CompoundTag) entry;
-            int slot = item.getInt("Slot");
+        for (var item : input.childrenListOrEmpty(name)) {
+            int slot = item.getIntOr("Slot", -1);
             if (slot < 0 || slot >= size()) continue;
-            ItemStack stack = ItemStack.parseOptional(registries, item);
-            if (!stack.isEmpty() && item.contains("ae2cs_count")) stack.setCount(Math.max(0, item.getInt("ae2cs_count")));
+            ItemStack stack = item.read("item", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+            if (!stack.isEmpty()) {
+                item.getInt("ae2cs_count").ifPresent(count -> stack.setCount(Math.max(0, count)));
+            }
             setItemDirect(slot, stack);
         }
     }

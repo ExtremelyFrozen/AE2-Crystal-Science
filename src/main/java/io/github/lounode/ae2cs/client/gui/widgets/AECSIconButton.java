@@ -1,12 +1,13 @@
 package io.github.lounode.ae2cs.client.gui.widgets;
 
+import io.github.lounode.ae2cs.client.gui.icon.AE2IconAdapter;
 import io.github.lounode.ae2cs.client.gui.icon.IButtonIcon;
 
-import appeng.client.gui.Icon;
 import appeng.client.gui.style.Blitter;
 import appeng.client.gui.widgets.ITooltip;
+import appeng.util.Icon;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.sounds.SoundManager;
@@ -46,7 +47,7 @@ public abstract class AECSIconButton extends Button implements ITooltip {
     }
 
     @Override
-    public void renderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partial) {
+    public void extractContents(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial) {
         if (!this.visible) {
             return;
         }
@@ -63,37 +64,35 @@ public abstract class AECSIconButton extends Button implements ITooltip {
 
         if (this.halfSize) {
             if (!disableBackground) {
-                Icon.TOOLBAR_BUTTON_BACKGROUND.getBlitter()
+                new AE2IconAdapter(Icon.TOOLBAR_BUTTON_BACKGROUND)
+                        .getBlitter()
                         .dest(getX(), getY())
-                        .zOffset(10)
                         .blit(guiGraphics);
             }
 
             if (item != null) {
-                guiGraphics.renderItem(new ItemStack(item), getX(), getY(), 0, 20);
+                guiGraphics.item(new ItemStack(item), getX(), getY());
             } else if (icon != null) {
                 Blitter blitter = icon.getBlitter();
                 if (!this.active) {
                     blitter.opacity(0.5f);
                 }
-                blitter.dest(getX(), getY()).zOffset(20).blit(guiGraphics);
+                blitter.dest(getX(), getY()).blit(guiGraphics);
             }
         } else {
             if (!disableBackground) {
                 Icon bgIcon = isHovered() ? Icon.TOOLBAR_BUTTON_BACKGROUND_HOVER : isFocused() ? Icon.TOOLBAR_BUTTON_BACKGROUND_FOCUS : Icon.TOOLBAR_BUTTON_BACKGROUND;
 
-                bgIcon.getBlitter()
+                new AE2IconAdapter(bgIcon).getBlitter()
                         .dest(getX() - 1, getY() + yOffset, 18, 20)
-                        .zOffset(2)
                         .blit(guiGraphics);
             }
 
             if (item != null) {
-                guiGraphics.renderItem(new ItemStack(item), getX(), getY() + 1 + yOffset, 0, 3);
+                guiGraphics.item(new ItemStack(item), getX(), getY() + 1 + yOffset);
             } else if (icon != null) {
                 icon.getBlitter()
                         .dest(getX(), getY() + 1 + yOffset)
-                        .zOffset(3)
                         .blit(guiGraphics);
             }
         }

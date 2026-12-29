@@ -59,6 +59,6 @@ public class ResonatingPulverizerFactoryBlock extends AEBaseEntityBlock<Resonati
             if (level.getBlockEntity(pos) instanceof ResonatingPulverizerFactoryBlockEntity be)
                 MenuOpener.open(AECSMenus.RESONATING_PULVERIZER_FACTORY_MENU.get(), player, MenuLocators.forBlockEntity(be));
         }
-        return InteractionResult.SUCCESS_NO_ITEM_USED;
+        return InteractionResult.SUCCESS;
     }
 }

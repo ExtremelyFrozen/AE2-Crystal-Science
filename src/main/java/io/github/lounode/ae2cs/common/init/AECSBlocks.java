@@ -10,7 +10,9 @@ import appeng.block.AEBaseBlock;
 import appeng.block.crafting.PatternProviderBlock;
 import appeng.block.misc.InterfaceBlock;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -90,10 +92,10 @@ public class AECSBlocks {
             () -> new CrystalMotherRockBlock(
                     copy(Blocks.BUDDING_AMETHYST),
                     new CrystalGrowthSequence(List.of(
-                            ResourceLocation.fromNamespaceAndPath("extendedae", "entro_cluster_small"),
-                            ResourceLocation.fromNamespaceAndPath("extendedae", "entro_cluster_medium"),
-                            ResourceLocation.fromNamespaceAndPath("extendedae", "entro_cluster_large"),
-                            ResourceLocation.fromNamespaceAndPath("extendedae", "entro_cluster"))),
+                            Identifier.fromNamespaceAndPath("extendedae", "entro_cluster_small"),
+                            Identifier.fromNamespaceAndPath("extendedae", "entro_cluster_medium"),
+                            Identifier.fromNamespaceAndPath("extendedae", "entro_cluster_large"),
+                            Identifier.fromNamespaceAndPath("extendedae", "entro_cluster"))),
                     true));
 
     // -------------------高纯水晶块-----------------
@@ -161,7 +163,7 @@ public class AECSBlocks {
      */
     public static final DeferredBlock<ResonatingGrowthFactoryBlock> RESONATING_GROWTH_FACTORY_BLOCK = registerOtherBlock(
             AECSBlockIds.RESONATING_GROWTH_FACTORY,
-            () -> new ResonatingGrowthFactoryBlock(AEBaseBlock.metalProps()));
+            () -> new ResonatingGrowthFactoryBlock(metalProps()));
 
     /**
      * 晶体催育器（暂只注册方块与资源，功能逻辑后续接入）
@@ -200,7 +202,7 @@ public class AECSBlocks {
     /**
      * 晶能谐振器
      */
-    public static final DeferredBlock<CrystalVibrationChamberBlock> CRYSTAL_VIBRATION_CHAMBER_BLOCK = registerOtherBlock(AECSBlockIds.CRYSTAL_VIBRATION_CHAMBER, () -> new CrystalVibrationChamberBlock(AEBaseBlock.metalProps().strength(4.5f)));
+    public static final DeferredBlock<CrystalVibrationChamberBlock> CRYSTAL_VIBRATION_CHAMBER_BLOCK = registerOtherBlock(AECSBlockIds.CRYSTAL_VIBRATION_CHAMBER, () -> new CrystalVibrationChamberBlock(metalProps().strength(4.5f)));
 
     /**
      * 充能共振发电机
@@ -210,64 +212,64 @@ public class AECSBlocks {
      * 且因为是非满格方块而需要 {@code noOcclusion}（否则相邻方块朝它的面会被错误剔除）。
      * </p>
      */
-    public static final DeferredBlock<ChargedResonatingGeneratorBlock> CHARGED_RESONATING_GENERATOR_BLOCK = registerOtherBlock(AECSBlockIds.CHARGED_RESONATING_GENERATOR, () -> new ChargedResonatingGeneratorBlock(AEBaseBlock.glassProps().noOcclusion().forceSolidOn()));
+    public static final DeferredBlock<ChargedResonatingGeneratorBlock> CHARGED_RESONATING_GENERATOR_BLOCK = registerOtherBlock(AECSBlockIds.CHARGED_RESONATING_GENERATOR, () -> new ChargedResonatingGeneratorBlock(glassProps().noOcclusion().forceSolidOn()));
 
     /**
      * 水晶聚合器
      */
-    public static final DeferredBlock<CrystalAggregatorBlock> CRYSTAL_AGGREGATOR_BLOCK = registerOtherBlock(AECSBlockIds.CRYSTAL_AGGREGATOR, () -> new CrystalAggregatorBlock(AEBaseBlock.metalProps()));
+    public static final DeferredBlock<CrystalAggregatorBlock> CRYSTAL_AGGREGATOR_BLOCK = registerOtherBlock(AECSBlockIds.CRYSTAL_AGGREGATOR, () -> new CrystalAggregatorBlock(metalProps()));
 
     /**
      * 谐振晶能聚合工厂（暂只注册方块、外观与界面，聚合加工逻辑后续接入）
      */
     public static final DeferredBlock<ResonatingAggregatorFactoryBlock> RESONATING_AGGREGATOR_FACTORY_BLOCK = registerOtherBlock(
             AECSBlockIds.RESONATING_AGGREGATOR_FACTORY,
-            () -> new ResonatingAggregatorFactoryBlock(AEBaseBlock.metalProps()));
+            () -> new ResonatingAggregatorFactoryBlock(metalProps()));
 
     /**
      * 晶体注能器
      */
-    public static final DeferredBlock<CrystalInfuserBlock> CRYSTAL_INFUSER_BLOCK = registerOtherBlock(AECSBlockIds.CRYSTAL_INFUSER, () -> new CrystalInfuserBlock(AEBaseBlock.metalProps()));
+    public static final DeferredBlock<CrystalInfuserBlock> CRYSTAL_INFUSER_BLOCK = registerOtherBlock(AECSBlockIds.CRYSTAL_INFUSER, () -> new CrystalInfuserBlock(metalProps()));
 
     /**
      * 脉冲离心机
      */
-    public static final DeferredBlock<PulseCentrifugeBlock> PULSE_CENTRIFUGE_BLOCK = registerOtherBlock(AECSBlockIds.PULSE_CENTRIFUGE, () -> new PulseCentrifugeBlock(AEBaseBlock.metalProps()));
+    public static final DeferredBlock<PulseCentrifugeBlock> PULSE_CENTRIFUGE_BLOCK = registerOtherBlock(AECSBlockIds.PULSE_CENTRIFUGE, () -> new PulseCentrifugeBlock(metalProps()));
 
     /**
      * 熵变反应仓
      */
-    public static final DeferredBlock<EntropyVariationReactionChamberBlock> ENTROPY_VARIATION_REACTION_CHAMBER_BLOCK = registerOtherBlock(AECSBlockIds.ENTROPY_VARIATION_REACTION_CHAMBER, () -> new EntropyVariationReactionChamberBlock(AEBaseBlock.metalProps()));
+    public static final DeferredBlock<EntropyVariationReactionChamberBlock> ENTROPY_VARIATION_REACTION_CHAMBER_BLOCK = registerOtherBlock(AECSBlockIds.ENTROPY_VARIATION_REACTION_CHAMBER, () -> new EntropyVariationReactionChamberBlock(metalProps()));
 
     /**
      * 末影广播装置
      */
-    public static final DeferredBlock<EnderBroadcasterBlock> ENDER_BROADCASTER_BLOCK = registerOtherBlock(AECSBlockIds.ENDER_BROADCASTER, () -> new EnderBroadcasterBlock(AEBaseBlock.metalProps()));
+    public static final DeferredBlock<EnderBroadcasterBlock> ENDER_BROADCASTER_BLOCK = registerOtherBlock(AECSBlockIds.ENDER_BROADCASTER, () -> new EnderBroadcasterBlock(metalProps()));
 
     /**
      * 末影发信器
      */
-    public static final DeferredBlock<EnderEmitterBlock> ENDER_EMITTER_BLOCK = registerOtherBlock(AECSBlockIds.ENDER_EMITTER, () -> new EnderEmitterBlock(AEBaseBlock.metalProps()));
+    public static final DeferredBlock<EnderEmitterBlock> ENDER_EMITTER_BLOCK = registerOtherBlock(AECSBlockIds.ENDER_EMITTER, () -> new EnderEmitterBlock(metalProps()));
 
     /**
      * 末影接口
      */
-    public static final DeferredBlock<InterfaceBlock> ENDER_INTERFACE_BLOCK = registerOtherBlock(AECSBlockIds.ENDER_INTERFACE, InterfaceBlock::new);
+    public static final DeferredBlock<InterfaceBlock> ENDER_INTERFACE_BLOCK = registerOtherBlock(AECSBlockIds.ENDER_INTERFACE, () -> new InterfaceBlock(defaultProps()));
 
     /**
      * 扩展末影接口
      */
-    public static final DeferredBlock<InterfaceBlock> EX_ENDER_INTERFACE_BLOCK = registerOtherBlock(AECSBlockIds.EX_ENDER_INTERFACE, InterfaceBlock::new);
+    public static final DeferredBlock<InterfaceBlock> EX_ENDER_INTERFACE_BLOCK = registerOtherBlock(AECSBlockIds.EX_ENDER_INTERFACE, () -> new InterfaceBlock(defaultProps()));
 
     /**
      * ME集成接口
      */
-    public static final DeferredBlock<IntegratedInterfaceBlock> INTEGRATED_INTERFACE_BLOCK = registerOtherBlock(AECSBlockIds.INTEGRATED_INTERFACE, () -> new IntegratedInterfaceBlock(AEBaseBlock.metalProps()));
+    public static final DeferredBlock<IntegratedInterfaceBlock> INTEGRATED_INTERFACE_BLOCK = registerOtherBlock(AECSBlockIds.INTEGRATED_INTERFACE, () -> new IntegratedInterfaceBlock(metalProps()));
 
     /**
      * 扩展ME集成接口
      */
-    public static final DeferredBlock<IntegratedInterfaceBlock> EX_INTEGRATED_INTERFACE_BLOCK = registerOtherBlock(AECSBlockIds.EX_INTEGRATED_INTERFACE, () -> new IntegratedInterfaceBlock(AEBaseBlock.metalProps()));
+    public static final DeferredBlock<IntegratedInterfaceBlock> EX_INTEGRATED_INTERFACE_BLOCK = registerOtherBlock(AECSBlockIds.EX_INTEGRATED_INTERFACE, () -> new IntegratedInterfaceBlock(metalProps()));
 
     /**
      * 谐振样板供应器
@@ -275,7 +277,7 @@ public class AECSBlocks {
     public static final DeferredBlock<ResonatingPatternProviderBlock> RESONATING_PATTERN_PROVIDER_BLOCK = registerOtherBlock(
             AECSBlockIds.RESONATING_PATTERN_PROVIDER,
             ResonatingPatternProviderBlock::new,
-            block -> new ResonatingPatternProviderBlockItem(block.get(), new Item.Properties()));
+            block -> new ResonatingPatternProviderBlockItem(block.get(), AECSItems.defaultBuilder()));
 
     /**
      * 扩展谐振样板供应器
@@ -283,12 +285,12 @@ public class AECSBlocks {
     public static final DeferredBlock<ResonatingPatternProviderBlock> EX_RESONATING_PATTERN_PROVIDER_BLOCK = registerOtherBlock(
             AECSBlockIds.EX_RESONATING_PATTERN_PROVIDER,
             ResonatingPatternProviderBlock::new,
-            block -> new ResonatingPatternProviderBlockItem(block.get(), new Item.Properties()));
+            block -> new ResonatingPatternProviderBlockItem(block.get(), AECSItems.defaultBuilder()));
 
     /**
      * 初级样板供应器
      */
-    public static final DeferredBlock<PatternProviderBlock> SIMPLE_PATTERN_PROVIDER_BLOCK = registerOtherBlock(AECSBlockIds.SIMPLE_PATTERN_PROVIDER, PatternProviderBlock::new);
+    public static final DeferredBlock<PatternProviderBlock> SIMPLE_PATTERN_PROVIDER_BLOCK = registerOtherBlock(AECSBlockIds.SIMPLE_PATTERN_PROVIDER, () -> new PatternProviderBlock(defaultProps()));
 
     /**
      * 镜像样板供应器
@@ -296,27 +298,46 @@ public class AECSBlocks {
     public static final DeferredBlock<MirrorPatternProviderBlock> MIRROR_PATTERN_PROVIDER_BLOCK = registerOtherBlock(
             AECSBlockIds.MIRROR_PATTERN_PROVIDER,
             MirrorPatternProviderBlock::new,
-            block -> new MirrorPatternProviderBlockItem(block.get(), new Item.Properties()));
+            block -> new MirrorPatternProviderBlockItem(block.get(), AECSItems.defaultBuilder()));
 
     /**
      * 陨石样板供应器
      */
-    public static final DeferredBlock<PatternProviderBlock> METEORITE_PATTERN_PROVIDER_BLOCK = registerOtherBlock(AECSBlockIds.METEORITE_PATTERN_PROVIDER, PatternProviderBlock::new);
+    public static final DeferredBlock<PatternProviderBlock> METEORITE_PATTERN_PROVIDER_BLOCK = registerOtherBlock(AECSBlockIds.METEORITE_PATTERN_PROVIDER, () -> new PatternProviderBlock(defaultProps()));
 
     /**
      * 石英震荡钟
      */
-    public static final DeferredBlock<QuartzOscillatorClockBlock> QUARTZ_OSCILLATOR_CLOCK_BLOCK = registerOtherBlock(AECSBlockIds.QUARTZ_OSCILLATOR_CLOCK, () -> new QuartzOscillatorClockBlock(AEBaseBlock.metalProps()));
+    public static final DeferredBlock<QuartzOscillatorClockBlock> QUARTZ_OSCILLATOR_CLOCK_BLOCK = registerOtherBlock(AECSBlockIds.QUARTZ_OSCILLATOR_CLOCK, () -> new QuartzOscillatorClockBlock(metalProps()));
 
     /**
      * ME量子接口
      */
     public static final DeferredBlock<InterfaceBlock> QUANTUM_INTERFACE_BLOCK = registerOtherBlock(
             AECSBlockIds.QUANTUM_INTERFACE,
-            InterfaceBlock::new);
+            () -> new InterfaceBlock(defaultProps()));
+
+    private static final ThreadLocal<ResourceKey<Block>> CURRENT_BLOCK_ID = new ThreadLocal<>();
+
+    public static BlockBehaviour.Properties withCurrentId(BlockBehaviour.Properties properties) {
+        ResourceKey<Block> key = CURRENT_BLOCK_ID.get();
+        return key == null ? properties : properties.setId(key);
+    }
+
+    public static BlockBehaviour.Properties defaultProps() {
+        return withCurrentId(BlockBehaviour.Properties.of());
+    }
+
+    public static BlockBehaviour.Properties metalProps() {
+        return withCurrentId(AEBaseBlock.metalProps(BlockBehaviour.Properties.of()));
+    }
+
+    public static BlockBehaviour.Properties glassProps() {
+        return withCurrentId(AEBaseBlock.glassProps(BlockBehaviour.Properties.of()));
+    }
 
     public static BlockBehaviour.Properties copy(BlockBehaviour behaviour) {
-        return BlockBehaviour.Properties.ofFullCopy(behaviour);
+        return withCurrentId(BlockBehaviour.Properties.ofFullCopy(behaviour));
     }
 
     // getter
@@ -379,7 +400,7 @@ public class AECSBlocks {
                                                                          Function<DeferredBlock<T>, Item> itemFactory) {
         DeferredBlock<T> toReturn = registerOnlyBlock(name, block);
         OTHERS.add(toReturn);
-        AECSItems.ITEMS.register(name, () -> itemFactory.apply(toReturn));
+        AECSItems.registerWithId(name, () -> itemFactory.apply(toReturn));
         return toReturn;
     }
 
@@ -396,21 +417,30 @@ public class AECSBlocks {
     }
 
     private static <T extends Block> DeferredBlock<T> registerOnlyBlock(String name, Supplier<T> block) {
-        DeferredBlock<T> toReturn = BLOCKS.register(name, block);
+        ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK,
+                Identifier.fromNamespaceAndPath(AECSConstants.MODID, name));
+        DeferredBlock<T> toReturn = BLOCKS.register(name, () -> {
+            CURRENT_BLOCK_ID.set(key);
+            try {
+                return block.get();
+            } finally {
+                CURRENT_BLOCK_ID.remove();
+            }
+        });
         ALL.add(toReturn);
         return toReturn;
     }
 
     private static <T extends Block> void registerBlockItem(String name, DeferredBlock<T> block) {
-        AECSItems.ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
+        AECSItems.registerWithId(name, () -> new BlockItem(block.get(), AECSItems.defaultBuilder()));
     }
 
     private static CrystalFamilyBlocks registerCrystalFamily(
                                                              String materialId,
                                                              List<String> stageSuffixes,
                                                              TagKey<Item> budDrop) {
-        List<ResourceLocation> stageIds = stageSuffixes.stream()
-                .map(suffix -> ResourceLocation.fromNamespaceAndPath(
+        List<Identifier> stageIds = stageSuffixes.stream()
+                .map(suffix -> Identifier.fromNamespaceAndPath(
                         AECSConstants.MODID,
                         AECSBlockIds.crystalGrowthStage(materialId, suffix)))
                 .toList();

@@ -2,21 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "a": {
-      "item": "ae2:quartz_vibrant_glass"
-    },
-    "b": {
-      "item": "ae2:charger"
-    },
-    "c": {
-      "item": "ae2cs:charged_certus_quartz_block"
-    },
-    "d": {
-      "item": "ae2:engineering_processor"
-    },
-    "e": {
-      "item": "ae2cs:resonating_processor"
-    }
+    "a": "ae2:quartz_vibrant_glass",
+    "b": "ae2:charger",
+    "c": "ae2cs:charged_certus_quartz_block",
+    "d": "ae2:engineering_processor",
+    "e": "ae2cs:resonating_processor"
   },
   "pattern": [
     "aba",
@@ -24,7 +14,6 @@
     "ded"
   ],
   "result": {
-    "count": 1,
     "id": "ae2cs:crystal_infuser"
   }
 }

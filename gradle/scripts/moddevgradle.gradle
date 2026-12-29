@@ -108,8 +108,8 @@ neoForge {
             environment('TEST', 'true')
         }
 
-        data {
-            data()
+        clientData {
+            clientData()
             sourceSet = sourceSets.main
             ideName = "Data Generation"
 

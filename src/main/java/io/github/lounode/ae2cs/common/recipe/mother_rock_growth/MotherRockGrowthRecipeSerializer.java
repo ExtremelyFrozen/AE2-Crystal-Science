@@ -2,7 +2,7 @@ package io.github.lounode.ae2cs.common.recipe.mother_rock_growth;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 
 import com.mojang.serialization.Codec;
@@ -15,21 +15,19 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
+import java.util.Set;public final class MotherRockGrowthRecipeSerializer {
 
-public class MotherRockGrowthRecipeSerializer implements RecipeSerializer<MotherRockGrowthRecipe> {
-
-    private static final Codec<ResourceLocation> ITEM_REF_CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            ResourceLocation.CODEC.fieldOf("id").forGetter((ResourceLocation id) -> id))
-            .apply(instance, (ResourceLocation id) -> id));
+    private static final Codec<Identifier> ITEM_REF_CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            Identifier.CODEC.fieldOf("id").forGetter((Identifier id) -> id))
+            .apply(instance, (Identifier id) -> id));
 
     private static final Codec<MotherRockGrowthRecipe.Decay> DECAY_CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            ResourceLocation.CODEC.fieldOf("result").forGetter(MotherRockGrowthRecipe.Decay::result),
+            Identifier.CODEC.fieldOf("result").forGetter(MotherRockGrowthRecipe.Decay::result),
             Codec.doubleRange(0.0D, 1.0D).fieldOf("chance").forGetter(MotherRockGrowthRecipe.Decay::chance))
             .apply(instance, MotherRockGrowthRecipe.Decay::new));
 
     private static final Codec<MotherRockGrowthRecipe.Budding> BUDDING_CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            ResourceLocation.CODEC.fieldOf("block").forGetter(MotherRockGrowthRecipe.Budding::block),
+            Identifier.CODEC.fieldOf("block").forGetter(MotherRockGrowthRecipe.Budding::block),
             DECAY_CODEC.optionalFieldOf("decay").forGetter(MotherRockGrowthRecipe.Budding::decayOptional))
             .apply(instance, (block, decay) -> new MotherRockGrowthRecipe.Budding(block, decay.orElse(null))));
 
@@ -37,7 +35,7 @@ public class MotherRockGrowthRecipeSerializer implements RecipeSerializer<Mother
         if (budding.isEmpty()) {
             return DataResult.error(() -> "Mother rock growth recipe requires at least one budding block");
         }
-        Set<ResourceLocation> seen = new HashSet<>();
+        Set<Identifier> seen = new HashSet<>();
         for (MotherRockGrowthRecipe.Budding entry : budding) {
             if (!seen.add(entry.block())) {
                 return DataResult.error(() -> "Duplicate budding block " + entry.block());
@@ -71,24 +69,24 @@ public class MotherRockGrowthRecipeSerializer implements RecipeSerializer<Mother
             (buf, recipe) -> {
                 buf.writeVarInt(recipe.budding().size());
                 for (MotherRockGrowthRecipe.Budding entry : recipe.budding()) {
-                    ResourceLocation.STREAM_CODEC.encode(buf, entry.block());
+                    Identifier.STREAM_CODEC.encode(buf, entry.block());
                     buf.writeBoolean(entry.decay() != null);
                     if (entry.decay() != null) {
-                        ResourceLocation.STREAM_CODEC.encode(buf, entry.decay().result());
+                        Identifier.STREAM_CODEC.encode(buf, entry.decay().result());
                         buf.writeDouble(entry.decay().chance());
                     }
                 }
-                ResourceLocation.STREAM_CODEC.encode(buf, recipe.stages().small());
-                ResourceLocation.STREAM_CODEC.encode(buf, recipe.stages().medium());
-                ResourceLocation.STREAM_CODEC.encode(buf, recipe.stages().large());
-                ResourceLocation.STREAM_CODEC.encode(buf, recipe.stages().cluster());
+                Identifier.STREAM_CODEC.encode(buf, recipe.stages().small());
+                Identifier.STREAM_CODEC.encode(buf, recipe.stages().medium());
+                Identifier.STREAM_CODEC.encode(buf, recipe.stages().large());
+                Identifier.STREAM_CODEC.encode(buf, recipe.stages().cluster());
                 buf.writeBoolean(recipe.products().dust() != null);
                 if (recipe.products().dust() != null) {
-                    ResourceLocation.STREAM_CODEC.encode(buf, recipe.products().dust());
+                    Identifier.STREAM_CODEC.encode(buf, recipe.products().dust());
                 }
                 buf.writeBoolean(recipe.products().crystal() != null);
                 if (recipe.products().crystal() != null) {
-                    ResourceLocation.STREAM_CODEC.encode(buf, recipe.products().crystal());
+                    Identifier.STREAM_CODEC.encode(buf, recipe.products().crystal());
                 }
                 buf.writeVarInt(recipe.priority());
             },
@@ -96,34 +94,24 @@ public class MotherRockGrowthRecipeSerializer implements RecipeSerializer<Mother
                 int buddingCount = buf.readVarInt();
                 List<MotherRockGrowthRecipe.Budding> budding = new ArrayList<>(buddingCount);
                 for (int i = 0; i < buddingCount; i++) {
-                    ResourceLocation block = ResourceLocation.STREAM_CODEC.decode(buf);
+                    Identifier block = Identifier.STREAM_CODEC.decode(buf);
                     MotherRockGrowthRecipe.Decay decay = null;
                     if (buf.readBoolean()) {
-                        ResourceLocation result = ResourceLocation.STREAM_CODEC.decode(buf);
+                        Identifier result = Identifier.STREAM_CODEC.decode(buf);
                         double chance = buf.readDouble();
                         decay = new MotherRockGrowthRecipe.Decay(result, chance);
                     }
                     budding.add(new MotherRockGrowthRecipe.Budding(block, decay));
                 }
-                ResourceLocation small = ResourceLocation.STREAM_CODEC.decode(buf);
-                ResourceLocation medium = ResourceLocation.STREAM_CODEC.decode(buf);
-                ResourceLocation large = ResourceLocation.STREAM_CODEC.decode(buf);
-                ResourceLocation cluster = ResourceLocation.STREAM_CODEC.decode(buf);
+                Identifier small = Identifier.STREAM_CODEC.decode(buf);
+                Identifier medium = Identifier.STREAM_CODEC.decode(buf);
+                Identifier large = Identifier.STREAM_CODEC.decode(buf);
+                Identifier cluster = Identifier.STREAM_CODEC.decode(buf);
                 MotherRockGrowthRecipe.Stages stages = new MotherRockGrowthRecipe.Stages(small, medium, large, cluster);
-                ResourceLocation dust = buf.readBoolean() ? ResourceLocation.STREAM_CODEC.decode(buf) : null;
-                ResourceLocation crystal = buf.readBoolean() ? ResourceLocation.STREAM_CODEC.decode(buf) : null;
+                Identifier dust = buf.readBoolean() ? Identifier.STREAM_CODEC.decode(buf) : null;
+                Identifier crystal = buf.readBoolean() ? Identifier.STREAM_CODEC.decode(buf) : null;
                 MotherRockGrowthRecipe.Products products = new MotherRockGrowthRecipe.Products(dust, crystal);
                 int priority = buf.readVarInt();
                 return new MotherRockGrowthRecipe(budding, stages, products, priority);
             });
-
-    @Override
-    public @NotNull MapCodec<MotherRockGrowthRecipe> codec() {
-        return CODEC;
-    }
-
-    @Override
-    public @NotNull StreamCodec<RegistryFriendlyByteBuf, MotherRockGrowthRecipe> streamCodec() {
-        return STREAM_CODEC;
-    }
 }
