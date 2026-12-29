@@ -7,10 +7,6 @@ dependencies {
     testImplementation(libs.testframework)
     localRuntime(libs.testframework)
 
-    // Misc libraries
-    compileOnly(forge.jech)
-    compileOnly(forge.curios)
-
     // AE2
     accessCompileOnly(forge.ae2)
     compileOnly(forge.guideme)
@@ -18,109 +14,61 @@ dependencies {
     compileOnly(forge.ae2wt.api)
 
     // AE2 addons
-    compileOnly(forge.ae2ji)
-    compileOnly(forge.de)
     compileOnly(forge.eae)
-    compileOnly(forge.aelt)
-    compileOnly(forge.eco)
+    compileOnly(forge.neoecoae)
     compileOnly(forge.applied.flux)
-    compileOnly(forge.applied.create)
-    compileOnly(forge.mega.cells)
     accessCompileOnly(forge.aae)
-    compileOnly(forge.amek)
-    compileOnly(forge.mek)
     compileOnly(forge.applied.generators)
     compileOnly(forge.omni.cells)
-    compileOnly(forge.create) {
-        exclude group: "mezz.jei"
-    }
+    compileOnly(forge.extendedae.plus)
+    compileOnly(forge.growthacceleratortiers)
 
     // FTB
-    compileOnly(forge.ftbultimine)
     compileOnly(forge.ftbteams)
 
     // Recipe viewers
     compileOnly(forge.bundles.jei)
-    compileOnly(forge.emi)
 
     // WAILA-likes
     compileOnly(forge.jade)
 
-    compileOnly(forge.registrate)
     compileOnly(forge.ae2addonlib)
 
     // Standard runtime mods
-    localRuntime(forge.spark)
     localRuntime(forge.architectury)
     localRuntime(forge.ftblibrary)
-    localRuntime(forge.ftbultimine)
     localRuntime(forge.ftbteams)
 
     localRuntime(forge.jade)
     localRuntime(forge.curios)
-    localRuntime(forge.modernfix)
+    localRuntime(forge.cloth.config)
     localRuntime(forge.ae2)
-    localRuntime(forge.thunderbolt)
     localRuntime(forge.ae2growthtiers)
     localRuntime(forge.growthacceleratortiers)
-    localRuntime(forge.ldlib)
     localRuntime(forge.glodium)
     localRuntime(forge.geckolib)
-    localRuntime(forge.cloth.config)
-    localRuntime(forge.pneumaticcraft)
-    localRuntime(forge.kotlinforforge)
-    localRuntime(forge.create) {
-        // Keep Create's transitive JEI dependency under recipeViewer's control.
-        exclude group: "mezz.jei"
-        // Needed to prevent game-test crashes
-        exclude group: "maven.modrinth", module: "journeymap"
-        exclude group: "info.journeymap", module: "journeymap-api-neoforge"
-    }
-    localRuntime(forge.create.crystal.industry)
 
     // Runtime AE2 addons
     localRuntime(forge.guideme)
-    // localRuntime(forge.de)
     localRuntime(forge.ae2wt)
     localRuntime(forge.eae)
-    // AE2LT's JEI RecipeTransferButtonController mixin verifies against the broken
-    // onPress bytecode in JEI 19.70.0.464 and crashes every recipe page. compileOnly
-    // above keeps the code dependency; keep this off the dev client until AE2LT is fixed.
-    // localRuntime(forge.aelt)
     localRuntime(forge.applied.flux)
-    localRuntime(forge.applied.create)
     localRuntime(forge.aae)
-    localRuntime(forge.eco)
+    localRuntime(forge.neoecoae)
     localRuntime(forge.extendedae.plus)
-    localRuntime(forge.applied.pneumatics)
-    localRuntime(forge.mega.cells)
-    localRuntime(forge.amek)
-    localRuntime(forge.mek)
     localRuntime(forge.applied.generators)
     localRuntime(forge.omni.cells)
-    localRuntime(forge.cognition)
-    localRuntime(forge.controlling)
-    localRuntime(forge.searchables)
-    localRuntime(forge.forbidden.arcanus)
-    localRuntime(forge.valhelsia.core)
 
-    // Both APIs are compiled; recipeViewer selects which viewers are loaded at runtime.
-    if (recipeViewer == "jei") {
-        localRuntime(forge.jei.neoforge.impl)
-        localRuntime(forge.ae2ji)
-    } else if (recipeViewer == "emi") {
-        localRuntime(forge.emi)
-    } else if (recipeViewer == "all") {
-        localRuntime(forge.jei.neoforge.impl)
-        localRuntime(forge.ae2ji)
-        localRuntime(forge.emi)
+    localRuntime(forge.jei.neoforge.impl) {
+        exclude group: "mezz.jei"
+        exclude group: "curse.maven", module: "ae2-jei-integration-1074338"
     }
-    // Client-only runtime mods
-    clientLocalRuntime(forge.reliable.recount)
-    clientLocalRuntime(forge.imblocker)
-    clientLocalRuntime(forge.jech)
-    clientLocalRuntime(forge.ctm)
-    clientLocalRuntime(forge.sodium)
-    clientLocalRuntime(forge.iris)
+
+    // Local MCP test mods (only for dev run configurations)
+    localRuntime(forge.mctest) {
+        transitive = false
+    }
+    clientLocalRuntime(forge.yamc.mcp)
+
     renderNurseCfg(libs.renderNurse)
 }

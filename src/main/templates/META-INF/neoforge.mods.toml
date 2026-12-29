@@ -35,7 +35,7 @@ side = "BOTH"
 [[dependencies.${mod_id}]]
 modId="ae2"
 type="required"
-versionRange="[19.2.8,)"
+versionRange="[26.1.0,)"
 ordering="AFTER"
 side="BOTH"
 
@@ -43,15 +43,7 @@ side="BOTH"
 [[dependencies.${mod_id}]]
 modId="ae2wtlib"
 type="required"
-versionRange="[19.5.0,)"
-ordering="AFTER"
-side="BOTH"
-
-# Data Energistics: publish the integration handoff in both projects together.
-[[dependencies.${mod_id}]]
-modId="data_energistics"
-type="optional"
-versionRange="[3.4.3,)"
+versionRange="[26.1.0,)"
 ordering="AFTER"
 side="BOTH"
 
@@ -68,27 +60,9 @@ type="optional"
 versionRange="*"
 side="BOTH"
 
-# AE2 JEI Integration
-[[dependencies.${mod_id}]]
-modId="ae2jeiintegration"
-type="optional"
-versionRange="*"
-side="BOTH"
-# Mekanism
-[[dependencies.${mod_id}]]
-modId="mekanism"
-type="optional"
-versionRange="*"
-side="BOTH"
 # OMNI Cells
 [[dependencies.${mod_id}]]
 modId="ae2omnicells"
-type="optional"
-versionRange="*"
-side="BOTH"
-# Mega Cells
-[[dependencies.${mod_id}]]
-modId="megacells"
 type="optional"
 versionRange="*"
 side="BOTH"
@@ -116,9 +90,9 @@ modId="appgen"
 type="optional"
 versionRange="*"
 side="BOTH"
-# Create
+# Neo ECO AE
 [[dependencies.${mod_id}]]
-modId="create"
+modId="neoecoae"
 type="optional"
 versionRange="*"
 side="BOTH"

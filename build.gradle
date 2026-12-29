@@ -11,7 +11,7 @@ plugins {
 
 modAccessor {
     createTransformConfiguration(configurations.compileOnly)
-    accessTransformerFiles = project.files('src/main/resources/META-INF/accesstransformer.cfg')
+    accessTransformerFiles.from(project.files('src/main/resources/META-INF/accesstransformer.cfg'))
 }
 
 group = maven_group
@@ -20,7 +20,7 @@ version = "${mod_version}" + (isSnapshot ? "-SNAPSHOT" : "")
 boolean isCI = System.getenv("CI") != null
 
 java {
-    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
 }
 
 sourceSets {

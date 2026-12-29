@@ -2,10 +2,7 @@ neoForge {
     // Specify Forge version
     version = libs.versions.neoForge.get()
 
-    parchment {
-        minecraftVersion = libs.versions.minecraft.get()
-        mappingsVersion = libs.versions.parchment.get()
-    }
+    // Parchment has no 26.1.2 compatible mapping release; use official Mojang mappings.
 
 //    // This line is optional. Access Transformers are automatically detected
 //    accessTransformers {

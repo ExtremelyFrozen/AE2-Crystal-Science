@@ -15,6 +15,17 @@ repositories {
         name = "ModMaven"
         url = "https://modmaven.dev"
     }
+    exclusiveContent { // AE2 / GuideME / AE2AddonLib official Maven
+        forRepository { maven { url = "https://maven.neoforged.net/releases" } }
+        filter {
+            includeGroup("org.appliedenergistics")
+            includeGroup("io.github.pedroksl")
+        }
+    }
+    exclusiveContent { // MCTest MCP
+        forRepository { maven { url = "https://maven.coolerpromc.com/releases/" } }
+        filter { includeGroup("com.coolerpromc.mctest") }
+    }
     maven {
         url = "https://maven.quiltmc.org/repository/release/"
     }
